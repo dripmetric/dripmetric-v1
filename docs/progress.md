@@ -442,3 +442,18 @@ reservoir. Any bucket-shaped thing has this property — API quotas, disk burst 
 cloud CPU credits, network burst. The tell is a clean early level followed by a
 catastrophic later one, which reads like a cliff in the system and is really a bill
 arriving.
+
+---
+
+## Next · M14–M19, the done-for-you service — `[ ]` proposed
+
+Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions
+at the end of `docs/build-plan.md`, which holds each milestone's reasons, build list and
+exit checks.
+
+- M14 · Go live, safely: deploy, backups, SDK 3.0.0, legal
+- M15 · Stripe, read-only: restricted key, 90-day backfill, polling, real amounts
+- M16 · The audit: a printable money-at-stake report per project
+- M17 · The operator console: client owns, operator is a member, portfolio, hours cap
+- M18 · Recommendations and proof: cause → fix → shipped as a change → measured
+- M19 · The monthly client report: effects first, with an honest money ledger

@@ -2155,3 +2155,31 @@ events in `packages/catalog` and every threshold in this file. Keeping the detai
 invited founders needs the repositories made private; that is the founder's call and is
 flagged to them. The in-app reference for invited founders is to be built with the
 founder app.
+
+## M14–M19 — The done-for-you service
+
+### 2026-12-06 · The milestones run as one loop, on stated defaults
+
+The founder asked for M14–M19 to be built as a loop — build, test in containers,
+compare with real-world use, harden — rather than stopping after each milestone for
+"continue" (CLAUDE.md rule 1). That instruction is the founder's and it is followed. The
+eight product decisions in `docs/build-plan.md` were not answered; each runs on a
+default listed in `docs/founder-actions.md` §1, where the founder can overrule it. Part 1
+of this file is unchanged.
+
+### 2026-12-06 · The worker image installs pnpm with npm, not corepack
+
+The first build of `docker/worker.Dockerfile` failed at `corepack enable`: the corepack
+bundled with Node 22.12 carries npm's old registry signing keys and refuses to verify
+pnpm ("Cannot find matching keyid"). This is not a sandbox quirk; any host building the
+image would have hit it. The image now runs `npm install -g pnpm@10.28.0`, the exact
+version in `packageManager`, and then `--frozen-lockfile`, so the image is built from
+the lockfile CI tested or not at all. It runs as the non-root `node` user.
+
+### 2026-12-06 · `check:prod-env --file`, because `--env-file` belongs to Node
+
+`tsx` forwards `--env-file` to Node, which loads the file relative to `packages/db`
+before the script runs; a relative path failed with "node: .env: not found" and an
+absolute one was silently loaded into the environment being checked. The option is
+`--file`, and a relative path is resolved against the caller's directory (`INIT_CWD`).
+The check never prints a value, so its report can be pasted anywhere.

@@ -26,7 +26,8 @@
     "migrate": "tsx src/cli/migrate.ts",
     "reset": "tsx src/cli/migrate.ts --reset",
     "migrate:shadow": "tsx src/cli/migrate.ts --shadow",
-    "waitlist": "tsx src/cli/waitlist.ts"
+    "waitlist": "tsx src/cli/waitlist.ts",
+    "prod-env": "tsx src/cli/prod-env.ts"
   },
   "dependencies": {
     "@dripmetric/catalog": "workspace:*",

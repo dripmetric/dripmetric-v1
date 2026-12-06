@@ -445,7 +445,32 @@ arriving.
 
 ---
 
-## Next · M14–M19, the done-for-you service — `[ ]` proposed
+## M14–M19 · The done-for-you service — `[~]` in progress
+
+Started 6 December 2026. The founder asked for the milestones to run as one loop
+(build → test in containers → compare with real-world use → harden), not one stop per
+milestone; the eight product decisions run on the defaults listed in
+`docs/founder-actions.md`, which also holds every step only the founder can do. Each
+milestone's reasons and full exit checks are in `docs/build-plan.md`.
+
+### M14 · Go live, safely — `[~]` code done; founder steps open
+
+- [x] SDK version 3.0.0 in `package.json` and in the version every event reports; a
+      test keeps the two equal and above the retired 2.x line
+      (`packages/sdk/src/__tests__/version.test.ts`)
+- [x] `pnpm check:prod-env` refuses the `.env.example` placeholders, a remote database
+      without its CA certificate, the OAuth mocks with real client ids, and any
+      `STRIPE_API_BASE` that is not Stripe; never prints a value — **7 problems** on the
+      dev `.env`, **Ready** on a production-shaped file (10 tests)
+- [x] the worker runs as a container: `docker/worker.Dockerfile` built, started on
+      the Compose network beside Postgres and `stripe-mock`, as the non-root `node`
+      user — `queues ready` (24 queues), `worker ready`. Building it found a real
+      failure (below)
+- [x] `stripe-mock`, Stripe's official API mock, runs from `pnpm stripe:mock`
+- [ ] founder: database, backups, Vercel, worker host, Resend, npm publish, legal —
+      `docs/founder-actions.md` §2–3
+
+## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions
 at the end of `docs/build-plan.md`, which holds each milestone's reasons, build list and

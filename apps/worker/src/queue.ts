@@ -196,6 +196,10 @@ export const QUEUES = {
   shadowCopy: 'shadow-copy',
   /** Daily: compare the shadow against the primary (M13). */
   reconcileShadow: 'reconcile-shadow',
+  /** Every 5 minutes, fanning out: which projects have Stripe connected (M15). */
+  stripeSyncFanOut: 'stripe-sync-fan-out',
+  /** One project's Stripe read: the history import once, then new events (M15). */
+  stripeSync: 'stripe-sync',
 } as const;
 
 /**
@@ -254,4 +258,11 @@ export const QUEUE_POLICIES: Partial<Record<string, QueuePolicy>> = {
    */
   [QUEUES.shadowCopy]: 'standard',
   [QUEUES.reconcileShadow]: 'short',
+  /*
+   * `short`: two reads of one project's Stripe at once would fetch the same events
+   * and both advance the cursor. Message ids make the duplicate harmless; `short`
+   * makes it not happen.
+   */
+  [QUEUES.stripeSyncFanOut]: 'short',
+  [QUEUES.stripeSync]: 'short',
 };

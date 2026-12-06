@@ -160,3 +160,37 @@ export type { SignatureAlgorithm, SignatureCheck } from './adapters/signatures.j
 
 export { copyBatchToShadow } from './shadow-writes.js';
 export type { ShadowWriteBatch, ShadowWriteResult } from './shadow-writes.js';
+
+// Stripe, read-only (M15).
+export {
+  createStripeHttp,
+  encodeQuery,
+  eventsAfter,
+  listAll,
+  sortOldestFirst,
+  STRIPE_API_BASE,
+  STRIPE_API_VERSION,
+  StripeRequestError,
+} from './stripe/client.js';
+export type {
+  StripeHttp,
+  StripeHttpOptions,
+  StripeErrorKind,
+  StripeList,
+} from './stripe/client.js';
+export {
+  idOf,
+  invoiceSubscription,
+  mapPaidInvoice,
+  mapStripeEvent,
+  mapSubscriptionHistory,
+  newMappingState,
+  STRIPE_EVENT_TYPES,
+  DECLINE_PAIRING_WINDOW_SECONDS,
+} from './stripe/map.js';
+export type { MappingState, StripeEvent, StripeFact, StripeObject } from './stripe/map.js';
+export { runStripeSync, STRIPE_BACKFILL_DAYS, STRIPE_EVENTS_WINDOW_DAYS } from './stripe/sync.js';
+export type { StripeSyncDeps, StripeSyncResult } from './stripe/sync.js';
+// A simulator-grade Stripe for tests, the simulator and the local stack. Not for production.
+export { fakeStripe } from './stripe/fake.js';
+export type { FakeStripe } from './stripe/fake.js';

@@ -108,7 +108,15 @@ export async function eventSourceShare(db: ScopedDb, now: Date, days = 7): Promi
 }
 
 /** `events.source` is a smallint for space; this is the dictionary (brief §4). */
-const SOURCE_NAMES = ['browser', 'server', 'segment', 'rudderstack', 'posthog', 'billing'];
+const SOURCE_NAMES = [
+  'browser',
+  'server',
+  'segment',
+  'rudderstack',
+  'posthog',
+  'billing',
+  'stripe',
+];
 
 function sourceName(value: number): string {
   return SOURCE_NAMES[value] ?? `source ${value}`;

@@ -171,6 +171,15 @@ export default async function SettingsPage({ params }: { params: Promise<{ publi
         <button type="submit">Save settings</button>
       </form>
 
+      <h2>Payments</h2>
+      <div className="card">
+        <p className="note">
+          Read payments straight from Stripe — real amounts, declined cards and failed renewals —
+          with a read-only key you can revoke at any time.
+        </p>
+        <Link href={`/projects/${publicId}/stripe`}>Connect Stripe</Link>
+      </div>
+
       <h2>Mark a change</h2>
       <div className="card">
         <p className="note">

@@ -24,8 +24,15 @@ import {
   runIntentRefresh,
   runLeakSweep,
   writeLeakSummary,
+  createStripeHttp,
+  runStripeSync,
 } from '@dripmetric/ingest';
-import { activeProjects, projectsWithFunnels, withProject } from '@dripmetric/db';
+import {
+  activeProjects,
+  projectsWithFunnels,
+  projectsWithStripe,
+  withProject,
+} from '@dripmetric/db';
 import { QUEUE_POLICIES, QUEUES, startQueue, type Queue } from './queue.js';
 import { sendSystemEmail } from './mailer.js';
 import { log } from './log.js';
@@ -404,6 +411,45 @@ async function main(): Promise<void> {
    */
   await queue.schedule(QUEUES.retentionFanOut, '17 3 * * *');
   await queue.schedule(QUEUES.unclaimedSweep, '43 3 * * *');
+
+  /*
+   * Stripe, read-only (M15).
+   *
+   * Every five minutes, offset from the leak sweep so a payment read at :03 is in the
+   * database before the sweep at :05 looks for "checkout started, no payment".
+   * `STRIPE_API_BASE` exists only to point the local stack at stripe-mock: the client
+   * refuses any other host unless this is not production, and `pnpm check:prod-env`
+   * refuses the variable in production.
+   */
+  await queue.work(QUEUES.stripeSyncFanOut, async () => {
+    for (const projectId of await projectsWithStripe()) {
+      await queue.send(QUEUES.stripeSync, { projectId }, { singletonKey: `stripe:${projectId}` });
+    }
+  });
+  await queue.work<{ projectId: number }>(QUEUES.stripeSync, async (jobs) => {
+    for (const job of jobs) {
+      const result = await runStripeSync(job.data.projectId, new Date(), {
+        http: (apiKey) =>
+          createStripeHttp({
+            apiKey,
+            ...(process.env['STRIPE_API_BASE'] ? { baseUrl: process.env['STRIPE_API_BASE'] } : {}),
+            allowTestBase: process.env['NODE_ENV'] !== 'production',
+          }),
+      });
+      // Counts and the error KIND only: never the key, never Stripe's response.
+      const fields = {
+        projectId: job.data.projectId,
+        ran: result.ran,
+        objectsRead: result.objectsRead,
+        accepted: result.accepted,
+        unlinked: result.unlinked,
+        truncated: result.truncated,
+      };
+      if (result.ok) log.info('stripe sync', fields);
+      else log.warn('stripe sync failed', { ...fields, errorKind: result.errorKind });
+    }
+  });
+  await queue.schedule(QUEUES.stripeSyncFanOut, '3-58/5 * * * *');
 
   const health = setInterval(() => {
     void reportHealth(queue);

@@ -67,8 +67,10 @@ function toSummary(row: SummaryRow): SourceSummary {
 
 export async function sourceSummary(db: ScopedDb): Promise<SourceSummary[]> {
   const rows = await db.query<SummaryRow>(
+    // Stripe is a source too (M15), but it is polled, not posted to: it has no webhook
+    // URL to show, and its own status lives in stripe.ts.
     `SELECT ${SUMMARY_COLUMNS} FROM sources
-      WHERE project_id = $1 AND revoked_at IS NULL
+      WHERE project_id = $1 AND revoked_at IS NULL AND kind <> 'stripe'
       ORDER BY created_at`,
     [db.projectId],
   );

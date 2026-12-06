@@ -2183,3 +2183,51 @@ before the script runs; a relative path failed with "node: .env: not found" and 
 absolute one was silently loaded into the environment being checked. The option is
 `--file`, and a relative path is resolved against the caller's directory (`INIT_CWD`).
 The check never prints a value, so its report can be pasted anywhere.
+
+### 2026-12-06 · M15: Stripe is read with a restricted key, by polling, in two shapes
+
+- **Only restricted keys (`rk_`).** A full secret key could refund, delete and move
+  money; we need eight read permissions (`STRIPE_READ_PERMISSIONS`), so `sk_` and `pk_`
+  keys are refused before anything is stored. The key is encrypted like every other
+  credential; the screen shows only its last four characters (`stripe_sync.key_hint`).
+- **Polling, not webhooks.** Reading `/v1/events` every five minutes needs only read
+  permission, so the client configures nothing in Stripe, and a missed poll heals
+  itself because Stripe keeps events for about 30 days. A webhook endpoint would need
+  write permission to create.
+- **Our own client, GET only, one host.** `createStripeHttp` refuses any host but
+  `https://api.stripe.com` outside development, any path that is not `/v1/<segments>`,
+  and never puts the key or Stripe's body in an error. Not Stripe's SDK: we need four
+  GETs, and owning them is what makes those promises checkable.
+- **Pinned version, two shapes.** Requests ask for `2026-09-30.endive` (read from
+  Stripe's published spec on 6 Dec). Events are rendered in the version current when
+  they happened, and Stripe's 2025 versions moved `invoice.subscription` under
+  `parent.subscription_details` and removed `invoice.charge`/`payment_intent`, so the
+  mapper reads both shapes. The contract test checks the current shape against
+  `stripe/stripe-mock`.
+- **History: 90 days, never guessed.** The newest 29 days come from Events (every
+  fact, failures included); older days from the invoice and subscription lists, which
+  prove payments, trials and cancellations with exact times but never a failure date —
+  so that stretch has no failures in it, by design.
+- **One payment, one row.** When Stripe is connected it owns billing events
+  (`stripe_sync.owns_billing_since`). The import skips billing names the founder
+  already sent before that moment; afterwards the pipeline filters the founder's copies
+  as `billing_owned_by_stripe`. Nothing is deleted.
+- **First payment vs renewal.** A paid invoice is `Subscription Started` only the first
+  time a customer pays more than zero. The project's own events say who has paid; for a
+  customer whose first payment in a run is not a subscription's first invoice, the sync
+  asks Stripe for one earlier paid invoice. Without it, a customer who first paid a year
+  ago had their renewal counted as a new subscription (the fixture `cus_e`).
+- **Connect is rate-limited.** The connect form checks a pasted key against Stripe, which
+  makes it an oracle for testing stolen keys; five attempts per project per hour, each
+  refusal in the audit log with a reason code, never the key.
+
+### 2026-12-06 · Billing events are not activity
+
+The payer-going-quiet leak counted every event as an "active day", payments included.
+The M15 comparison (the same 80 simulated journeys, payments once from the founder's
+events and once from a simulated Stripe account) found three payers flagged only on the
+Stripe side: Stripe-fed trial ends sat in their baseline weeks and inflated it. The flaw
+was older than Stripe — an automatic renewal counted as the customer being active, which
+hides the very payer the leak exists for. Active days now exclude the catalog's billing
+events (`NOT_ACTIVITY_EVENTS` in `packages/ingest/src/leaks/facts.ts`). After the
+change the comparison is exact, and the existing leak suites (271 tests) are unchanged.

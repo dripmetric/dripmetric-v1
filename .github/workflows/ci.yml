@@ -125,6 +125,14 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U dripmetric -d dripmetric"
           --health-interval 2s --health-timeout 3s --health-retries 30
+      # Stripe's official API mock (M15): the contract test runs every request the
+      # Stripe sync sends through Stripe's own API definition. Without the service the
+      # suite skips, so this line is what makes it run here.
+      stripe-mock:
+        image: stripe/stripe-mock:latest
+        ports: ['12111:12111']
+    env:
+      STRIPE_MOCK_URL: http://localhost:12111
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup

@@ -470,6 +470,36 @@ milestone's reasons and full exit checks are in `docs/build-plan.md`.
 - [ ] founder: database, backups, Vercel, worker host, Resend, npm publish, legal —
       `docs/founder-actions.md` §2–3
 
+### M15 · Stripe, read-only — `[x]`
+
+- [x] the same simulated journeys (80 people, 54 days) loaded once with payments from
+      the founder's own events and once from a simulated Stripe account give the
+      **same 89 billing events for the same people and the same leaks**
+      (`packages/sim/src/__tests__/stripe.test.ts`). The first run did not: it found a
+      real flaw, below
+- [x] every request the sync sends is accepted by Stripe's official mock, which
+      validates against Stripe's own API definition, and a full import and poll
+      complete against it (`stripe-contract.test.ts`, 4 tests; CI runs the mock as a
+      service)
+- [x] the history import turns a seeded account into exactly the expected nine events,
+      tied to people where Stripe says who they are, with decline codes; a renewal by
+      a customer who first paid 200 days ago is a renewal, not a new subscription
+      (`stripe-sync.test.ts`, 6 tests)
+- [x] running the import twice, and a poll after it, adds nothing; a new payment adds
+      exactly one row
+- [x] the founder's own billing events are never counted twice: history skips what
+      they already sent, and their copies after connecting are filtered as
+      `billing_owned_by_stripe`
+- [x] a revoked key: recorded as `auth`, in our words; the key and Stripe's text never
+      appear; the import retries and completes once fixed
+- [x] the client refuses non-Stripe hosts, unsafe paths and anything but GET; errors
+      never carry the key (`stripe-client.test.ts`, 11 tests); mapping in both of
+      Stripe's shapes (`stripe-map.test.ts`, 19 tests)
+- [x] connect is limited to five attempts per project per hour, each refusal audited
+
+**Found on the way:** the payer-going-quiet leak counted billing events as activity.
+See `docs/decisions.md`, "Billing events are not activity".
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

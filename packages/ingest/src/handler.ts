@@ -5,7 +5,14 @@ import {
   RETENTION_DAYS_FREE,
   type MessageResult,
 } from '@dripmetric/catalog';
-import { currentProject, entitlements, limitOf, withProject, withoutProject } from '@dripmetric/db';
+import {
+  currentProject,
+  entitlements,
+  limitOf,
+  stripeOwnsBillingSince,
+  withProject,
+  withoutProject,
+} from '@dripmetric/db';
 import { extractKey, originAllowed, resolveKey, type ResolvedKey } from './auth.js';
 import { IngestError, badRequest, tooLarge, unauthorised, rateLimited } from './errors.js';
 import { consumeTokens } from './rate-limit.js';
@@ -135,7 +142,11 @@ async function run(request: IngestRequest, options: HandleBatchOptions): Promise
   const setup = await withProject(key.projectId, async (db) => {
     const project = await currentProject(db);
     const plan = await entitlements(db);
-    return { project, retentionDays: limitOf(plan, 'retention_days') || RETENTION_DAYS_FREE };
+    return {
+      project,
+      retentionDays: limitOf(plan, 'retention_days') || RETENTION_DAYS_FREE,
+      stripeOwnsBillingSince: await stripeOwnsBillingSince(db),
+    };
   });
 
   if (!originAllowed(key.kind, request.headers['origin'], setup.project.settings.allowedOrigins)) {
@@ -162,6 +173,7 @@ async function run(request: IngestRequest, options: HandleBatchOptions): Promise
     // Country from the platform's IP header; the IP is never stored (brief section 5).
     country: countryFrom(request.headers),
     userAgent: request.headers['user-agent'],
+    stripeOwnsBillingSince: setup.stripeOwnsBillingSince,
   };
 
   await withProject(key.projectId, async (db) => {

@@ -162,7 +162,7 @@ async function buildProject(planCode) {
     );
   });
 
-  return { publicId: created.live.publicId, projectId: created.live.id };
+  return { publicId: created.live.publicId, projectId: created.live.id, endedAt: now };
 }
 
 function startServer() {
@@ -238,7 +238,8 @@ async function main() {
 
   console.log('building the projects…');
   const free = await buildProject('free');
-  const paid = await buildProject('starter');
+  // M19: the paid project is a client of the done-for-you service.
+  const paid = await buildProject('managed');
   console.log(`  free  ${free.publicId}`);
   console.log(`  paid  ${paid.publicId}`);
 
@@ -411,6 +412,74 @@ async function main() {
         findings.push('RECOMMENDATIONS: evidence from simulated data is not labelled');
       }
       await page.screenshot({ path: join(screensDir, '18-recommendations.png'), fullPage: true });
+    }
+
+    // M19: draft the last full month of the simulated data, add a note, send it, and
+    // open the share link signed out. The report is aggregate on every plan, so the
+    // seeded person must not appear even on this paid project — or on the shared copy.
+    const ended = paid.endedAt;
+    const lastFull = new Date(Date.UTC(ended.getUTCFullYear(), ended.getUTCMonth() - 1, 1));
+    const monthKey = lastFull.toISOString().slice(0, 7);
+    await page.goto(`${BASE}/projects/${paid.publicId}/monthly`, { waitUntil: 'networkidle' });
+    await page.fill('#month', monthKey);
+    await page.getByRole('button', { name: 'Draft it' }).click();
+    await page.waitForURL(/(drafted|refused)=/);
+    if (!page.url().includes('drafted=1')) {
+      findings.push(`MONTHLY: drafting ${monthKey} was refused (${new URL(page.url()).search})`);
+    } else {
+      await page.fill(
+        '#note',
+        'We shipped the trial reminder on the 3rd; it is measured next month.',
+      );
+      await page.getByRole('button', { name: 'Save the note' }).click();
+      await page.waitForURL(/(noted|refused)=/);
+      const draftHtml = await page.content();
+      for (const secret of SECRETS) {
+        if (draftHtml.includes(secret)) findings.push(`MONTHLY DRAFT HTML LEAKED: ${secret}`);
+      }
+      for (const heading of [
+        'Money',
+        'What we changed and what happened',
+        'Money that arrived after we flagged it',
+      ]) {
+        if (!draftHtml.includes(heading)) findings.push(`MONTHLY: section missing: ${heading}`);
+      }
+      if (!draftHtml.includes('Simulated data')) findings.push('MONTHLY: no simulated-data label');
+      await page.screenshot({ path: join(screensDir, '19-monthly-draft.png'), fullPage: true });
+
+      await page.getByRole('button', { name: 'Send it' }).click();
+      await page.waitForURL(/(sent|refused)=/);
+      if (!page.url().includes('sent=1')) {
+        findings.push(`MONTHLY: sending was refused (${new URL(page.url()).search})`);
+      }
+      await page.goto(`${BASE}/dev/mailbox`, { waitUntil: 'networkidle' });
+      const share = /\/r\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{43}/.exec(await page.content());
+      if (!share) {
+        findings.push('MONTHLY: the sent email has no share link');
+      } else {
+        const stranger = await browser.newContext({ deviceScaleFactor: 1, userAgent: BROWSER_UA });
+        const shared = await stranger.newPage();
+        await shared.goto(`${BASE}${share[0]}`, { waitUntil: 'networkidle' });
+        const sharedHtml = await shared.content();
+        for (const secret of SECRETS) {
+          if (sharedHtml.includes(secret)) findings.push(`SHARED REPORT HTML LEAKED: ${secret}`);
+        }
+        if (sharedHtml.includes('trial reminder on the 3rd')) {
+          findings.push('SHARED REPORT: shows the operator note written to the client');
+        }
+        if (!sharedHtml.includes('Simulated data'))
+          findings.push('SHARED REPORT: no simulated-data label');
+        await shared.screenshot({
+          path: join(screensDir, '20-monthly-shared.png'),
+          fullPage: true,
+        });
+        // A token one character off opens nothing.
+        const wrong = share[0].slice(0, -1) + (share[0].endsWith('A') ? 'B' : 'A');
+        const miss = await shared.goto(`${BASE}${wrong}`);
+        if (miss?.status() !== 404)
+          findings.push(`SHARED REPORT: a wrong token returned ${miss?.status()}`);
+        await stranger.close();
+      }
     }
 
     await browser.close();

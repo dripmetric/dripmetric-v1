@@ -402,3 +402,24 @@ export {
   compareCause,
 } from './recommendations/measure.js';
 export type { CauseComparison, CauseVerdict, CauseWindow } from './recommendations/measure.js';
+
+// The monthly client report (M19).
+export {
+  buildMonthlyReport,
+  LEDGER_CAVEAT,
+  LEDGER_HEADING,
+  LEDGER_WINDOW_DAYS,
+  moneyWords,
+  monthPeriod,
+  previousMonthKey,
+  renderMonthlyReport,
+} from './reports/monthly.js';
+export type {
+  LedgerFact,
+  MonthlyRecommendationFact,
+  MonthlyReport,
+  MonthlyReportFacts,
+  MonthlyReportSection,
+  MonthPeriod,
+  RenderOptions,
+} from './reports/monthly.js';

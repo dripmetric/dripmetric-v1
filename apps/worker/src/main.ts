@@ -25,6 +25,7 @@ import {
   runLeakSweep,
   writeLeakSummary,
   createStripeHttp,
+  runMonthlyDraft,
   runRecommendationMeasure,
   runStripeSync,
 } from '@dripmetric/ingest';
@@ -468,6 +469,29 @@ async function main(): Promise<void> {
     }
   });
   await queue.schedule(QUEUES.recommendationMeasure, '37 2 * * *');
+
+  /*
+   * The monthly client report (M19).
+   *
+   * Daily, fanning out, and each project decides: is last month (where the client
+   * is) over, is it on the managed plan, has it been drafted? Only a DRAFT is made
+   * here. Sending is the operator's, after review — the job never emails a client.
+   */
+  await queue.work<{ projectId: number }>(QUEUES.monthlyDraft, async (jobs) => {
+    for (const job of jobs) {
+      const result = await runMonthlyDraft(job.data.projectId, new Date());
+      if (result.drafted) {
+        log.info('monthly report drafted', {
+          projectId: job.data.projectId,
+          periodKey: result.periodKey,
+        });
+      }
+    }
+  });
+  await queue.work(QUEUES.monthlyDraftFanOut, () =>
+    fanOutAll(queue, QUEUES.monthlyDraft, 'monthly'),
+  );
+  await queue.schedule(QUEUES.monthlyDraftFanOut, '53 1 * * *');
 
   const health = setInterval(() => {
     void reportHealth(queue);

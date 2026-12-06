@@ -84,7 +84,18 @@ export default async function PortfolioPage({
                       : `${row.openRecommendations} open`}
                   </Link>
                 </td>
-                <td>{row.lastReportAt ? row.lastReportAt.toISOString().slice(0, 10) : '—'}</td>
+                <td>
+                  {row.lastReportAt ? row.lastReportAt.toISOString().slice(0, 10) : '—'}
+                  {row.monthlyDraftsWaiting > 0 && (
+                    <div>
+                      <Link href={`/projects/${row.publicId}/monthly`}>
+                        {row.monthlyDraftsWaiting === 1
+                          ? 'A monthly draft to review'
+                          : `${row.monthlyDraftsWaiting} monthly drafts to review`}
+                      </Link>
+                    </div>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

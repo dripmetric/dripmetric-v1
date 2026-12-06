@@ -576,6 +576,32 @@ most audit causes happen around payments, not in a step — so recommendations w
 never have been measured. Each cause now has its own metric; a custom recommendation
 is still measured by the funnel step it is shipped against.
 
+### M19 · The monthly client report — `[x]`
+
+- [x] a seeded month produces the report with correct sums: paid in per currency, a
+      subscription's checkout not counted twice, a payment just past midnight in the
+      client's zone left out (`monthly-report.test.ts` in ingest, 7 tests)
+- [x] the ledger never credits a payment to a flag about a different person: joined on
+      the person, within 30 days, flag before payment, one payment per person; labelled
+      "after we flagged it" with the caveat that it shows timing, not cause
+- [x] drafted once a month and sent once: the unique month key and a draft → sent claim;
+      a failed email rolls the send back; a sent report is never rewritten
+- [x] no identity in the report on any plan (built from aggregates; the test and
+      `pnpm screens` scan the stored report, the email, the draft page and the shared
+      copy); simulated projects carry the label in the subject, the email and the page
+- [x] the month is the client's own, daylight saving included (`monthly-report.test.ts`
+      in engine, 8 tests: Berlin, Auckland, Kiritimati, Los Angeles, leap February)
+- [x] `/projects/<id>/monthly`: draft any past month, add a note, rebuild, send to the
+      owner; a read-only share link (`/r/<project>/<token>`, 90 days, hashed, can be
+      turned off, note left off, not indexed) — `pnpm screens` sends one and opens it
+      signed out, and a wrong token is a 404
+- [x] the worker drafts last month nightly for managed projects with data; it never sends
+
+**Found while building:** the first render's subject said "nothing lost" above $3,401
+at risk. The subject now says "lost or at risk". And drafting was gated on the
+project's age, which would have refused a client's first report even with months of
+Stripe history; it is gated on having data from that month.
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

@@ -82,6 +82,7 @@ label:has(input[type='checkbox']) {
 input[type='email'],
 input[type='text'],
 input[type='date'],
+input[type='month'],
 textarea,
 select {
   width: 100%;

@@ -2,6 +2,7 @@ import {
   MANAGED_HOURS_CAP_MINUTES,
   memberships,
   minutesThisMonth,
+  draftsWaiting,
   openRecommendationCount,
   withProject,
   type ProjectRole,
@@ -39,6 +40,8 @@ export interface PortfolioRow {
   overCap: boolean;
   lastReportAt: Date | null;
   openRecommendations: number;
+  /** Monthly reports drafted and waiting for the operator to review and send (M19). */
+  monthlyDraftsWaiting: number;
 }
 
 export async function loadPortfolio(userId: string, now: Date): Promise<PortfolioRow[]> {
@@ -76,6 +79,7 @@ export async function loadPortfolio(userId: string, now: Date): Promise<Portfoli
           overCap: minutes > MANAGED_HOURS_CAP_MINUTES,
           lastReportAt: report.last,
           openRecommendations: await openRecommendationCount(db),
+          monthlyDraftsWaiting: await draftsWaiting(db),
         };
       }),
     );

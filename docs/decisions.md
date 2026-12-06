@@ -2286,3 +2286,24 @@ change the comparison is exact, and the existing leak suites (271 tests) are unc
   so it is aggregate by construction and cannot be made up.
 - **Outcomes return as fixed codes**, never text from a request or an error, so a link
   cannot make the page say something we did not write.
+
+### 2026-12-06 · M19: the monthly report is frozen, reviewed, and sent once
+
+- **Drafted by the worker, sent by a person.** The job never emails a client; the
+  operator reads the draft, adds a note and sends it. A report is frozen when drafted
+  and can be rebuilt only while it is a draft, so the client reads what was reviewed.
+- **Paid in counts invoices and one-time checkouts.** A subscription's checkout and its
+  first invoice are the same money; counting both would double it.
+- **The ledger is joined on the person, never on time.** A payment is listed only
+  after a leak flagged for that same person, within 30 days (the audit's window), one
+  payment per person, under "Money that arrived after we flagged it" and a caveat that
+  it shows timing, not cause. Leaks about a funnel step never enter it.
+- **Sent to the owners.** The client owns the project; the operator is a member who
+  already read it.
+- **The share link** is a 256-bit token, stored as a SHA-256 hash, scoped to the
+  project in the URL, opening only a sent report, for 90 days, turnable off. It leaves
+  the operator's note off (written to the client, not to whoever they forward it to),
+  is not indexed, sends no referrer, and every failure is the same 404.
+- **Gated on data, not age.** A client connected this week with Stripe history gets
+  last month's report; a project with nothing from that month gets none.
+- **A plan feature, `monthly_report`, on `managed` only**, like every other gate.

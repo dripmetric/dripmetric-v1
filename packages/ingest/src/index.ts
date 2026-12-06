@@ -221,3 +221,13 @@ export {
 } from './recommendations/measure.js';
 export { auditEvidence, EVIDENCE_WINDOW_DAYS } from './recommendations/evidence.js';
 export type { RecommendationEvidence } from './recommendations/evidence.js';
+
+// The monthly client report (M19).
+export {
+  draftMonthlyReport,
+  ledgerFacts,
+  monthlyReportFacts,
+  runMonthlyDraft,
+  sendMonthlyReport,
+} from './reports/monthly.js';
+export type { MonthlyDraftResult } from './reports/monthly.js';

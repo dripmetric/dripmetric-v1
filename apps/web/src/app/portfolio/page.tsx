@@ -46,6 +46,7 @@ export default async function PortfolioPage({
               <th>Stripe</th>
               <th>Problems</th>
               <th>Time this month</th>
+              <th>Recommendations</th>
               <th>Last report</th>
             </tr>
           </thead>
@@ -75,6 +76,13 @@ export default async function PortfolioPage({
                 <td>
                   {row.minutesThisMonth} / {MANAGED_HOURS_CAP_MINUTES} min
                   {row.overCap && <div className="warn">Over the cap</div>}
+                </td>
+                <td>
+                  <Link href={`/projects/${row.publicId}/recommendations`}>
+                    {row.openRecommendations === 0
+                      ? 'None open'
+                      : `${row.openRecommendations} open`}
+                  </Link>
                 </td>
                 <td>{row.lastReportAt ? row.lastReportAt.toISOString().slice(0, 10) : '—'}</td>
               </tr>

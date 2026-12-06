@@ -2,6 +2,7 @@ import {
   MANAGED_HOURS_CAP_MINUTES,
   memberships,
   minutesThisMonth,
+  openRecommendationCount,
   withProject,
   type ProjectRole,
 } from '@dripmetric/db';
@@ -74,7 +75,7 @@ export async function loadPortfolio(userId: string, now: Date): Promise<Portfoli
           minutesThisMonth: minutes,
           overCap: minutes > MANAGED_HOURS_CAP_MINUTES,
           lastReportAt: report.last,
-          openRecommendations: 0, // wired to recommendations in M18
+          openRecommendations: await openRecommendationCount(db),
         };
       }),
     );

@@ -200,6 +200,8 @@ export const QUEUES = {
   stripeSyncFanOut: 'stripe-sync-fan-out',
   /** One project's Stripe read: the history import once, then new events (M15). */
   stripeSync: 'stripe-sync',
+  /** Nightly: measure shipped recommendations whose before-and-after is over (M18). */
+  recommendationMeasure: 'recommendation-measure',
 } as const;
 
 /**
@@ -265,4 +267,7 @@ export const QUEUE_POLICIES: Partial<Record<string, QueuePolicy>> = {
    */
   [QUEUES.stripeSyncFanOut]: 'short',
   [QUEUES.stripeSync]: 'short',
+  // Measuring twice at once would race to freeze the same result; the status check
+  // makes the second a refusal, `short` makes it not happen.
+  [QUEUES.recommendationMeasure]: 'short',
 };

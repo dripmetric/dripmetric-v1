@@ -547,6 +547,35 @@ see `docs/decisions.md`.
 **Also fixed:** before M17, any member could do everything an owner could. The rules
 now live in `packages/db/src/members.ts` and hold whatever a page shows or hides.
 
+### M18 · Recommendations and proof — `[x]`
+
+- [x] a recommendation moves proposed → approved → shipped → measured (or dropped, with
+      a reason); the operator proposes, only the owner approves — it is their product —
+      and shipping marks a change at the day it went live (`recommendations.test.ts` in
+      db, 7 tests)
+- [x] a fix library holds a starting point for every cause the audit can report: what
+      to change, how it is measured, when it can be judged; none has Dripmetric message
+      the founder's users (`fix-library.test.ts`, 3 tests)
+- [x] evidence is copied from the audit on the server, aggregate only; evidence that
+      would identify someone is refused, and recommendations are refused on a free plan
+      below the page
+- [x] each audit cause is measured by its own metric over equal windows either side of
+      going live, from raw events: "It worked", "It made things worse", "No difference
+      chance cannot explain" or "Too few to tell", with the counts and the test beside
+      it (`cause-measure.test.ts`, 6 tests; ingest `recommendations.test.ts`, 4 tests)
+- [x] "too early" is said with the date it can be judged from, and nothing changes; the
+      nightly `recommendation-measure` job measures what is due, once
+- [x] the database refuses `measured` without a result, even by hand
+- [x] `/projects/<id>/recommendations`: propose from an audit line, approve, ship, measure,
+      drop; linked from the dashboard, the audit and the portfolio's new column;
+      `pnpm screens` proposes and approves one on the paid project, checks the evidence
+      is labelled simulated, and checks a free project shows no form
+
+**Found while building:** the funnel's Changes comparison (M10) measures one step, and
+most audit causes happen around payments, not in a step — so recommendations would
+never have been measured. Each cause now has its own metric; a custom recommendation
+is still measured by the funnel step it is shipped against.
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

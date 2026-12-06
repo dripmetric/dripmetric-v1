@@ -25,11 +25,13 @@ import {
   runLeakSweep,
   writeLeakSummary,
   createStripeHttp,
+  runRecommendationMeasure,
   runStripeSync,
 } from '@dripmetric/ingest';
 import {
   activeProjects,
   projectsWithFunnels,
+  projectsWithShippedRecommendations,
   projectsWithStripe,
   withProject,
 } from '@dripmetric/db';
@@ -450,6 +452,22 @@ async function main(): Promise<void> {
     }
   });
   await queue.schedule(QUEUES.stripeSyncFanOut, '3-58/5 * * * *');
+
+  /*
+   * Recommendations and proof (M18).
+   *
+   * Nightly, after the daily summaries: a before-and-after is judged in days, so
+   * checking more often would ask the same question of the same data. Measuring
+   * freezes the result, so a second pass finds nothing to do.
+   */
+  await queue.work(QUEUES.recommendationMeasure, async () => {
+    const now = new Date();
+    for (const projectId of await projectsWithShippedRecommendations()) {
+      const result = await runRecommendationMeasure(projectId, now);
+      if (result.measured > 0) log.info('recommendations measured', { projectId, ...result });
+    }
+  });
+  await queue.schedule(QUEUES.recommendationMeasure, '37 2 * * *');
 
   const health = setInterval(() => {
     void reportHealth(queue);

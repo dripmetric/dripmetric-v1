@@ -208,3 +208,16 @@ export type { AuditReadiness, ReadinessCheck } from './audit/money-facts.js';
 // The operator's portfolio (M17).
 export { loadPortfolio } from './portfolio.js';
 export type { PortfolioRow } from './portfolio.js';
+
+// Recommendations and proof (M18).
+export {
+  CAUSE_FOLLOW_MS,
+  causeWindow,
+  compareRecommendation,
+  isAuditCause,
+  measurableFrom,
+  measureShippedRecommendation,
+  runRecommendationMeasure,
+} from './recommendations/measure.js';
+export { auditEvidence, EVIDENCE_WINDOW_DAYS } from './recommendations/evidence.js';
+export type { RecommendationEvidence } from './recommendations/evidence.js';

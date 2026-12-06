@@ -2265,3 +2265,24 @@ change the comparison is exact, and the existing leak suites (271 tests) are unc
   moved onto `managed` with `pnpm project:plan` after their invoice, as the owner
   connection, over verified TLS, audited.
 - **The hours cap warns and never blocks** (180 minutes a month, founder decision 5).
+
+### 2026-12-06 · M18: a recommendation is judged by the metric that found it
+
+- **Each cause has its own before-and-after.** Declined buyers who went on to pay,
+  failed renewals recovered, checkout starters who paid within two hours, trials ending
+  in a payment, quiet high-intent people who paid, customers who did not cancel,
+  payments not refunded or disputed. Counted per person (one buyer declined three times
+  is one declined buyer), from raw events, over `signalDays` either side of going live.
+  M10's funnel comparison measures one step, and most causes are not in a step.
+- **The verdict is a two-proportion test at 95%, and "too few" is a verdict.** Under 20
+  people on either side it says "Too few to tell" with the counts, rather than a
+  percentage that means nothing. A change can also make things worse, and says so.
+- **Judged once both windows and the follow-up are over, then frozen.** Before that the
+  answer is "too early, from <date>". The nightly job and the button give the same
+  answer; a measured recommendation is never measured again.
+- **The owner approves; anyone on the project ships, measures or drops.** Approval is
+  consent to change the client's product, so it is the owner's.
+- **Evidence is built on the server from the 30-day audit**, never taken from the form,
+  so it is aggregate by construction and cannot be made up.
+- **Outcomes return as fixed codes**, never text from a request or an error, so a link
+  cannot make the page say something we did not write.

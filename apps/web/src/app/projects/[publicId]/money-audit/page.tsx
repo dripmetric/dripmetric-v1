@@ -147,7 +147,8 @@ export default async function MoneyAuditPage({
       <p className="lede">
         Where money was lost between someone deciding to pay and the payment landing, with how every
         figure is counted. As of {view.readiness.asOf.toISOString().slice(0, 10)}.{' '}
-        <Link href={`/projects/${publicId}/dashboard`}>Back to the dashboard</Link>
+        <Link href={`/projects/${publicId}/dashboard`}>Back to the dashboard</Link> ·{' '}
+        <Link href={`/projects/${publicId}/recommendations`}>What to change, and did it work</Link>
       </p>
 
       <h2>Is there enough to go on?</h2>

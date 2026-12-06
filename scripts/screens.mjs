@@ -328,12 +328,17 @@ async function main() {
       ['15-stripe', 'stripe'],
       // M17: who is on the project, and the time spent on it.
       ['17-people', 'people'],
+      // M18: on a free project, the page says it is a paid feature and shows no form.
+      ['18-recommendations-free', 'recommendations'],
     ]) {
       await page.goto(`${BASE}/projects/${free.publicId}/${path}`, { waitUntil: 'networkidle' });
       const html = await page.content();
       for (const secret of SECRETS) {
         if (html.includes(secret))
           findings.push(`FREE ${path.toUpperCase()} HTML LEAKED: ${secret}`);
+      }
+      if (path === 'recommendations' && html.includes('Propose it to the owner')) {
+        findings.push('RECOMMENDATIONS: the proposal form shows on a free project');
       }
       if (path === 'money-audit') {
         if (!html.includes('Money audit')) findings.push('MODULE MISSING: Money audit');
@@ -374,6 +379,39 @@ async function main() {
       if (!paidHtml.includes(secret)) findings.push(`PAID HTML DID NOT SHOW: ${secret}`);
     }
     await page.screenshot({ path: join(screensDir, '13-dashboard-paid.png'), fullPage: true });
+
+    // M18: on the paid project, start a recommendation from the audit, propose it,
+    // and approve it as the owner. The page must say what was found, with the formula.
+    await page.goto(`${BASE}/projects/${paid.publicId}/recommendations`, {
+      waitUntil: 'networkidle',
+    });
+    const startLink = page.locator('a[href*="recommendations?cause="]').first();
+    if ((await startLink.count()) === 0) {
+      findings.push('RECOMMENDATIONS: no audit cause to start from on the paid project');
+    } else {
+      // goto, not click: a Next <Link> navigates client-side, and clicking "Propose"
+      // before it lands submits the blank form, which the browser refuses.
+      await page.goto(new URL(await startLink.getAttribute('href'), BASE).toString(), {
+        waitUntil: 'networkidle',
+      });
+      await page.getByRole('button', { name: 'Propose it to the owner' }).click();
+      await page.waitForURL(/(proposed|refused)=/);
+      if (!page.url().includes('proposed=1')) {
+        findings.push(`RECOMMENDATIONS: proposing was refused (${new URL(page.url()).search})`);
+      } else {
+        await page.getByRole('button', { name: 'Approve this change' }).first().click();
+        await page.waitForURL(/(approved|refused)=/);
+        if (!page.url().includes('approved=1')) {
+          findings.push(`RECOMMENDATIONS: approving was refused (${new URL(page.url()).search})`);
+        }
+      }
+      const recHtml = await page.content();
+      if (!recHtml.includes('Found:')) findings.push('RECOMMENDATIONS: evidence missing');
+      if (!recHtml.includes('(simulated data)')) {
+        findings.push('RECOMMENDATIONS: evidence from simulated data is not labelled');
+      }
+      await page.screenshot({ path: join(screensDir, '18-recommendations.png'), fullPage: true });
+    }
 
     await browser.close();
   } finally {

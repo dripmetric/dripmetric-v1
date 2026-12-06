@@ -35,7 +35,8 @@ export default async function DashboardPage({ params }: { params: Promise<{ publ
         <Link href={`/projects/${publicId}/settings`}>Settings</Link> ·{' '}
         <Link href={`/projects/${publicId}/setup`}>Setup</Link> ·{' '}
         <Link href={`/projects/${publicId}/inbox`}>Inbox</Link> ·{' '}
-        <Link href={`/projects/${publicId}/money-audit`}>Money audit</Link>
+        <Link href={`/projects/${publicId}/money-audit`}>Money audit</Link> ·{' '}
+        <Link href={`/projects/${publicId}/recommendations`}>Recommendations</Link>
       </p>
 
       {nothingYet ? (

@@ -47,6 +47,7 @@ export * from './health-reads.js';
 export * from './sources.js';
 export * from './stripe.js';
 export * from './members.js';
+export * from './recommendations.js';
 export * from './signup-guards.js';
 export * from './audit-signup.js';
 export * from './audit-flow.js';

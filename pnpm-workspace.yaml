@@ -2,3 +2,10 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'examples/*'
+
+# Security hardening (after M19): `pnpm audit` found advisories in ESLint's own
+# dependencies — dev tooling only, nothing ships to customers — and these pin the
+# patched releases. cross-spawn stays on 7.x; minimatch 11 is checked by `pnpm lint`.
+overrides:
+  'cross-spawn@<7.1.2': '7.1.2'
+  'minimatch@>=7.0.0 <11.0.8': '11.0.10'

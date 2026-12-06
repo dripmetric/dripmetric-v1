@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
-import { withoutProject } from '@dripmetric/db';
+import { hashRequesterIp, magicLinkAllowed, withoutProject } from '@dripmetric/db';
 import { webEnv, isProduction } from './env';
 import { sendEmail } from './mailer';
 
@@ -42,16 +42,28 @@ export async function requestMagicLink(
   email: string,
   projectId?: number,
   message?: MagicLinkMessage,
+  /** The login form's caller (`callerIp()`); null for links sent on someone's behalf. */
+  requesterIp: string | null = null,
 ): Promise<void> {
   const normalised = email.trim().toLowerCase();
+  // Over the limit, nothing is sent and nothing is said: the caller's reply is the
+  // same either way, so the limit cannot be used to learn who has an account
+  // (send-limits.ts in @dripmetric/db).
+  if (!(await magicLinkAllowed(normalised, requesterIp, new Date()))) return;
   const token = newToken();
   const expiresAt = new Date(Date.now() + MAGIC_LINK_MINUTES * 60_000);
 
   await withoutProject('founder-auth', (db) =>
     db.exec(
-      `INSERT INTO magic_link_tokens (email, token_hash, project_id, expires_at)
-       VALUES ($1, $2, $3, $4)`,
-      [normalised, hash(token), projectId ?? null, expiresAt],
+      `INSERT INTO magic_link_tokens (email, token_hash, project_id, expires_at, requester_ip_hash)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        normalised,
+        hash(token),
+        projectId ?? null,
+        expiresAt,
+        requesterIp === null ? null : hashRequesterIp(requesterIp),
+      ],
     ),
   );
 

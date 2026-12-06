@@ -21,6 +21,7 @@ import {
   loadAuditReadiness,
   loadMoneyAuditFacts,
   measurableFrom,
+  nextJudgementAt,
 } from '@dripmetric/ingest';
 import { withOwnedProject } from '@/lib/project-access';
 import { approveAction, dropAction, measureAction, proposeAction, shipAction } from './actions';
@@ -49,7 +50,7 @@ const REFUSALS: Record<string, string> = {
     'Only the project’s owner approves a change to their product, and only one waiting for approval.',
   ship: 'Only an approved recommendation can be marked shipped, on a day that is not in the future.',
   measure:
-    'Not yet: the before-and-after has not finished its window (the date is shown beside it), or it was shipped without a funnel step to measure by.',
+    'Not yet: the before-and-after has not finished its window, or it held too few people and is waiting for a wider one (the date is shown beside it), or it was shipped without a funnel step to measure by.',
   drop: 'It is already finished.',
 };
 
@@ -175,7 +176,11 @@ export default async function RecommendationsPage({
       )}
 
       {view.recommendations.map((r) => {
-        const from = measurableFrom(r);
+        const first = measurableFrom(r);
+        const next = nextJudgementAt(r, now);
+        // Past the first date and still shipped: the first window held too few, so it
+        // waits for a wider one (CAUSE_MEASURE_WIDENINGS) rather than say "too few".
+        const widening = first !== null && first.getTime() <= now.getTime();
         return (
           <section className="card" key={r.id}>
             <h2>{r.title}</h2>
@@ -246,9 +251,11 @@ export default async function RecommendationsPage({
                 <input type="hidden" name="publicId" value={publicId} />
                 <input type="hidden" name="id" value={r.id} />
                 <p className="note">
-                  {from
-                    ? `Can be judged from ${day(from)}. It is measured that night on its own.`
-                    : 'Measured by its funnel step once that comparison finishes.'}
+                  {next === null
+                    ? 'Measured by its funnel step once that comparison finishes.'
+                    : widening
+                      ? `Too few people so far for a fair comparison, so the window widens: judged again from ${day(next)}, that night on its own.`
+                      : `Can be judged from ${day(next)}. It is measured that night on its own.`}
                 </p>
                 <button type="submit" className="secondary">
                   Measure now

@@ -388,6 +388,7 @@ export type {
   MoneyAudit,
   MoneyAuditFacts,
   PaymentFact,
+  TrialFact,
 } from './audit/money.js';
 export { CHECKOUT_CODE, generateBuilderKit, SECRET_KEY_ENV } from './snippets/builder.js';
 export type { BuilderKit, BuilderKitInput } from './snippets/builder.js';
@@ -396,9 +397,12 @@ export type { BuilderKit, BuilderKitInput } from './snippets/builder.js';
 export { FIX_LIBRARY, fixFor } from './recommendations/library.js';
 export type { Deliverable, FixTemplate } from './recommendations/library.js';
 export {
+  CAUSE_MEASURE_MAX_DAYS,
   CAUSE_MEASURE_MIN_PER_WINDOW,
+  CAUSE_MEASURE_WIDENINGS,
   CAUSE_MEASURE_Z,
   CAUSE_METRIC,
+  causeMeasureWindows,
   compareCause,
 } from './recommendations/measure.js';
 export type { CauseComparison, CauseVerdict, CauseWindow } from './recommendations/measure.js';

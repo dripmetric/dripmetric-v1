@@ -2307,3 +2307,35 @@ change the comparison is exact, and the existing leak suites (271 tests) are unc
 - **Gated on data, not age.** A client connected this week with Stripe history gets
   last month's report; a project with nothing from that month gets none.
 - **A plan feature, `monthly_report`, on `managed` only**, like every other gate.
+
+### 2026-12-06 · After M19: security review and real-world check
+
+- **An invitation counts only while its sender is still an owner**, checked at
+  acceptance in the same transaction. Accepting an owner invitation cancels every other
+  open invitation on the project, and no invitation lowers an owner. Found by the
+  security review: otherwise an operator could invite a second address of their own
+  during setup and take the project back after handing it over.
+- **Signing in still accepts an invitation, without a separate click.** The client
+  should not need two steps to own their own project. The email names the sender and
+  says to ignore it if they are unknown; the owner can remove anyone. Revisit on the
+  first report of an unwanted invitation.
+- **Sign-in links are limited per address (5 an hour) and per network (20 an hour),
+  never across everyone.** The first version capped everyone at 300 an hour, which let
+  one person lock all founders out. Links sent on someone's behalf (invitations, new
+  clients) are not held to the operator's network; they have per-project and
+  per-person limits instead. Over any limit the login form answers exactly as it does
+  otherwise.
+- **Sign-in records are deleted after 7 days.** The limits need an hour; older rows are
+  only a list of addresses, some typed by strangers.
+- **RLS on the founder account tables, too.** Not tenant data, but a scoped query that
+  forgets a filter must still see only its own project's founders.
+- **A too-small window waits and widens before "too few to tell" is frozen**: the cause's
+  `signalDays`, then twice, then four times, never past 90 days each side. Found by the
+  real-world check: at $10k a month, a 21-day window holds 9–18 failed renewals, so the
+  most valuable fixes would never have been judged.
+- **An unpaid trial is money at risk only if the person used the product** (Activated or
+  the Core Action before the trial ended). The rest are counted in the formula, not
+  added as money. A project that sends neither event keeps the old count, with its
+  formula, rather than lose the line. Found by the real-world check: 75–95% of no-card
+  trials end unpaid, mostly unused, and valuing them all would make the audit's largest
+  number one a founder would not believe.

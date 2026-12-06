@@ -7,7 +7,7 @@ import {
   roleOf,
 } from '@dripmetric/db';
 import { withOwnedProject } from '@/lib/project-access';
-import { inviteAction, logTimeAction, removeAction } from './actions';
+import { cancelInviteAction, inviteAction, logTimeAction, removeAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,12 +19,14 @@ export const dynamic = 'force-dynamic';
 
 const NOTICES: Record<string, string> = {
   invited: 'Invitation sent. It waits a week; signing in with that address accepts it.',
-  removed: 'Removed. Their access ended immediately.',
+  removed: 'Removed. Their access ended immediately, and invitations they sent were cancelled.',
+  cancelled: 'Invitation cancelled. Signing in with that address no longer adds anyone.',
   logged: 'Time logged.',
 };
 const REFUSALS: Record<string, string> = {
   invite: 'Only an owner can invite people, and it needs a real email address.',
   remove: 'Only an owner can remove people, and a project always keeps at least one owner.',
+  cancel: 'Only an owner can cancel an invitation, and only one that is still open.',
   time: 'Time is logged in whole minutes, between 1 and 600 at a time.',
 };
 
@@ -83,14 +85,26 @@ export default async function PeoplePage({
             <tr key={invite.id}>
               <td>{invite.email}</td>
               <td>Invited as {invite.role}</td>
-              <td className="note">until {invite.expiresAt.toISOString().slice(0, 10)}</td>
+              <td className="note">
+                until {invite.expiresAt.toISOString().slice(0, 10)}
+                {isOwner && (
+                  <form action={cancelInviteAction}>
+                    <input type="hidden" name="publicId" value={publicId} />
+                    <input type="hidden" name="inviteId" value={invite.id} />
+                    <button type="submit" className="secondary">
+                      Cancel
+                    </button>
+                  </form>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="note">
         The owner decides who is here and can remove anyone, including whoever set the project up.
-        Inviting someone as owner hands the project over to them.
+        Inviting someone as owner hands the project over to them, and cancels every other open
+        invitation: the new owner decides who else to invite.
       </p>
 
       {isOwner && (

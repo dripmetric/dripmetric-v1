@@ -43,6 +43,15 @@ export interface PaymentFact {
   currency: string | null;
 }
 
+/**
+ * A trial that ended unpaid, and whether the person used the product before it ended
+ * (Activated or the Core Action). Absent when the project sends neither, so nothing
+ * can be told apart and every trial is counted as before.
+ */
+export interface TrialFact extends PaymentFact {
+  used?: boolean;
+}
+
 export interface FailedRenewalFact extends PaymentFact {
   recovered: boolean;
   declineCode: string | null;
@@ -65,7 +74,7 @@ export interface MoneyAuditFacts {
   /** "Started checkout, no payment within 2 hours" leaks, with Checkout Started's amount. */
   checkoutDrops: PaymentFact[];
   /** "Trial ended, never paid" leaks. Valued at the list price: there is no invoice. */
-  trialsEndedUnpaid: PaymentFact[];
+  trialsEndedUnpaid: TrialFact[];
   /** "Showed buying intent, then went quiet, never paid" leaks. */
   highIntentQuiet: PaymentFact[];
   cancellations: CancellationFact[];
@@ -120,7 +129,10 @@ const LABELS: Record<AuditLineKey, { label: string; kind: AuditLine['kind'] }> =
     kind: 'lost',
   },
   'checkout-drops': { label: 'People who started checkout and did not pay', kind: 'at-risk' },
-  'trials-ended-unpaid': { label: 'Trials that ended without a payment', kind: 'at-risk' },
+  'trials-ended-unpaid': {
+    label: 'People who used their trial and did not pay',
+    kind: 'at-risk',
+  },
   'high-intent-quiet': {
     label: 'People who showed buying intent, went quiet and never paid',
     kind: 'at-risk',
@@ -228,6 +240,39 @@ function line(
   };
 }
 
+/**
+ * Unpaid trials, counting as money only the ones where the person used the product.
+ *
+ * Found in the real-world check (docs/real-world-check.md): most trials end unpaid —
+ * published figures put opt-in trial-to-paid at roughly 5–25% — and most of those
+ * people never used the product. Valuing every one at the list price would put a
+ * typical $10k-a-month client's "money at risk" near half their revenue, a number a
+ * founder rightly would not believe. A trial nobody used is an activation problem,
+ * not revenue at risk: it is counted, in the formula, and not added as money.
+ */
+function trialsLine(facts: readonly TrialFact[], listPrice: ListPrice): AuditLine | null {
+  const unused = facts.filter((fact) => fact.used === false).length;
+  const built = line(
+    'trials-ended-unpaid',
+    facts.filter((fact) => fact.used !== false),
+    listPrice,
+  );
+  if (built === null) return null;
+  // Without a usage signal nothing was told apart, so the line cannot claim the
+  // product was used: it keeps the plain label.
+  if (facts.some((fact) => fact.used === undefined)) {
+    return { ...built, label: TRIALS_UNSPLIT_LABEL };
+  }
+  if (unused === 0) return built;
+  return {
+    ...built,
+    formula: `${built.formula}; ${unused} more ${unused === 1 ? 'trial' : 'trials'} ended without the product being used, not counted as money`,
+  };
+}
+
+/** The trials line's label when the project sends no Activated or Core Action event. */
+const TRIALS_UNSPLIT_LABEL = 'Trials that ended without a payment';
+
 export function buildMoneyAudit(facts: MoneyAuditFacts, windowDays: number): MoneyAudit {
   const to = facts.now;
   const from = new Date(to.getTime() - windowDays * 86_400_000);
@@ -246,7 +291,7 @@ export function buildMoneyAudit(facts: MoneyAuditFacts, windowDays: number): Mon
       facts.listPrice,
     ),
     line('checkout-drops', within(facts.checkoutDrops), facts.listPrice),
-    line('trials-ended-unpaid', within(facts.trialsEndedUnpaid), facts.listPrice),
+    trialsLine(within(facts.trialsEndedUnpaid), facts.listPrice),
     line('high-intent-quiet', within(facts.highIntentQuiet), facts.listPrice),
     line('cancellations', within(facts.cancellations), facts.listPrice),
     line('refunds', within(facts.refunds), facts.listPrice),

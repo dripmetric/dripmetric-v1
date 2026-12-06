@@ -216,6 +216,7 @@ export {
   compareRecommendation,
   isAuditCause,
   measurableFrom,
+  nextJudgementAt,
   measureShippedRecommendation,
   runRecommendationMeasure,
 } from './recommendations/measure.js';

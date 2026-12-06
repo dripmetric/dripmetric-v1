@@ -602,6 +602,27 @@ at risk. The subject now says "lost or at risk". And drafting was gated on the
 project's age, which would have refused a client's first report even with months of
 Stripe history; it is gated on having data from that month.
 
+### After M19 · Security review and real-world check — `[x]`
+
+- [x] security review of M14–M19: one finding confirmed and fixed — an invitation sent
+      while the operator was owner could take the project back from the client after
+      the handover. The two tests that prove it was run against the old code and
+      failed (`members.test.ts`, 5 new tests). `docs/security.md` §5
+- [x] limits on everything that sends our email: 5 sign-in links per address an hour,
+      20 per network an hour, 20 invitations per project a day, 10 new projects per
+      person a day; over the limit the login form says the same thing
+      (`send-limits.test.ts`, `magic-link-limit.test.ts`)
+- [x] row-level security on the founder account tables (migration 0018) and a test
+      that checks it on every table with a `project_id`, now and later
+      (`rls-coverage.test.ts`)
+- [x] "Start a client" honours the backups gate; sign-in records deleted after 7 days;
+      invitations can be cancelled and name their sender; `pnpm audit`: no known
+      vulnerabilities
+- [x] real-world check against published benchmarks (`docs/real-world-check.md`):
+      measurement now widens its window before freezing "too few to tell" (at $10k a
+      month most payment fixes would never have been judged), and the audit counts an
+      unpaid trial as money only when the product was used
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

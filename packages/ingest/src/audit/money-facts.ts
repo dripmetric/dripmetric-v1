@@ -11,6 +11,7 @@ import type {
   FailedRenewalFact,
   MoneyAuditFacts,
   PaymentFact,
+  TrialFact,
 } from '@dripmetric/engine';
 
 /**
@@ -148,6 +149,49 @@ async function leakFacts(db: ScopedDb, now: Date, leakType: string): Promise<Pay
   );
 }
 
+/**
+ * What says a person USED the product: the catalog's activation and core action,
+ * whatever the founder's own event is called (mapped at setup).
+ */
+const USAGE_EVENTS = ['Activated', 'Core Action'] as const;
+
+/**
+ * Trials that ended unpaid, each with whether the person used the product before
+ * the trial ended. When the project has never sent a usage event, nothing can be
+ * told apart, so `used` is left out and every trial counts as before — better an
+ * honest over-count with its formula than an empty line that hides the trials.
+ */
+async function trialFacts(db: ScopedDb, now: Date): Promise<TrialFact[]> {
+  const trials = await leakFacts(db, now, 'trial-ended-unpaid');
+  if (trials.length === 0) return trials;
+  const signal = await db.maybeOne(
+    `SELECT 1 FROM events e
+       JOIN event_names n ON n.project_id = e.project_id AND n.id = e.name_id
+      WHERE e.project_id = $1 AND n.canonical = ANY($2::text[]) LIMIT 1`,
+    [db.projectId, USAGE_EVENTS],
+  );
+  if (signal === null) return trials;
+  const rows = await db.query<{ person: string; at: Date }>(
+    `SELECT 'u:' || l.subject_key AS person, l.fired_at AS at
+       FROM leak_instances l
+      WHERE l.project_id = $1 AND l.leak_type = 'trial-ended-unpaid' AND l.subject_kind = 'user'
+        AND l.state <> 'suppressed'
+        AND l.fired_at > $2::timestamptz - make_interval(days => $3) AND l.fired_at <= $2
+        AND EXISTS (
+          SELECT 1 FROM events e
+            JOIN event_names n ON n.project_id = e.project_id AND n.id = e.name_id
+           WHERE e.project_id = l.project_id AND e.user_key = l.subject_key
+             AND n.canonical = ANY($4::text[]) AND e.occurred_at <= l.fired_at
+        )`,
+    [db.projectId, now, AUDIT_LOOKBACK_DAYS, USAGE_EVENTS],
+  );
+  const used = new Set(rows.map((row) => `${row.person}@${row.at.getTime()}`));
+  return trials.map((trial) => ({
+    ...trial,
+    used: used.has(`${trial.personKey}@${trial.at.getTime()}`),
+  }));
+}
+
 export async function loadMoneyAuditFacts(db: ScopedDb, now: Date): Promise<MoneyAuditFacts> {
   const project = await currentProject(db);
   const settings = project.settings;
@@ -185,7 +229,7 @@ export async function loadMoneyAuditFacts(db: ScopedDb, now: Date): Promise<Mone
     failedRenewals,
     declinedFirstPayments,
     checkoutDrops: await leakFacts(db, now, 'last-moment-drop'),
-    trialsEndedUnpaid: await leakFacts(db, now, 'trial-ended-unpaid'),
+    trialsEndedUnpaid: await trialFacts(db, now),
     highIntentQuiet: await leakFacts(db, now, 'high-intent-quiet'),
     cancellations,
     refunds: refunds.map(toPayment),

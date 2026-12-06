@@ -33,6 +33,14 @@ export default async function PortfolioPage({
       {query['refused'] === 'start' && (
         <p className="warn">A client needs a name and a real email address.</p>
       )}
+      {query['refused'] === 'backups' && (
+        <p className="warn">
+          Client projects are switched off until backups are confirmed (BACKUPS_CONFIRMED=true).
+        </p>
+      )}
+      {query['refused'] === 'limit' && (
+        <p className="warn">That is a lot of new projects for one day. Try again tomorrow.</p>
+      )}
 
       {rows.length === 0 ? (
         <p>No projects yet. Start a client below.</p>

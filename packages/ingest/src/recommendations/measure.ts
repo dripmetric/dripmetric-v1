@@ -12,6 +12,7 @@ import {
   type ScopedDb,
 } from '@dripmetric/db';
 import {
+  causeMeasureWindows,
   compareCause,
   FIX_LIBRARY,
   type AuditLineKey,
@@ -63,13 +64,35 @@ export function isAuditCause(cause: string): cause is AuditLineKey {
   return Object.prototype.hasOwnProperty.call(FIX_LIBRARY, cause);
 }
 
-/** When an audit-cause recommendation can be judged: both windows and the follow-up over. */
+/** When a `days`-wide window after shipping, and its follow-up, are over. */
+function windowOverAt(shippedAt: Date, cause: AuditLineKey, days: number): Date {
+  return new Date(shippedAt.getTime() + days * DAY_MS + CAUSE_FOLLOW_MS[cause]);
+}
+
+/** When an audit-cause recommendation can FIRST be judged: both windows and the follow-up over. */
 export function measurableFrom(recommendation: Recommendation): Date | null {
   if (!isAuditCause(recommendation.cause) || recommendation.shippedAt === null) return null;
-  const days = FIX_LIBRARY[recommendation.cause].signalDays;
-  return new Date(
-    recommendation.shippedAt.getTime() + days * DAY_MS + CAUSE_FOLLOW_MS[recommendation.cause],
+  return windowOverAt(
+    recommendation.shippedAt,
+    recommendation.cause,
+    FIX_LIBRARY[recommendation.cause].signalDays,
   );
+}
+
+/**
+ * The next date it can be judged, as of `now`: the first window still to finish, or
+ * the widest one when every window has finished (it is judged on the next pass).
+ * What the monthly report prints, so a fix that is waiting for a wider window is not
+ * shown with a date that has already passed.
+ */
+export function nextJudgementAt(recommendation: Recommendation, now: Date): Date | null {
+  if (!isAuditCause(recommendation.cause) || recommendation.shippedAt === null) return null;
+  const shippedAt = recommendation.shippedAt;
+  const cause = recommendation.cause;
+  const dates = causeMeasureWindows(FIX_LIBRARY[cause].signalDays).map((days) =>
+    windowOverAt(shippedAt, cause, days),
+  );
+  return dates.find((date) => date.getTime() > now.getTime()) ?? dates[dates.length - 1] ?? null;
 }
 
 interface Range {
@@ -227,13 +250,13 @@ export async function causeWindow(
   }
 }
 
-/** The before-and-after for an audit cause, around the moment it shipped. */
+/** The before-and-after for an audit cause, `days` each side of the moment it shipped. */
 export async function compareRecommendation(
   db: ScopedDb,
   cause: AuditLineKey,
   liveAt: Date,
+  days: number = FIX_LIBRARY[cause].signalDays,
 ): Promise<CauseComparison> {
-  const days = FIX_LIBRARY[cause].signalDays;
   const span = days * DAY_MS;
   const before = await causeWindow(db, cause, {
     from: new Date(liveAt.getTime() - span),
@@ -270,11 +293,22 @@ export async function measureShippedRecommendation(
         `Too early: the before-and-after can be judged from ${from ? isoDay(from) : 'when it ships'}.`,
       );
     }
-    const comparison = await compareRecommendation(
-      db,
-      recommendation.cause,
-      recommendation.shippedAt as Date,
+    // The widest window that has finished. Too few in it, and a wider one still to
+    // come: wait for that rather than freeze "too few" (CAUSE_MEASURE_WIDENINGS).
+    const cause = recommendation.cause;
+    const shippedAt = recommendation.shippedAt as Date;
+    const windows = causeMeasureWindows(FIX_LIBRARY[cause].signalDays);
+    const finished = windows.filter(
+      (days) => windowOverAt(shippedAt, cause, days).getTime() <= now.getTime(),
     );
+    const days = finished[finished.length - 1] as number;
+    const comparison = await compareRecommendation(db, cause, shippedAt, days);
+    const wider = windows.find((d) => d > days);
+    if (comparison.verdict === 'too-few' && wider !== undefined) {
+      throw new RecommendationRefused(
+        `Too few to tell yet: ${comparison.before.base} before and ${comparison.after.base} after, ${days} days each side. It is compared again over ${wider} days each side from ${isoDay(windowOverAt(shippedAt, cause, wider))}.`,
+      );
+    }
     return measureRecommendation(db, actorUserId, id, comparison, now);
   }
 

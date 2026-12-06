@@ -1,6 +1,7 @@
 import {
   closePools,
   describeReconciliation,
+  pruneSignInRecords,
   reconcile,
   shadowConfigured,
   shadowStats,
@@ -313,10 +314,15 @@ async function main(): Promise<void> {
   await queue.work(QUEUES.retentionFanOut, () => fanOutAll(queue, QUEUES.retention, 'retention'));
 
   await queue.work(QUEUES.unclaimedSweep, async () => {
-    const result = await sweepUnclaimedProjects(new Date());
+    const now = new Date();
+    const result = await sweepUnclaimedProjects(now);
     if (result.stopped > 0 || result.deleted > 0) {
       log.info('unclaimed projects swept', { stopped: result.stopped, deleted: result.deleted });
     }
+    // The same nightly tidy: sign-in links and ended sessions past SIGN_IN_RECORD_DAYS
+    // (security review after M19). Counts only; never an address.
+    const pruned = await pruneSignInRecords(now);
+    if (pruned.links > 0 || pruned.sessions > 0) log.info('sign-in records pruned', pruned);
   });
 
   /*

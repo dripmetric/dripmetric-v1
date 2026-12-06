@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import {
+  cancelInvite,
   createInvite,
   INVITE_DAYS,
   logOperatorTime,
@@ -41,7 +42,7 @@ export async function inviteAction(formData: FormData): Promise<void> {
       if (error instanceof MembershipRefused) return 'refused';
       throw error;
     }
-    return { projectId: project.id, projectName: project.name };
+    return { projectId: project.id, projectName: project.name, from: user.email };
   });
   if (outcome === 'refused') back(publicId, 'refused=invite');
 
@@ -49,8 +50,10 @@ export async function inviteAction(formData: FormData): Promise<void> {
     subject: `You are invited to ${outcome.projectName} on Dripmetric`,
     intro: [
       role === 'owner'
-        ? `You have been invited to own ${outcome.projectName} on Dripmetric. It is your data: as the owner you decide who else can see it, and you can remove anyone, including whoever set it up.`
-        : `You have been invited to ${outcome.projectName} on Dripmetric.`,
+        ? `${outcome.from} has invited you to own ${outcome.projectName} on Dripmetric. It is your data: as the owner you decide who else can see it, and you can remove anyone, including whoever set it up.`
+        : `${outcome.from} has invited you to ${outcome.projectName} on Dripmetric.`,
+      // Signing in accepts, so say who is asking (security review after M19).
+      `If you do not know ${outcome.from}, ignore this email: nothing happens unless you sign in with this address.`,
       `The invitation waits for ${INVITE_DAYS} days. If the link below has expired, sign in at ${webEnv().APP_URL}/login with this address and you will be added.`,
     ],
   });
@@ -66,6 +69,21 @@ export async function removeAction(formData: FormData): Promise<void> {
       return 'removed=1';
     } catch (error) {
       if (error instanceof MembershipRefused) return 'refused=remove';
+      throw error;
+    }
+  });
+  back(publicId, outcome);
+}
+
+export async function cancelInviteAction(formData: FormData): Promise<void> {
+  const publicId = String(formData.get('publicId') ?? '');
+  const inviteId = String(formData.get('inviteId') ?? '');
+  const outcome = await withOwnedProject(publicId, async (db, _project, user) => {
+    try {
+      await cancelInvite(db, user.id, inviteId, new Date());
+      return 'cancelled=1';
+    } catch (error) {
+      if (error instanceof MembershipRefused) return 'refused=cancel';
       throw error;
     }
   });

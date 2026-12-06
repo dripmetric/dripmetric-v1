@@ -76,10 +76,41 @@ describe('buildMoneyAudit', () => {
     const audit = buildMoneyAudit(empty({ trialsEndedUnpaid: [person(1, 2), person(2, 4)] }), 30);
     expect(audit.lines[0]).toMatchObject({
       key: 'trials-ended-unpaid',
+      // No usage signal on these facts: nothing told apart, so the plain label.
+      label: 'Trials that ended without a payment',
       totals: [{ amount: 9800, currency: 'usd' }],
       basis: 'list price',
       formula: '2 × your list price of $49.00 = $98.00',
     });
+  });
+
+  it('counts as money only the trials where the product was used (real-world check)', () => {
+    const audit = buildMoneyAudit(
+      empty({
+        trialsEndedUnpaid: [
+          { ...person(1, 2), used: true },
+          { ...person(2, 3), used: true },
+          ...[3, 4, 5, 6, 7, 8, 9].map((n) => ({ ...person(n, 4), used: false })),
+        ],
+      }),
+      30,
+    );
+    expect(audit.lines[0]).toMatchObject({
+      key: 'trials-ended-unpaid',
+      label: 'People who used their trial and did not pay',
+      people: 2,
+      totals: [{ amount: 9800, currency: 'usd' }],
+      formula:
+        '2 × your list price of $49.00 = $98.00; 7 more trials ended without the product being used, not counted as money',
+    });
+    expect(audit.atStake).toEqual([{ amount: 9800, currency: 'usd' }]);
+
+    // Nobody used it: an activation problem, not money at risk — no money line.
+    const unused = buildMoneyAudit(
+      empty({ trialsEndedUnpaid: [{ ...person(1, 2), used: false }] }),
+      30,
+    );
+    expect(unused.lines).toEqual([]);
   });
 
   it('never converts currencies: each keeps its own total', () => {

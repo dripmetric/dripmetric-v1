@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CAUSE_MEASURE_MAX_DAYS,
   CAUSE_MEASURE_MIN_PER_WINDOW,
   CAUSE_METRIC,
+  causeMeasureWindows,
   compareCause,
 } from '../recommendations/measure.js';
 import { FIX_LIBRARY } from '../recommendations/library.js';
@@ -57,5 +59,19 @@ describe('compareCause', () => {
     expect(
       compareCause('disputes', { base: 0, good: 0 }, { base: 0, good: 0 }, 45).before.rate,
     ).toBeNull();
+  });
+});
+
+describe('causeMeasureWindows', () => {
+  it('doubles twice, never past a quarter, never repeats', () => {
+    expect(causeMeasureWindows(14)).toEqual([14, 28, 56]);
+    expect(causeMeasureWindows(21)).toEqual([21, 42, 84]);
+    expect(causeMeasureWindows(30)).toEqual([30, 60, 90]);
+    expect(causeMeasureWindows(45)).toEqual([45, 90]);
+    for (const template of Object.values(FIX_LIBRARY)) {
+      const windows = causeMeasureWindows(template.signalDays);
+      expect(windows[0]).toBe(template.signalDays);
+      expect(Math.max(...windows)).toBeLessThanOrEqual(CAUSE_MEASURE_MAX_DAYS);
+    }
   });
 });

@@ -29,7 +29,7 @@ import {
 } from '@dripmetric/engine';
 import type { SendEmail } from '../alerts/reports.js';
 import { AUDIT_EVENTS, loadAuditReadiness, loadMoneyAuditFacts } from '../audit/money-facts.js';
-import { measurableFrom } from '../recommendations/measure.js';
+import { nextJudgementAt } from '../recommendations/measure.js';
 
 /**
  * The monthly client report (M19): facts from rows, drafting, and sending once.
@@ -169,6 +169,7 @@ async function healthFacts(db: ScopedDb, now: Date): Promise<string[]> {
 function recommendationFacts(
   recommendations: Awaited<ReturnType<typeof listRecommendations>>,
   period: MonthPeriod,
+  now: Date,
 ): MonthlyRecommendationFact[] {
   return recommendations
     .filter((r) => r.status !== 'dropped' && r.createdAt.getTime() < period.to.getTime())
@@ -179,7 +180,7 @@ function recommendationFacts(
         title: r.title,
         status: r.status,
         liveFrom: r.shippedAt,
-        judgedFrom: measurableFrom(r),
+        judgedFrom: nextJudgementAt(r, now),
         says: typeof result?.says === 'string' ? result.says : null,
         formula: typeof result?.formula === 'string' ? result.formula : null,
       };
@@ -201,7 +202,7 @@ export async function monthlyReportFacts(
     simulated: project.settings.simulatedData,
     paidIn: await paidIn(db, period),
     audit: buildMoneyAudit(auditFacts, period.days),
-    recommendations: recommendationFacts(recommendations, period),
+    recommendations: recommendationFacts(recommendations, period, now),
     causesInHand: recommendations
       .filter((r) => r.status === 'proposed' || r.status === 'approved' || r.status === 'shipped')
       .map((r) => r.cause),

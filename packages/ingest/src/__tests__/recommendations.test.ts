@@ -14,6 +14,7 @@ import {
 import { fixFor, type CauseComparison } from '@dripmetric/engine';
 import {
   measurableFrom,
+  nextJudgementAt,
   measureShippedRecommendation,
   runRecommendationMeasure,
 } from '../recommendations/measure.js';
@@ -164,7 +165,38 @@ describe('measuring a shipped recommendation', () => {
     expect((await withProject(id, (db) => listRecommendations(db)))[0]?.status).toBe('shipped');
   });
 
-  it('says "too few to tell" honestly for a small client', async () => {
+  it('waits for a wider window when too few, and says "too few to tell" only at the widest', async () => {
+    const { id, operator, recommendationId } = await shipped('declined-first-payments');
+    // 14 days either side: 4 declined before, 5 after — far under the 20 a fair
+    // comparison needs, which is a $10k-a-month client's ordinary month.
+    await declines(id, new Date(LIVE_AT.getTime() - 14 * DAY), 4, 1, 1000);
+    await declines(id, LIVE_AT, 5, 4, 2000);
+    const at = (days: number) => new Date(LIVE_AT.getTime() + days * DAY);
+
+    // Windows of 14, 28 and 56 days, each judged 14 days after it closes.
+    await expect(
+      withProject(id, (db) => measureShippedRecommendation(db, operator, recommendationId, at(29))),
+    ).rejects.toThrow(
+      /^Too few to tell yet: 4 before and 5 after, 14 days each side\. It is compared again over 28 days each side from 2026-11-12\./,
+    );
+    const waiting = (await withProject(id, (db) => listRecommendations(db)))[0]!;
+    expect(waiting.status).toBe('shipped');
+    expect(nextJudgementAt(waiting, at(29))?.toISOString()).toBe(at(42).toISOString());
+
+    // More declines arrive in the wider windows; at 28 days each side there are enough.
+    await declines(id, new Date(LIVE_AT.getTime() - 28 * DAY), 18, 4, 3000);
+    await declines(id, new Date(LIVE_AT.getTime() + 14 * DAY), 18, 14, 4000);
+    const measured = await withProject(id, (db) =>
+      measureShippedRecommendation(db, operator, recommendationId, at(42)),
+    );
+    const result = measured.result as CauseComparison;
+    expect(result.windowDays).toBe(28);
+    expect(result.before).toMatchObject({ base: 22, good: 5 });
+    expect(result.after).toMatchObject({ base: 23, good: 18 });
+    expect(result.verdict).toBe('better');
+  });
+
+  it('freezes "too few to tell" once the widest window still holds too few', async () => {
     const { id, operator, recommendationId } = await shipped('declined-first-payments');
     await declines(id, new Date(LIVE_AT.getTime() - 14 * DAY), 4, 1, 1000);
     await declines(id, LIVE_AT, 5, 4, 2000);
@@ -173,11 +205,12 @@ describe('measuring a shipped recommendation', () => {
         db,
         operator,
         recommendationId,
-        new Date(LIVE_AT.getTime() + 29 * DAY),
+        new Date(LIVE_AT.getTime() + 70 * DAY),
       ),
     );
     const result = measured.result as CauseComparison;
     expect(result.verdict).toBe('too-few');
+    expect(result.windowDays).toBe(56);
     expect(result.says).toMatch(/^Too few to tell: 4 before and 5 after/);
   });
 
@@ -187,12 +220,17 @@ describe('measuring a shipped recommendation', () => {
       measured: 0,
       waiting: 1,
     });
+    // No declines at all: too few at 14 and 28 days, so it waits for the 56-day window.
     expect(await runRecommendationMeasure(id, new Date(LIVE_AT.getTime() + 30 * DAY))).toEqual({
+      measured: 0,
+      waiting: 1,
+    });
+    expect(await runRecommendationMeasure(id, new Date(LIVE_AT.getTime() + 70 * DAY))).toEqual({
       measured: 1,
       waiting: 0,
     });
     // Idempotent: a measured recommendation is not measured again.
-    expect(await runRecommendationMeasure(id, new Date(LIVE_AT.getTime() + 31 * DAY))).toEqual({
+    expect(await runRecommendationMeasure(id, new Date(LIVE_AT.getTime() + 71 * DAY))).toEqual({
       measured: 0,
       waiting: 0,
     });

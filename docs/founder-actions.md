@@ -14,16 +14,18 @@ it creates something you have to switch on.
 These are product calls (CLAUDE.md rule 6). The build did not wait for them: each has a
 default, named here, so you only act if you disagree.
 
-| #   | Decision                           | Default the build uses                                                                                   | Where to change it                          |
-| --- | ---------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| 1   | Backups: Supabase Pro or shadow VM | None chosen: the code supports both and **refuses live projects until you choose** (`BACKUPS_CONFIRMED`) | your hosting, then the env var              |
-| 2   | Service prices and guarantee       | Plan row `managed` stored at $249.00/month as a reference only. Nothing charges anyone.                  | migration seed `managed` row; your invoices |
-| 3   | The service's name                 | Internal code `managed`, shown as "Managed"                                                              | the plan row's `name`                       |
-| 4   | Who owns a client project          | The client is owner; you are a member they can remove at any time                                        | already built that way (M17)                |
-| 5   | Hours cap per client               | 180 minutes a month, shown as a warning on your portfolio page, never a block                            | `MANAGED_HOURS_CAP_MINUTES` constant (M17)  |
-| 6   | Make the repositories private      | Not done: only you can                                                                                   | GitHub settings of both repositories        |
-| 7   | How clients pay you until M21      | Manual invoices or payment links; no billing code                                                        | your invoicing tool                         |
-| 8   | Legal review                       | Placeholders stay marked as placeholders                                                                 | a lawyer; see section 3                     |
+| #   | Decision                           | Default the build uses                                                                                   | Where to change it                                     |
+| --- | ---------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1   | Backups: Supabase Pro or shadow VM | None chosen: the code supports both and **refuses live projects until you choose** (`BACKUPS_CONFIRMED`) | your hosting, then the env var                         |
+| 2   | Service prices and guarantee       | Plan row `managed` stored at $249.00/month as a reference only. Nothing charges anyone.                  | migration seed `managed` row; your invoices            |
+| 3   | The service's name                 | Internal code `managed`, shown as "Managed"                                                              | the plan row's `name`                                  |
+| 4   | Who owns a client project          | The client is owner; you are a member they can remove at any time                                        | already built that way (M17)                           |
+| 5   | Hours cap per client               | 180 minutes a month, shown as a warning on your portfolio page, never a block                            | `MANAGED_HOURS_CAP_MINUTES` constant (M17)             |
+| 6   | Make the repositories private      | Not done: only you can                                                                                   | GitHub settings of both repositories                   |
+| 7   | How clients pay you until M21      | Manual invoices or payment links; no billing code                                                        | your invoicing tool                                    |
+| 8   | Legal review                       | Placeholders stay marked as placeholders                                                                 | a lawyer; see section 3                                |
+| 9   | Unpaid trials nobody used          | Counted as people, **not** as money at risk (`docs/real-world-check.md` §4)                              | `trialsLine` in `packages/engine/src/audit/money.ts`   |
+| 10  | Signing in accepts an invitation   | No separate "accept" click; the email names who sent it (`docs/security.md` §6)                          | `acceptPendingInvites` in `packages/db/src/members.ts` |
 
 **Why the repositories matter now (#6).** Both are public. Before M15 that exposed rules
 and thresholds. From M15 the code also describes exactly how client payment data is read
@@ -68,7 +70,7 @@ anything real:
   `ANTHROPIC_API_KEY` is set; the M5 scrubber keeps personal data out of prompts), and
   Slack (alerts to you).
 - **What we read from a client's Stripe**, for the DPA's schedule: listed in
-  `docs/security.md` (M15). Read-only, revocable by the client.
+  `docs/security.md` §4. Read-only, revocable by the client.
 
 ## 4. Per client: the service runbook
 
@@ -88,12 +90,41 @@ the product.
 5. **The call:** open the audit page, print or share it.
 6. **Once they pay:** `pnpm project:plan <their project's public id> managed`, from a
    machine with `ADMIN_DATABASE_URL` set. Log your time on the project's People page.
-7. **Each month:** write or edit recommendations, mark what shipped, review the monthly
-   report draft, send it.
-8. **Offboarding:** the client removes you on their People page, or deletes the
+7. **Each month:** write or edit recommendations, mark what shipped, then open the
+   project's **Monthly report**. The worker drafts last month's report on its own each
+   night once the month is over in the client's time zone; it never sends anything.
+   Read it, add a note in your own words (it is shown first, and never on the share
+   link), and press **Send it**. It goes to the project's owners once and is frozen
+   after. The email carries a read-only link the client can forward to a cofounder or
+   investor for 90 days; turn it off on the same page at any time. Drafts waiting for
+   you are listed on `/portfolio`.
+8. **How to talk about results (read before the first sales call).** At the $10k tier a
+   fix's before-and-after often says "too few to tell" or "no difference chance cannot
+   explain" — the client simply has too few payments a month for a fair test
+   (`docs/real-world-check.md` §3). That is not "it did not work". Lead with money: what
+   was paid in, what was lost by cause, what arrived after we flagged it. Present a
+   verdict when it is large enough to see. Never promise a verdict within a month.
+9. **Offboarding:** the client removes you on their People page, or deletes the
    project. Deletion removes every row for that project.
+10. **Invitations:** a mistyped address can be cancelled on the People page. Handing a
+    project over cancels every other open invitation, yours included — after the
+    handover, the client invites anyone else. A project sends at most 20 invitations a
+    day, and you can start at most 10 clients a day.
 
-## 5. What this environment could not test, and how you test it
+## 5. Security only you can do
+
+From `docs/security.md` §7, in order:
+
+1. Make both repositories private (decision 6).
+2. Keep `ENCRYPTION_KEYS` and `AUTH_SECRET` in a password manager, outside Vercel.
+3. Turn on two-factor sign-in on GitHub, Vercel, Supabase, Resend, Stripe and your
+   domain registrar: any one of them is a way into every client.
+4. Put the Stripe permission list (`docs/security.md` §4) and the sub-processors (§3
+   above) in the DPA.
+5. Re-run the security review before any change to sign-in, membership, Stripe or a
+   public page.
+
+## 6. What this environment could not test, and how you test it
 
 | Not tested here           | Why                                        | How to test it yourself                                                                           |
 | ------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |

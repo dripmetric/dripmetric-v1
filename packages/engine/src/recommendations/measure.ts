@@ -19,6 +19,29 @@ export const CAUSE_MEASURE_MIN_PER_WINDOW = 20;
 /** |z| at or above this is a difference chance is unlikely to explain (95%, two-sided). */
 export const CAUSE_MEASURE_Z = 1.96;
 
+/**
+ * When a window holds too few, the comparison waits and widens before it freezes
+ * "too few to tell": `signalDays` each side, then twice that, then four times, never
+ * more than CAUSE_MEASURE_MAX_DAYS.
+ *
+ * Found in the real-world check (docs/real-world-check.md): a client at $10k a month
+ * has roughly 15–35 failed renewals a month, so a 21-day window often holds fewer than
+ * 20, and a fix judged once would be frozen as "too few" for good — the client would
+ * pay for changes that are never judged. Wider windows cost time, not honesty: the
+ * verdict still needs CAUSE_MEASURE_MIN_PER_WINDOW people on each side.
+ */
+export const CAUSE_MEASURE_WIDENINGS = [1, 2, 4] as const;
+/** The widest window on each side: a quarter. Past that, too much else has changed. */
+export const CAUSE_MEASURE_MAX_DAYS = 90;
+
+/** The window lengths a cause is tried at, in order, each side of the change. */
+export function causeMeasureWindows(signalDays: number): number[] {
+  const days = CAUSE_MEASURE_WIDENINGS.map((k) =>
+    Math.min(signalDays * k, Math.max(signalDays, CAUSE_MEASURE_MAX_DAYS)),
+  );
+  return [...new Set(days)];
+}
+
 export interface CauseWindow {
   /** How many people the metric is about (declined buyers, failed renewals, payers…). */
   base: number;

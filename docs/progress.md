@@ -525,6 +525,28 @@ project the dashboard said had leaks (the windows counted back from today, the
 simulated data ended in July), and called abandoned checkouts "charged". Both fixed;
 see `docs/decisions.md`.
 
+### M17 · The operator console — `[x]`
+
+- [x] the client owns, the operator is a member: an operator creates the project,
+      invites the client as owner, and on the client's first sign-in ownership moves to
+      them and the operator becomes a member (`members.test.ts`, 9 tests)
+- [x] only an owner invites or removes; the operator cannot remove the client, invite
+      anyone, or take the project; a project never loses its last owner
+- [x] removing the operator ends their access on the next request — membership is
+      checked on every one; their portfolio is empty at once
+- [x] an invitation is accepted only by the address a magic link proved, once, within
+      7 days; a second invite to the same address replaces the first; every step is in
+      the audit log
+- [x] the portfolio lists only the projects a person is on, each read in its own scope,
+      with money at stake, readiness, Stripe, tracking problems, time against the
+      180-minute cap and the last report (`portfolio.test.ts`)
+- [x] `pnpm project:plan <public id> managed` moves a client onto the `managed` plan,
+      live and test project together, audited, over verified TLS; an unknown plan is
+      refused with the list of real ones
+
+**Also fixed:** before M17, any member could do everything an owner could. The rules
+now live in `packages/db/src/members.ts` and hold whatever a page shows or hides.
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

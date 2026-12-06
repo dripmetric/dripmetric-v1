@@ -326,6 +326,8 @@ async function main() {
       // the same identity scan proves it on the free project's rendered HTML.
       ['14-money-audit', 'money-audit'],
       ['15-stripe', 'stripe'],
+      // M17: who is on the project, and the time spent on it.
+      ['17-people', 'people'],
     ]) {
       await page.goto(`${BASE}/projects/${free.publicId}/${path}`, { waitUntil: 'networkidle' });
       const html = await page.content();
@@ -343,6 +345,16 @@ async function main() {
       }
       await page.screenshot({ path: join(screensDir, `${name}.png`), fullPage: true });
     }
+
+    // M17: the operator's portfolio lists both projects; it is aggregate, so the
+    // seeded person must not appear on it either.
+    await page.goto(`${BASE}/portfolio`, { waitUntil: 'networkidle' });
+    const portfolioHtml = await page.content();
+    for (const secret of SECRETS) {
+      if (portfolioHtml.includes(secret)) findings.push(`PORTFOLIO HTML LEAKED: ${secret}`);
+    }
+    if (!portfolioHtml.includes('Portfolio')) findings.push('MODULE MISSING: Portfolio');
+    await page.screenshot({ path: join(screensDir, '16-portfolio.png'), fullPage: true });
 
     // --- the paid project: the same person, with their name ------------------
     const paidUrl = `${BASE}/projects/${paid.publicId}/dashboard`;

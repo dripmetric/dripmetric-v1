@@ -2248,3 +2248,20 @@ change the comparison is exact, and the existing leak suites (271 tests) are unc
 - **Formula words follow the money.** An abandoned checkout was described as "charged";
   each line now says what its amount is (due, attempted, in the checkout, last payment,
   refunded, disputed), with a test that pins the checkout wording.
+
+### 2026-12-06 · M17: an invitation is an email waiting to be proven
+
+- **No invite token.** A magic link already proves the person controls the address, so
+  an invitation is a row for that address, accepted the next time it signs in. One
+  proof, nothing extra to leak, and an invite outlives a 15-minute link: the email says
+  to sign in again if the link has expired.
+- **An owner invite hands the project over.** On acceptance every other owner becomes a
+  member. That is the operator's last setup step, and it is what makes "the client owns
+  their data and can remove us" true in the database rather than in a promise.
+- **Roles are enforced in `members.ts`, not on pages.** `withOwnedProject` still admits
+  any member (the work needs it); deciding who is in the room checks `owner` below the
+  page, so a forged form cannot get round it. Before M17 any member could do anything.
+- **Plan changes are a command, not a button.** Nothing takes payment yet; a client is
+  moved onto `managed` with `pnpm project:plan` after their invoice, as the owner
+  connection, over verified TLS, audited.
+- **The hours cap warns and never blocks** (180 minutes a month, founder decision 5).

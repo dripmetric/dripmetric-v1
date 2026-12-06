@@ -1,3 +1,4 @@
+import { acceptPendingInvites } from '@dripmetric/db';
 import { startSession, verifyMagicLink } from '@/lib/auth';
 
 /**
@@ -23,6 +24,12 @@ export async function GET(request: Request) {
   }
 
   await startSession(result.user.id);
+  /*
+   * The magic link just proved this person controls the address, which is all an
+   * invitation waits for (M17). Accepting here means an invited client clicks one
+   * link and lands inside their project.
+   */
+  await acceptPendingInvites(result.user.id, result.user.email, new Date());
   // An unclaimed project from the email-only signup flow is claimed by the link (M12).
   const destination = result.projectId ? `${base}/` : `${base}/`;
   return Response.redirect(destination, 307);

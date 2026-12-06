@@ -75,8 +75,9 @@ anything real:
 What you do for each client once M15–M19 are live. Everything not listed here is done by
 the product.
 
-1. **Start an audit project** for the prospect's email from your portfolio page. They
-   receive a claim link and become the owner; you stay a member.
+1. **Start a client** from `/portfolio`: their product's name and their email. You
+   become the owner while you set it up; they get an email, and on their first sign-in
+   the project becomes theirs and you become a member they can remove.
 2. **Ask them for a Stripe restricted key.** The exact permissions to tick are printed
    on the connect screen and in `docs/security.md`: all **read**, nothing **write**. They
    can revoke it in Stripe at any time, and the connection stops on the next poll.
@@ -85,10 +86,12 @@ the product.
    it, payments count in totals but cannot be tied to a person.
 4. **Wait for "ready for audit"** on the project (usually one week of events).
 5. **The call:** open the audit page, print or share it.
-6. **Each month:** write or edit recommendations, mark what shipped, review the monthly
+6. **Once they pay:** `pnpm project:plan <their project's public id> managed`, from a
+   machine with `ADMIN_DATABASE_URL` set. Log your time on the project's People page.
+7. **Each month:** write or edit recommendations, mark what shipped, review the monthly
    report draft, send it.
-7. **Offboarding:** the client removes you, or deletes the project. Deletion removes
-   every row for that project.
+8. **Offboarding:** the client removes you on their People page, or deletes the
+   project. Deletion removes every row for that project.
 
 ## 5. What this environment could not test, and how you test it
 

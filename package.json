@@ -39,6 +39,7 @@
     "stack:up": "docker compose --profile stack up -d --build",
     "stack:down": "docker compose --profile stack down",
     "check:prod-env": "pnpm --filter @dripmetric/db prod-env",
+    "project:plan": "pnpm --filter @dripmetric/db project-plan",
     "load": "node scripts/load-test.mjs",
     "site:dev": "pnpm --filter @dripmetric/site dev",
     "site:build": "pnpm --filter @dripmetric/site build",

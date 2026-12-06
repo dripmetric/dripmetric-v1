@@ -32,7 +32,17 @@ export interface FounderUser {
  * Starts a login. Always behaves the same way whether or not the address is known,
  * so the response cannot be used to find out who has an account.
  */
-export async function requestMagicLink(email: string, projectId?: number): Promise<void> {
+export interface MagicLinkMessage {
+  subject: string;
+  /** The first lines of the email, before the link. Plain text. */
+  intro: string[];
+}
+
+export async function requestMagicLink(
+  email: string,
+  projectId?: number,
+  message?: MagicLinkMessage,
+): Promise<void> {
   const normalised = email.trim().toLowerCase();
   const token = newToken();
   const expiresAt = new Date(Date.now() + MAGIC_LINK_MINUTES * 60_000);
@@ -48,8 +58,10 @@ export async function requestMagicLink(email: string, projectId?: number): Promi
   const url = `${webEnv().APP_URL}/login/verify?token=${encodeURIComponent(token)}`;
   await sendEmail({
     to: normalised,
-    subject: 'Your Dripmetric sign-in link',
+    subject: message?.subject ?? 'Your Dripmetric sign-in link',
     text: [
+      ...(message?.intro ?? []),
+      ...(message ? [''] : []),
       'Here is your sign-in link. It works once and expires in 15 minutes.',
       '',
       url,

@@ -180,6 +180,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ publi
         <Link href={`/projects/${publicId}/stripe`}>Connect Stripe</Link>
       </div>
 
+      <h2>People</h2>
+      <div className="card">
+        <p className="note">Who can see this project, invitations, and time spent on it.</p>
+        <Link href={`/projects/${publicId}/people`}>People and time</Link>
+      </div>
+
       <h2>Mark a change</h2>
       <div className="card">
         <p className="note">

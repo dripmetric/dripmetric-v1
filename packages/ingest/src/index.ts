@@ -204,3 +204,7 @@ export {
   loadMoneyAuditFacts,
 } from './audit/money-facts.js';
 export type { AuditReadiness, ReadinessCheck } from './audit/money-facts.js';
+
+// The operator's portfolio (M17).
+export { loadPortfolio } from './portfolio.js';
+export type { PortfolioRow } from './portfolio.js';

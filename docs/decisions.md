@@ -2231,3 +2231,20 @@ was older than Stripe — an automatic renewal counted as the customer being act
 hides the very payer the leak exists for. Active days now exclude the catalog's billing
 events (`NOT_ACTIVITY_EVENTS` in `packages/ingest/src/leaks/facts.ts`). After the
 change the comparison is exact, and the existing leak suites (271 tests) are unchanged.
+
+### 2026-12-06 · M16: the audit is aggregate, and silence is not good news
+
+- **Aggregate by construction.** The audit holds counts and money keyed by internal
+  person keys, never an identity, so it is the same on a free project and a paid one
+  and cannot leak a name; the loader test serializes it and finds no user or Stripe id.
+- **Windows count back from now — except on simulated data.** The first render of the
+  simulated Ledgerly said "nothing lost" next to a dashboard full of leaks: its data
+  ended on 30 July and the windows counted back from 6 December. A simulated project
+  (new `simulatedData` setting, set by `pnpm sim` and `pnpm screens`) is audited as of
+  its last event and says so.
+- **The same render showed the real-project version of that bug.** A live project whose
+  tracking stopped would also have read "nothing lost". A readiness check now says "No
+  events for N days — 'nothing lost' may only mean the tracking stopped" after 3 days.
+- **Formula words follow the money.** An abandoned checkout was described as "charged";
+  each line now says what its amount is (due, attempted, in the checkout, last payment,
+  refunded, disputed), with a test that pins the checkout wording.

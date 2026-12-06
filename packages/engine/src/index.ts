@@ -374,3 +374,20 @@ export type {
   SnippetStack,
   SnippetStep,
 } from './snippets/generate.js';
+
+// The money audit (M16).
+export { AUDIT_PATTERN_MIN_PEOPLE, AUDIT_WINDOWS_DAYS, buildMoneyAudit } from './audit/money.js';
+export type {
+  AuditLine,
+  AuditLineKey,
+  CancellationFact,
+  DeclinedFirstPaymentFact,
+  FailedRenewalFact,
+  ListPrice,
+  Money,
+  MoneyAudit,
+  MoneyAuditFacts,
+  PaymentFact,
+} from './audit/money.js';
+export { CHECKOUT_CODE, generateBuilderKit, SECRET_KEY_ENV } from './snippets/builder.js';
+export type { BuilderKit, BuilderKitInput } from './snippets/builder.js';

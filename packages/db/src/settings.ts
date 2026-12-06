@@ -67,6 +67,14 @@ export const ProjectSettings = z.object({
 
   /** One line about the product, used by the AI mapping prompt (brief section 7). */
   productDescription: z.string().max(500).default(''),
+
+  /**
+   * True for a project filled by the simulator (`pnpm sim`), such as the demo audit
+   * shown on a sales call before a prospect has connected anything. Every money page
+   * then carries a "simulated data" label (CLAUDE.md rule 7). Set by the simulator,
+   * never by a founder.
+   */
+  simulatedData: z.boolean().default(false),
 });
 
 export type ProjectSettingsInput = z.input<typeof ProjectSettings>;

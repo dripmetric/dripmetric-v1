@@ -500,6 +500,31 @@ milestone's reasons and full exit checks are in `docs/build-plan.md`.
 **Found on the way:** the payer-going-quiet leak counted billing events as activity.
 See `docs/decisions.md`, "Billing events are not activity".
 
+### M16 · The audit — `[x]`
+
+- [x] a money audit per project at `/projects/<id>/money-audit`, printable to PDF: what
+      was lost or is at risk in the last 30 and 90 days, by cause, with the formula
+      beside every figure and the top decline reasons; real amounts before list price;
+      no currency conversion; fewer than 5 people is said to be "not yet a pattern"
+      (`packages/engine/src/audit/money.ts`, 11 tests)
+- [x] on a Stripe-fed project it counts six declined first payments at the real
+      **$174.00**, leaves out a renewal that recovered, and its serialized output holds
+      no user id and no Stripe id (`packages/ingest/src/__tests__/money-audit.test.ts`)
+- [x] `pnpm screens` renders it and the Stripe page in a real browser; the free
+      project's HTML passes the identity scan, and the audit shows its "Simulated data"
+      label and real figures ($627 at stake in 30 days, $3,933 in 90 on the simulated
+      Ledgerly) — `docs/screens/14-money-audit.png`
+- [x] "Is there enough to go on?": days of data, recent data, payments, Checkout
+      Started, tracking health, each in plain words
+- [x] the setup kit: a prompt for AI app builders naming the founder's own steps, and
+      the two Checkout Session lines that tie a Stripe payment to a person; the secret
+      key only ever as an environment variable (4 tests)
+
+**Found by rendering it, not by tests:** the first render said "nothing lost" on a
+project the dashboard said had leaks (the windows counted back from today, the
+simulated data ended in July), and called abandoned checkouts "charged". Both fixed;
+see `docs/decisions.md`.
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

@@ -177,3 +177,28 @@ th {
   color: var(--muted);
   font-weight: 600;
 }
+
+/*
+ * Printing (M16): the money audit is printed to PDF for the sales call. Links and
+ * forms mean nothing on paper; the figures, formulas and notes are what is kept.
+ */
+@media print {
+  .lede a,
+  form,
+  button {
+    display: none;
+  }
+  .card,
+  table {
+    break-inside: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+  }
+}
+
+/* Long lines in a card (the setup kit's prompt) wrap instead of running off it (M16). */
+.card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

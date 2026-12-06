@@ -93,6 +93,8 @@ async function buildProject(planCode) {
       productDescription: definition.description,
       internalDomains: ['ledgerly-internal.com'],
       productKind: 'self-serve',
+      // The money audit (M16) labels this "simulated data" and dates it to the run.
+      simulatedData: true,
     },
   });
 
@@ -320,8 +322,25 @@ async function main() {
       ['10-setup', 'setup'],
       ['11-inbox', 'inbox'],
       ['12-settings', 'settings'],
+      // M15 and M16: the service's own pages. The audit is aggregate by design, and
+      // the same identity scan proves it on the free project's rendered HTML.
+      ['14-money-audit', 'money-audit'],
+      ['15-stripe', 'stripe'],
     ]) {
       await page.goto(`${BASE}/projects/${free.publicId}/${path}`, { waitUntil: 'networkidle' });
+      const html = await page.content();
+      for (const secret of SECRETS) {
+        if (html.includes(secret))
+          findings.push(`FREE ${path.toUpperCase()} HTML LEAKED: ${secret}`);
+      }
+      if (path === 'money-audit') {
+        if (!html.includes('Money audit')) findings.push('MODULE MISSING: Money audit');
+        if (!html.includes('Simulated data'))
+          findings.push('MONEY AUDIT: no "Simulated data" label');
+        if (html.includes('Nothing lost or at risk found in this window')) {
+          findings.push('MONEY AUDIT: empty on a project the dashboard says has leaks');
+        }
+      }
       await page.screenshot({ path: join(screensDir, `${name}.png`), fullPage: true });
     }
 

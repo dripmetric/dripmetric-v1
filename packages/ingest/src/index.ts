@@ -194,3 +194,13 @@ export type { StripeSyncDeps, StripeSyncResult } from './stripe/sync.js';
 // A simulator-grade Stripe for tests, the simulator and the local stack. Not for production.
 export { fakeStripe } from './stripe/fake.js';
 export type { FakeStripe } from './stripe/fake.js';
+
+// The money audit (M16).
+export {
+  AUDIT_EVENTS,
+  AUDIT_LOOKBACK_DAYS,
+  AUDIT_MIN_DAYS_OF_DATA,
+  loadAuditReadiness,
+  loadMoneyAuditFacts,
+} from './audit/money-facts.js';
+export type { AuditReadiness, ReadinessCheck } from './audit/money-facts.js';

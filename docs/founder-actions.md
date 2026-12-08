@@ -104,8 +104,9 @@ the product.
    (`docs/real-world-check.md` §3). That is not "it did not work". Lead with money: what
    was paid in, what was lost by cause, what arrived after we flagged it. Present a
    verdict when it is large enough to see. Never promise a verdict within a month.
-9. **Offboarding:** the client removes you on their People page, or deletes the
-   project. Deletion removes every row for that project.
+9. **Offboarding:** the client removes you on their People page. Deleting a whole
+   project is not built yet (projects are only hidden), so do not promise it; deleting
+   one of the client's customers does remove every row about that person (M11).
 10. **Invitations:** a mistyped address can be cancelled on the People page. Handing a
     project over cancels every other open invitation, yours included — after the
     handover, the client invites anyone else. A project sends at most 20 invitations a

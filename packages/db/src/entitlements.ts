@@ -23,6 +23,8 @@ export const FEATURES = [
   'weekly_report',
   'tracking_health',
   'change_proof',
+  /** The monthly client report, reviewed by the operator (M19). Managed plan only. */
+  'monthly_report',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

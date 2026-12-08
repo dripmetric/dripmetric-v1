@@ -5,7 +5,7 @@
 
 /** The library name and version sent in context, for tracking health. */
 export const LIBRARY_NAME = 'dripmetric';
-export const LIBRARY_VERSION = '2.0.0';
+export const LIBRARY_VERSION = '3.0.0';
 
 /** A new session after this much idle time (brief section 6). */
 export const SESSION_IDLE_MS = 30 * 60 * 1000;

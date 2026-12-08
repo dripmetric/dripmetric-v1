@@ -53,7 +53,7 @@ A **simulated** money audit, in the format yours arrives in (made-up numbers; yo
 
 ## What you get each month
 
-- **The monthly report.** Money paid in; money lost, by cause; what we changed, and what happened; next month’s focus. Read by a person before it reaches you, with a link you can forward to a cofounder or investor.
+- **The monthly report.** Money paid in; money lost, by cause; what we changed and what happened; next month’s focus. Read by a person before it reaches you, with a link you can forward to a cofounder or investor.
 - **Told in time.** When a likely buyer stalls or a card fails, we hear about it while there is still time to act.
 - **A change you approve.** The words, the setting, or the prompt for your builder. Nothing changes until you say yes.
 - **Honest proof.** Before and after, compared fairly. When there are too few people to tell, we say so.

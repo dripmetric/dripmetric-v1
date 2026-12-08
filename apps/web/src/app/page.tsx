@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { currentUser, userProjects } from '@/lib/auth';
 import { NewProjectForm } from './new-project-form';
@@ -13,6 +14,10 @@ export default async function HomePage() {
   return (
     <>
       <h1>Your projects</h1>
+      <p className="lede">
+        <Link href="/portfolio">Portfolio</Link>: every project with its money at stake, readiness
+        and time this month.
+      </p>
       <p className="lede">Signed in as {user.email}.</p>
 
       {projects.length === 0 ? (

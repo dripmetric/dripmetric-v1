@@ -131,6 +131,8 @@ async function main(): Promise<void> {
         listPriceCurrency: definition.listPriceCurrency,
         trialDays: definition.trialDays,
         productDescription: definition.description,
+        // Every money page on this project says "simulated data" (M16, CLAUDE.md rule 7).
+        simulatedData: true,
         // The simulator's own team, so the `internal` persona is filtered as intended.
         internalDomains: ['ledgerly-internal.com'],
         productKind: definition.hasAccounts

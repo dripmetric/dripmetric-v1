@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { requestMagicLink } from '@/lib/auth';
+import { callerIp } from '@/lib/caller-ip';
 import { mailbox, mailboxEnabled } from '@/lib/mailer';
 
 export type LoginState =
@@ -21,7 +22,7 @@ export async function requestLinkAction(
     return { status: 'error', message: 'That does not look like an email address.' };
 
   const email = parsed.data.toLowerCase();
-  await requestMagicLink(email);
+  await requestMagicLink(email, undefined, undefined, await callerIp());
 
   // The reply is the same whether or not the address is known, so it cannot be used
   // to find out who has an account.

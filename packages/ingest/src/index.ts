@@ -160,3 +160,75 @@ export type { SignatureAlgorithm, SignatureCheck } from './adapters/signatures.j
 
 export { copyBatchToShadow } from './shadow-writes.js';
 export type { ShadowWriteBatch, ShadowWriteResult } from './shadow-writes.js';
+
+// Stripe, read-only (M15).
+export {
+  createStripeHttp,
+  encodeQuery,
+  eventsAfter,
+  listAll,
+  sortOldestFirst,
+  STRIPE_API_BASE,
+  STRIPE_API_VERSION,
+  StripeRequestError,
+} from './stripe/client.js';
+export type {
+  StripeHttp,
+  StripeHttpOptions,
+  StripeErrorKind,
+  StripeList,
+} from './stripe/client.js';
+export {
+  idOf,
+  invoiceSubscription,
+  mapPaidInvoice,
+  mapStripeEvent,
+  mapSubscriptionHistory,
+  newMappingState,
+  STRIPE_EVENT_TYPES,
+  DECLINE_PAIRING_WINDOW_SECONDS,
+} from './stripe/map.js';
+export type { MappingState, StripeEvent, StripeFact, StripeObject } from './stripe/map.js';
+export { runStripeSync, STRIPE_BACKFILL_DAYS, STRIPE_EVENTS_WINDOW_DAYS } from './stripe/sync.js';
+export type { StripeSyncDeps, StripeSyncResult } from './stripe/sync.js';
+// A simulator-grade Stripe for tests, the simulator and the local stack. Not for production.
+export { fakeStripe } from './stripe/fake.js';
+export type { FakeStripe } from './stripe/fake.js';
+
+// The money audit (M16).
+export {
+  AUDIT_EVENTS,
+  AUDIT_LOOKBACK_DAYS,
+  AUDIT_MIN_DAYS_OF_DATA,
+  loadAuditReadiness,
+  loadMoneyAuditFacts,
+} from './audit/money-facts.js';
+export type { AuditReadiness, ReadinessCheck } from './audit/money-facts.js';
+
+// The operator's portfolio (M17).
+export { loadPortfolio } from './portfolio.js';
+export type { PortfolioRow } from './portfolio.js';
+
+// Recommendations and proof (M18).
+export {
+  CAUSE_FOLLOW_MS,
+  causeWindow,
+  compareRecommendation,
+  isAuditCause,
+  measurableFrom,
+  nextJudgementAt,
+  measureShippedRecommendation,
+  runRecommendationMeasure,
+} from './recommendations/measure.js';
+export { auditEvidence, EVIDENCE_WINDOW_DAYS } from './recommendations/evidence.js';
+export type { RecommendationEvidence } from './recommendations/evidence.js';
+
+// The monthly client report (M19).
+export {
+  draftMonthlyReport,
+  ledgerFacts,
+  monthlyReportFacts,
+  runMonthlyDraft,
+  sendMonthlyReport,
+} from './reports/monthly.js';
+export type { MonthlyDraftResult } from './reports/monthly.js';

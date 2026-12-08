@@ -1,6 +1,6 @@
 'use server';
 
-import { createProject } from '@dripmetric/db';
+import { createProject, projectCreationAllowed } from '@dripmetric/db';
 import { currentUser } from '@/lib/auth';
 import { liveProjectsAllowed } from '@/lib/env';
 
@@ -42,6 +42,13 @@ export async function createProjectAction(
       status: 'error',
       message:
         'Live projects are switched off until backups are confirmed. Set BACKUPS_CONFIRMED=true once backups are in place.',
+    };
+  }
+
+  if (!(await projectCreationAllowed(user.id, new Date()))) {
+    return {
+      status: 'error',
+      message: 'That is a lot of new projects for one day. Try again tomorrow.',
     };
   }
 

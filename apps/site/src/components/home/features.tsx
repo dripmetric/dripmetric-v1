@@ -2,13 +2,14 @@ import { FEATURES } from '@/content/site';
 
 /**
  * The report's parts, in the order the report gives them (packages/engine/src/reports/
- * monthly.ts on the service branch, M19): the money first, then what changed, then what
- * comes next. Its money is by cause and in real amounts.
+ * monthly.ts, M19): the money first, then what changed, then what comes next. Its money
+ * is by cause and in real amounts. The data-health part is the "Tracking you can trust"
+ * tile, so it is not repeated here.
  */
 const REPORT_PARTS = [
   'Money paid in',
   'Money lost, by cause',
-  'What we changed, and what happened',
+  'What we changed and what happened',
   'Next month’s focus',
 ];
 

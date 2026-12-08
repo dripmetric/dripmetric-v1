@@ -2202,10 +2202,194 @@ what the product does today, mentions no earlier product, and is the clearest an
 confusion the name invites. `/buying-intent` keeps its three short principles, with no
 points, bands or decay rate. www → apex was already a 308 when checked on 23 Nov.
 
+## M14–M19 — The done-for-you service
+
+### 2026-12-06 · The milestones run as one loop, on stated defaults
+
+The founder asked for M14–M19 to be built as a loop — build, test in containers,
+compare with real-world use, harden — rather than stopping after each milestone for
+"continue" (CLAUDE.md rule 1). That instruction is the founder's and it is followed. The
+eight product decisions in `docs/build-plan.md` were not answered; each runs on a
+default listed in `docs/founder-actions.md` §1, where the founder can overrule it. Part 1
+of this file is unchanged.
+
+### 2026-12-06 · The worker image installs pnpm with npm, not corepack
+
+The first build of `docker/worker.Dockerfile` failed at `corepack enable`: the corepack
+bundled with Node 22.12 carries npm's old registry signing keys and refuses to verify
+pnpm ("Cannot find matching keyid"). This is not a sandbox quirk; any host building the
+image would have hit it. The image now runs `npm install -g pnpm@10.28.0`, the exact
+version in `packageManager`, and then `--frozen-lockfile`, so the image is built from
+the lockfile CI tested or not at all. It runs as the non-root `node` user.
+
+### 2026-12-06 · `check:prod-env --file`, because `--env-file` belongs to Node
+
+`tsx` forwards `--env-file` to Node, which loads the file relative to `packages/db`
+before the script runs; a relative path failed with "node: .env: not found" and an
+absolute one was silently loaded into the environment being checked. The option is
+`--file`, and a relative path is resolved against the caller's directory (`INIT_CWD`).
+The check never prints a value, so its report can be pasted anywhere.
+
+### 2026-12-06 · M15: Stripe is read with a restricted key, by polling, in two shapes
+
+- **Only restricted keys (`rk_`).** A full secret key could refund, delete and move
+  money; we need eight read permissions (`STRIPE_READ_PERMISSIONS`), so `sk_` and `pk_`
+  keys are refused before anything is stored. The key is encrypted like every other
+  credential; the screen shows only its last four characters (`stripe_sync.key_hint`).
+- **Polling, not webhooks.** Reading `/v1/events` every five minutes needs only read
+  permission, so the client configures nothing in Stripe, and a missed poll heals
+  itself because Stripe keeps events for about 30 days. A webhook endpoint would need
+  write permission to create.
+- **Our own client, GET only, one host.** `createStripeHttp` refuses any host but
+  `https://api.stripe.com` outside development, any path that is not `/v1/<segments>`,
+  and never puts the key or Stripe's body in an error. Not Stripe's SDK: we need four
+  GETs, and owning them is what makes those promises checkable.
+- **Pinned version, two shapes.** Requests ask for `2026-09-30.endive` (read from
+  Stripe's published spec on 6 Dec). Events are rendered in the version current when
+  they happened, and Stripe's 2025 versions moved `invoice.subscription` under
+  `parent.subscription_details` and removed `invoice.charge`/`payment_intent`, so the
+  mapper reads both shapes. The contract test checks the current shape against
+  `stripe/stripe-mock`.
+- **History: 90 days, never guessed.** The newest 29 days come from Events (every
+  fact, failures included); older days from the invoice and subscription lists, which
+  prove payments, trials and cancellations with exact times but never a failure date —
+  so that stretch has no failures in it, by design.
+- **One payment, one row.** When Stripe is connected it owns billing events
+  (`stripe_sync.owns_billing_since`). The import skips billing names the founder
+  already sent before that moment; afterwards the pipeline filters the founder's copies
+  as `billing_owned_by_stripe`. Nothing is deleted.
+- **First payment vs renewal.** A paid invoice is `Subscription Started` only the first
+  time a customer pays more than zero. The project's own events say who has paid; for a
+  customer whose first payment in a run is not a subscription's first invoice, the sync
+  asks Stripe for one earlier paid invoice. Without it, a customer who first paid a year
+  ago had their renewal counted as a new subscription (the fixture `cus_e`).
+- **Connect is rate-limited.** The connect form checks a pasted key against Stripe, which
+  makes it an oracle for testing stolen keys; five attempts per project per hour, each
+  refusal in the audit log with a reason code, never the key.
+
+### 2026-12-06 · Billing events are not activity
+
+The payer-going-quiet leak counted every event as an "active day", payments included.
+The M15 comparison (the same 80 simulated journeys, payments once from the founder's
+events and once from a simulated Stripe account) found three payers flagged only on the
+Stripe side: Stripe-fed trial ends sat in their baseline weeks and inflated it. The flaw
+was older than Stripe — an automatic renewal counted as the customer being active, which
+hides the very payer the leak exists for. Active days now exclude the catalog's billing
+events (`NOT_ACTIVITY_EVENTS` in `packages/ingest/src/leaks/facts.ts`). After the
+change the comparison is exact, and the existing leak suites (271 tests) are unchanged.
+
+### 2026-12-06 · M16: the audit is aggregate, and silence is not good news
+
+- **Aggregate by construction.** The audit holds counts and money keyed by internal
+  person keys, never an identity, so it is the same on a free project and a paid one
+  and cannot leak a name; the loader test serializes it and finds no user or Stripe id.
+- **Windows count back from now — except on simulated data.** The first render of the
+  simulated Ledgerly said "nothing lost" next to a dashboard full of leaks: its data
+  ended on 30 July and the windows counted back from 6 December. A simulated project
+  (new `simulatedData` setting, set by `pnpm sim` and `pnpm screens`) is audited as of
+  its last event and says so.
+- **The same render showed the real-project version of that bug.** A live project whose
+  tracking stopped would also have read "nothing lost". A readiness check now says "No
+  events for N days — 'nothing lost' may only mean the tracking stopped" after 3 days.
+- **Formula words follow the money.** An abandoned checkout was described as "charged";
+  each line now says what its amount is (due, attempted, in the checkout, last payment,
+  refunded, disputed), with a test that pins the checkout wording.
+
+### 2026-12-06 · M17: an invitation is an email waiting to be proven
+
+- **No invite token.** A magic link already proves the person controls the address, so
+  an invitation is a row for that address, accepted the next time it signs in. One
+  proof, nothing extra to leak, and an invite outlives a 15-minute link: the email says
+  to sign in again if the link has expired.
+- **An owner invite hands the project over.** On acceptance every other owner becomes a
+  member. That is the operator's last setup step, and it is what makes "the client owns
+  their data and can remove us" true in the database rather than in a promise.
+- **Roles are enforced in `members.ts`, not on pages.** `withOwnedProject` still admits
+  any member (the work needs it); deciding who is in the room checks `owner` below the
+  page, so a forged form cannot get round it. Before M17 any member could do anything.
+- **Plan changes are a command, not a button.** Nothing takes payment yet; a client is
+  moved onto `managed` with `pnpm project:plan` after their invoice, as the owner
+  connection, over verified TLS, audited.
+- **The hours cap warns and never blocks** (180 minutes a month, founder decision 5).
+
+### 2026-12-06 · M18: a recommendation is judged by the metric that found it
+
+- **Each cause has its own before-and-after.** Declined buyers who went on to pay,
+  failed renewals recovered, checkout starters who paid within two hours, trials ending
+  in a payment, quiet high-intent people who paid, customers who did not cancel,
+  payments not refunded or disputed. Counted per person (one buyer declined three times
+  is one declined buyer), from raw events, over `signalDays` either side of going live.
+  M10's funnel comparison measures one step, and most causes are not in a step.
+- **The verdict is a two-proportion test at 95%, and "too few" is a verdict.** Under 20
+  people on either side it says "Too few to tell" with the counts, rather than a
+  percentage that means nothing. A change can also make things worse, and says so.
+- **Judged once both windows and the follow-up are over, then frozen.** Before that the
+  answer is "too early, from <date>". The nightly job and the button give the same
+  answer; a measured recommendation is never measured again.
+- **The owner approves; anyone on the project ships, measures or drops.** Approval is
+  consent to change the client's product, so it is the owner's.
+- **Evidence is built on the server from the 30-day audit**, never taken from the form,
+  so it is aggregate by construction and cannot be made up.
+- **Outcomes return as fixed codes**, never text from a request or an error, so a link
+  cannot make the page say something we did not write.
+
+### 2026-12-06 · M19: the monthly report is frozen, reviewed, and sent once
+
+- **Drafted by the worker, sent by a person.** The job never emails a client; the
+  operator reads the draft, adds a note and sends it. A report is frozen when drafted
+  and can be rebuilt only while it is a draft, so the client reads what was reviewed.
+- **Paid in counts invoices and one-time checkouts.** A subscription's checkout and its
+  first invoice are the same money; counting both would double it.
+- **The ledger is joined on the person, never on time.** A payment is listed only
+  after a leak flagged for that same person, within 30 days (the audit's window), one
+  payment per person, under "Money that arrived after we flagged it" and a caveat that
+  it shows timing, not cause. Leaks about a funnel step never enter it.
+- **Sent to the owners.** The client owns the project; the operator is a member who
+  already read it.
+- **The share link** is a 256-bit token, stored as a SHA-256 hash, scoped to the
+  project in the URL, opening only a sent report, for 90 days, turnable off. It leaves
+  the operator's note off (written to the client, not to whoever they forward it to),
+  is not indexed, sends no referrer, and every failure is the same 404.
+- **Gated on data, not age.** A client connected this week with Stripe history gets
+  last month's report; a project with nothing from that month gets none.
+- **A plan feature, `monthly_report`, on `managed` only**, like every other gate.
+
+### 2026-12-06 · After M19: security review and real-world check
+
+- **An invitation counts only while its sender is still an owner**, checked at
+  acceptance in the same transaction. Accepting an owner invitation cancels every other
+  open invitation on the project, and no invitation lowers an owner. Found by the
+  security review: otherwise an operator could invite a second address of their own
+  during setup and take the project back after handing it over.
+- **Signing in still accepts an invitation, without a separate click.** The client
+  should not need two steps to own their own project. The email names the sender and
+  says to ignore it if they are unknown; the owner can remove anyone. Revisit on the
+  first report of an unwanted invitation.
+- **Sign-in links are limited per address (5 an hour) and per network (20 an hour),
+  never across everyone.** The first version capped everyone at 300 an hour, which let
+  one person lock all founders out. Links sent on someone's behalf (invitations, new
+  clients) are not held to the operator's network; they have per-project and
+  per-person limits instead. Over any limit the login form answers exactly as it does
+  otherwise.
+- **Sign-in records are deleted after 7 days.** The limits need an hour; older rows are
+  only a list of addresses, some typed by strangers.
+- **RLS on the founder account tables, too.** Not tenant data, but a scoped query that
+  forgets a filter must still see only its own project's founders.
+- **A too-small window waits and widens before "too few to tell" is frozen**: the cause's
+  `signalDays`, then twice, then four times, never past 90 days each side. Found by the
+  real-world check: at $10k a month, a 21-day window holds 9–18 failed renewals, so the
+  most valuable fixes would never have been judged.
+- **An unpaid trial is money at risk only if the person used the product** (Activated or
+  the Core Action before the trial ended). The rest are counted in the formula, not
+  added as money. A project that sends neither event keeps the old count, with its
+  formula, rather than lose the line. Found by the real-world check: 75–95% of no-card
+  trials end unpaid, mostly unused, and valuing them all would make the audit's largest
+  number one a founder would not believe.
+
 ### 2026-12-08 · The landing page sells the done-for-you audit, and opens on a sourced pain
 
-The founder's landing-page guide (8 Dec 2026) and the service plan (M14–M19, on
-`claude/affectionate-brown-786b4s`) change what the site sells: a done-for-you
+The founder's landing-page guide (8 Dec 2026) and the service plan (M14–M19, merged to
+`main` in PR #13) change what the site sells: a done-for-you
 revenue-leak audit for self-serve SaaS on Stripe, not a self-serve detector. The founder
 also asked for a page built like an indie maker's landing page: the most expensive pain,
 backed by a source, as the headline; then the answer, step by step; then the waitlist;
@@ -2243,3 +2427,15 @@ were merged first, so this builds on them.
 **Still the founder's to decide** (product calls, not made here): that the money audit is
 free and is the single ask; a waitlist rather than a booking link; the service's name,
 prices and any guarantee; when to publish an anonymised real audit.
+
+**Checked against the code after merging `main`.** The page was first written from the
+service docs; once M14–M19 were on `main`, each claim was checked against the code: the
+audit's labels and formula wording (`packages/engine/src/audit/money.ts`), the report's
+parts (`packages/engine/src/reports/monthly.ts`), the eight permissions
+(`STRIPE_READ_PERMISSIONS`), the connect limit (`STRIPE_CONNECT_ATTEMPTS_PER_HOUR`), the
+90-day history (`STRIPE_BACKFILL_DAYS`, with the service plan's 13-month retention), the
+90-day share link (`SHARE_LINK_DAYS`) and owner-only member removal. All held; only the
+report part's wording changed, to match the report's own heading.
+
+**Restored in the merge.** PR #13's merge of `main` had dropped the whole 2026-11-25 entry
+from this file; it is back, above the M14–M19 section, word for word from PR #12.

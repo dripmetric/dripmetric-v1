@@ -268,7 +268,14 @@ Domain verification is the slow part; start it early.
 The worker is a **long-running process**, not a serverless function. It runs the
 sweeps, the alerts, the reports, retention and the shadow copy. Vercel cannot host it.
 
-Railway, Fly, Render or any small VM will. It needs:
+Railway, Fly, Render or any small VM will. The simplest route is the container (M14),
+which installs exactly the lockfile CI tested and runs as a non-root user:
+
+```bash
+docker build -f docker/worker.Dockerfile -t dripmetric-worker .
+```
+
+Without a container it needs:
 
 ```bash
 pnpm install --frozen-lockfile && pnpm build
@@ -316,6 +323,10 @@ a deployment with no error service still has a searchable error record.
 ## Step 6 · Before you tell anyone
 
 - [ ] `pnpm verify` green, and CI green on the branch
+- [ ] `pnpm check:prod-env --file <your exported production env>` says **Ready**. It
+      refuses the `.env.example` placeholders, a remote database without its CA
+      certificate, the OAuth mocks and any `STRIPE_API_BASE` that is not Stripe, and it
+      never prints a value
 - [ ] `pnpm db:migrate` run against production
 - [ ] the `dripmetric_app` role has a password you set, and `DATABASE_URL` uses it
 - [ ] `dripmetric_site` has its own password, and the site's `SITE_DATABASE_URL` uses it

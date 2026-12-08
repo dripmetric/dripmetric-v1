@@ -378,6 +378,7 @@ components:
             - internal_filtered
             - opted_out
             - daily_cap_reached
+            - billing_owned_by_stripe
         message:
           type: string
           description: Plain language, for your debug log.

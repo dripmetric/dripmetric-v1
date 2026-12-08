@@ -44,6 +44,9 @@ export const SOURCES = [
   'rudderstack',
   'posthog',
   'billing',
+  // M15: read from the founder's Stripe by the worker. Appended, never inserted:
+  // events store a source as its index here, so the order is fixed forever.
+  'stripe',
 ] as const;
 export type Source = (typeof SOURCES)[number];
 

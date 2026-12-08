@@ -15,7 +15,8 @@ engines and generative engines, so the structure is right from the first crawl.
 ## Evidence and limits
 
 - The founder's landing-page guide (8 Dec 2026, uploaded PDF) and the service plan
-  (`docs/build-plan.md` and `docs/security.md` on `claude/affectionate-brown-786b4s`).
+  (`docs/build-plan.md` and `docs/security.md`, merged to `main` in PR #13), checked
+  against the service code (M15–M19) after merging `main` on 8 Dec.
 - The 22 Nov 2026 SEO work on `claude/admiring-keller-lw1ixo` (`docs/seo/2026-11-22/`):
   keyword families H1–H6 and N1–N6, AI-search captures, schema review.
 - Three result-set observations from a web search tool on 8 Dec 2026, US English, engine

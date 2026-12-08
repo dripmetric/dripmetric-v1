@@ -1,35 +1,36 @@
 import Link from 'next/link';
 import { SignupForm } from '@/components/signup-form';
 import { CTA_LABEL, SITE } from '@/content/site';
-
-/** The id of the closing form, which the sticky phone bar hides itself over. */
-export const FINAL_CTA_ID = 'waitlist-final';
+import { WAITLIST_ID } from './site-header';
 
 /**
- * The closing ask: the same one action, with what happens after it. No date and no
- * promise of when: invitations go out in weekly cohorts, and that is all that is certain.
+ * The end of the story, and the only form on the page: the waitlist. Every "Get your
+ * free money audit" on the site lands here. The note under it says plainly what pressing
+ * the button does: it puts you on the waitlist, and the audit is set up when you are
+ * invited. No date and no promise of when.
  */
 export function FinalCta() {
   return (
-    <section className="cta-final" aria-labelledby="cta-title">
+    <section className="cta-final band" aria-labelledby="cta-title">
       <div className="wrap cta-final__inner">
         <h2 id="cta-title" className="h2">
-          Join the private beta.
+          See what last month cost you.
         </h2>
         <p className="lede">
-          Founders are invited weekly, in small cohorts. Your invite brings your project keys and
-          the install guide.
+          A free money audit, from your own Stripe and your own events. If there is nothing to find,
+          we will tell you that too.
         </p>
         <SignupForm
           source="final"
-          id={FINAL_CTA_ID}
+          id={WAITLIST_ID}
           endpoint={SITE.waitlistEndpoint}
           contactEmail={SITE.contactEmail}
           label={CTA_LABEL}
-          noteId="final-note"
+          noteId="waitlist-note"
         >
-          <p className="signup__fine" id="final-note">
-            We use your email only to let you in and to share launch news.{' '}
+          <p className="signup__fine" id="waitlist-note">
+            This puts you on the waitlist. We invite founders in small groups and email you to set
+            up your audit.{' '}
             <Link prefetch={false} href="/privacy">
               Privacy
             </Link>

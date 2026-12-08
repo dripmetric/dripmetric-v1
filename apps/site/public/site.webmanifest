@@ -1,11 +1,11 @@
 {
   "name": "Dripmetric",
   "short_name": "Dripmetric",
-  "description": "Revenue-leak detection for self-serve SaaS.",
+  "description": "A done-for-you revenue-leak audit for self-serve SaaS.",
   "start_url": "./",
   "display": "browser",
-  "background_color": "#ffffff",
-  "theme_color": "#0b1820",
+  "background_color": "#fbfaf6",
+  "theme_color": "#14171a",
   "icons": [
     {
       "src": "icon-192.png",

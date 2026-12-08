@@ -1,6 +1,6 @@
-Setting up Dripmetric means a few lines in your website and app, and a few on your server. A typical team product needs about 10–15 lines of code. Product events alone show where people stall before paying; one paid event from your billing webhook switches on the rest. There is no billing integration to connect.
+Setting up Dripmetric means a few lines in your website and app, and a few on your server. A typical team product needs about 10–15 lines of code. Product events alone show where people stall before paying. On Stripe, a restricted, read-only key brings in your payments; on any other provider, one paid event from your billing webhook switches on the rest.
 
-Dripmetric is in private beta: the install steps for your stack and your project keys (`pk_live_…` for the browser, a secret key for the server) come with your invite. [Join the waitlist](https://dripmetric.com/#waitlist).
+Dripmetric is before launch, and on the done-for-you service we set this up with you. The install steps for your stack and your project keys (`pk_live_…` for the browser, a secret key for the server) come with your invite. [Join the waitlist](https://dripmetric.com/#waitlist).
 
 ## 1. What to send, and from where {#overview}
 
@@ -76,9 +76,11 @@ const userIdHmac = signUserId(process.env.DRIPMETRIC_SECRET_KEY, user.id);
 dripmetric.identify(user.id, { email: user.email, userIdHmac });
 ```
 
-## 5. Paid events from any billing provider {#paid-events}
+## 5. Payments: Stripe read-only, or paid events from any provider {#paid-events}
 
-Dripmetric never connects to Stripe, Paddle, Lemon Squeezy or any other billing provider. You send the payment events yourself, from the webhook handler you already have, with the same `track()` call as any other event — so every provider, and a billing table of your own, works the same way.
+**On Stripe**, you send no payment events. Create a restricted key with read-only permissions and Dripmetric reads your payments, failures, cancellations, refunds and disputes, with your last 90 days on the first day. It cannot charge, refund or change anything, and you can revoke the key in Stripe at any time. [What Dripmetric reads from Stripe, and why](https://dripmetric.com/security).
+
+**On any other provider**, send the payment events yourself, from the webhook handler you already have, with the same `track()` call as any other event — so Paddle, Lemon Squeezy, a billing table of your own and the rest all work the same way.
 
 **One event switches on the payment leaks:** `Subscription Started`, sent the first time someone actually pays. Amounts are in minor units (cents), with a currency code.
 
@@ -128,7 +130,7 @@ Call `init()` once in your page shell and `identify()` at signup, and send `Sign
 
 ### Do I need Stripe or a billing integration?
 
-No. Dripmetric never connects to a billing provider. Send `Subscription Started` from the webhook handler you already have — Stripe, Paddle, Lemon Squeezy, Chargebee, Razorpay, RevenueCat or your own billing table all work the same way.
+No. Stripe is the only billing system Dripmetric reads directly, with a restricted, read-only key. On Paddle, Lemon Squeezy, Chargebee, Razorpay, RevenueCat or your own billing table, send `Subscription Started` from the webhook handler you already have.
 
 ### Will ad blockers or consent banners lose my data?
 

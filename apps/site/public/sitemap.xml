@@ -6,19 +6,23 @@ Use https://dripmetric.com/sitemap.md to find the relevant topic and its linked 
 -->
   <url>
     <loc>https://dripmetric.com/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://dripmetric.com/about</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://dripmetric.com/security</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://dripmetric.com/privacy</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://dripmetric.com/leaks</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://dripmetric.com/buying-intent</loc>
@@ -26,7 +30,7 @@ Use https://dripmetric.com/sitemap.md to find the relevant topic and its linked 
   </url>
   <url>
     <loc>https://dripmetric.com/docs</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://dripmetric.com/guides</loc>
@@ -38,10 +42,10 @@ Use https://dripmetric.com/sitemap.md to find the relevant topic and its linked 
   </url>
   <url>
     <loc>https://dripmetric.com/compare</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://dripmetric.com/compare/posthog</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
 </urlset>

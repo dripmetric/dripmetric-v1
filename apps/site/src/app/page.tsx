@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
 import { Faq, HOME_FAQ } from '@/components/home/faq';
 import { Features } from '@/components/home/features';
-import { FINAL_CTA_ID, FinalCta } from '@/components/home/final-cta';
-import { Hero } from '@/components/home/hero';
+import { FinalCta } from '@/components/home/final-cta';
+import { Fit } from '@/components/home/fit';
+import { HERO_CTA_ID, Hero } from '@/components/home/hero';
 import { HowItWorks } from '@/components/home/how-it-works';
-import { Leaks } from '@/components/home/leaks';
 import { Problem } from '@/components/home/problem';
 import { SiteFooter } from '@/components/home/site-footer';
 import { SiteHeader, WAITLIST_ID } from '@/components/home/site-header';
+import { Trust } from '@/components/home/trust';
 import { MobileCta } from '@/components/mobile-cta';
 import { CTA_LABEL, SITE } from '@/content/site';
-import { HOME_DESCRIPTION, HOME_TITLE, OPEN_GRAPH } from '@/lib/metadata';
+import { HOME_DESCRIPTION, HOME_TITLE, OPEN_GRAPH, SHARE_TITLE } from '@/lib/metadata';
 import { homeStructuredData, jsonLd } from '@/lib/structured-data';
 
 export const metadata: Metadata = {
@@ -24,9 +25,8 @@ export const metadata: Metadata = {
   openGraph: {
     ...OPEN_GRAPH,
     url: SITE.homeUrl,
-    title: 'Dripmetric — See where your signup funnel leaks revenue',
-    description:
-      'A revenue-leak detector for self-serve SaaS. Nine leak checks over your product and payment events, with alerts and a weekly report. No billing integration. Free during the private beta.',
+    title: SHARE_TITLE,
+    description: HOME_DESCRIPTION,
   },
 };
 
@@ -34,11 +34,17 @@ export const metadata: Metadata = {
 export const dynamic = 'force-static';
 
 /**
- * One page, one job: join the waitlist. The sections answer, in order: what is this
- * (the claim), why it matters (the problem), how it works (the nine rules), what you get
- * when something leaks, how setup goes, the questions people ask, and the ask again.
- * Text only: no illustrations, no sample data, no prices. `pnpm site:check` holds it to
- * a length budget so it stays that way.
+ * One page, one story, one action (the landing-page guide, 8 Dec 2026):
+ *   the pain        — Hero: the most expensive leak a founder can name, with its source
+ *   the problem     — Problem: where the rest goes, stage by stage, from outside research
+ *   the answer      — HowItWorks: three steps, only the first needs you, and the audit
+ *   what you hold   — Features: what arrives each month
+ *   the objection   — Trust: is it safe to give them my Stripe?
+ *   the fit         — Fit: who it is for, and who it is not for (prices at launch)
+ *   the last doubts — Faq
+ *   the ask         — FinalCta: the waitlist
+ * `pnpm site:check` holds it to 8 sections and 1,400 words, so depth goes on the linked
+ * pages and never back onto this one.
  */
 export default function HomePage() {
   return (
@@ -51,14 +57,15 @@ export default function HomePage() {
       <main id="main">
         <Hero />
         <Problem />
-        <Leaks />
-        <Features />
         <HowItWorks />
+        <Features />
+        <Trust />
+        <Fit />
         <Faq />
         <FinalCta />
       </main>
       <SiteFooter />
-      <MobileCta heroFormId={WAITLIST_ID} finalFormId={FINAL_CTA_ID} label={CTA_LABEL} />
+      <MobileCta heroFormId={HERO_CTA_ID} finalFormId={WAITLIST_ID} label={CTA_LABEL} />
     </>
   );
 }

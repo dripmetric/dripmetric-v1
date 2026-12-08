@@ -41,24 +41,28 @@ apps/site/
 
 ## One page, one job
 
-The home page exists to do one thing: get a work email onto the waitlist. It answers, in
-order: what this is (the claim and the form), why it matters (the problem, with outside
-research), where leaks happen (three stages, one line each), what you get when something leaks, how setup goes, the questions people
-ask (including what Dripmetric never touches), and the ask again. Seven sections, and
-nothing else. Depth lives on the pages below, each of which owns one topic and is linked
-from the section that raises it.
+The home page sells the done-for-you revenue-leak audit (`docs/build-plan.md`, M14–M19,
+and the founder's landing-page guide of 8 Dec 2026) and asks for one thing: a work email
+on the waitlist for a free money audit. It tells one story, in order: the most expensive
+leak a founder can name, sourced (failed payments, 22% of SaaS churn); where else money
+leaks, with outside research; the three steps of the service, with a simulated audit
+labelled as one; what arrives each month; why the Stripe key is safe; who it is for; the
+questions founders ask first; and the waitlist. Eight sections, and nothing else. Depth
+lives on the pages below, each of which owns one topic and is linked from the section that
+raises it.
 
 These rules hold the site honest:
 
-- **Text only, and only what is true today.** No illustrations and no sample data: the
-  first screen is the claim, one sentence of what Dripmetric is, and the form. The only
-  non-prose element is the setup code, because that is literally what a founder adds.
-  The verb is "see", not "fix" — Dripmetric finds and reports leaks; it does not act on
-  them, and it does not message anyone's users (`docs/publishing.md`, "What is not built").
-- **One sentence about price, and no price list.** The home FAQ and `/about` say Dripmetric
-  is free during the private beta, and nothing else about price (founder's call, 25 Nov
-  2026). No plan names, no amounts, no Offer markup. `/pricing` is a permanent redirect to
-  the home page (`content/redirects.json`).
+- **Only what is true today.** The first screen is a sourced claim, one paragraph of what
+  Dripmetric does, and one button. The only sample data is the audit card, marked
+  simulated twice. The verbs are see, find, show, measure and work with you — never "we
+  fix", "we recover", a percentage, "real-time", "AI-powered" or "proven" — and nothing
+  messages anyone's users (the guide, "Claims we can and cannot make").
+- **One sentence about price, and no price list.** The home FAQ and `/about` say the money
+  audit and the free level are free and that the service's prices come at launch, and
+  nothing else (founder's call, 25 Nov 2026; the guide). No plan names, no amounts, no
+  Offer markup until prices go live. `/pricing` is a permanent redirect to the home page
+  (`content/redirects.json`).
 - **No package registry before launch.** No page names npm, an install command or a
   package path; the install steps come with an invite (founder's call, 25 Nov 2026).
   `pnpm site:check` fails if one comes back.
@@ -80,8 +84,9 @@ said, say it on the page that owns the topic and link to it.
 
 | Page                               | Owns searches like                                                        | Source                           |
 | ---------------------------------- | ------------------------------------------------------------------------- | -------------------------------- |
-| `/`                                | "dripmetric", "revenue leak detection SaaS"                               | `src/components/home/*`          |
+| `/`                                | "dripmetric", "SaaS revenue leak audit", "failed payments SaaS churn"     | `src/components/home/*`          |
 | `/about`                           | "what is dripmetric", "is dripmetric free", "is dripmetric an email tool" | `content/pages/about.md`         |
+| `/security`                        | "read-only Stripe key", "is it safe to connect Stripe"                    | `content/pages/security.md`      |
 | `/leaks`                           | "SaaS revenue leaks", "onboarding drop off", "checkout abandonment SaaS"  | `content/pages/leaks.md`         |
 | `/buying-intent`                   | "product qualified lead", "pql scoring", "buying intent score"            | `content/pages/buying-intent.md` |
 | `/docs`                            | "dripmetric setup", "lemon squeezy analytics", "paddle analytics"         | `content/pages/docs.md`          |
@@ -91,7 +96,7 @@ said, say it on the page that owns the topic and link to it.
 | `/compare/posthog`                 | "posthog alternatives", "dripmetric vs posthog"                           | `content/pages/compare/…`        |
 | `/privacy`                         | —                                                                         | `src/app/privacy/page.tsx`       |
 
-The header links The nine leaks, Guides, Compare and Docs. A page under `/guides/` or
+The header links Where revenue leaks, Security, Guides and Compare. A page under `/guides/` or
 `/compare/` has its hub as the middle breadcrumb, in the HTML and in BreadcrumbList; each
 hub is a CollectionPage whose ItemList is the list on the page (`items` in
 `src/content/pages.ts`), and `pnpm site:check` fails if a hub misses a page under its path.
@@ -231,14 +236,16 @@ otherwise opens a pre-filled email to `hello@dripmetric.com`.
 
 `src/app/globals.css` is the whole of it: tokens first, then components in page order.
 
-- **Colour has three jobs.** Ink carries the text. One water-teal is the brand _and_ the
-  action. Coral is reserved for the leak — the drop in the mark, the word "leaks" in the
-  headline, the edge of the problem's examples — and appears nowhere else, so the leak is
-  always what you see first. Every text pair passes WCAG 2.2 AA in both themes.
+- **A ledger: paper, ink, red and green.** Warm paper and near-black ink carry the text.
+  Red is money lost — the drop in the mark, the turn of the headline, the problem's
+  figures, a lost line in the audit. Green is money kept, and the action: the buttons, the
+  first step, the closing ask. The problem and the closing ask sit on dark bands. Every
+  text pair passes WCAG 2.2 AA in both themes (ratios in
+  `docs/seo/2026-12-08/page-structure.md`).
 - **Two faces, 52 KB**: Geist for everything a person reads, Geist Mono for code. Both are self-hosted (the product promises the IP is
   never stored, so the site does not hand visitors' IPs to a font CDN).
-- **Dark mode is a real theme**, not an inversion: its own surfaces, a brighter teal that
-  can carry text on near-black, and every pair re-checked.
+- **Dark mode is a real theme**, not an inversion: its own surfaces, a brighter green and
+  red that can carry text on near-black, and every pair re-checked.
 - No JavaScript is needed to read the page. The only two client components are the waitlist
   form and the sticky phone bar.
 

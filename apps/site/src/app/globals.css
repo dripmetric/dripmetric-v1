@@ -1,55 +1,60 @@
 /* Dripmetric — the site's design system.
    Plain CSS, no build step. Tokens first; components follow page order.
 
-   The palette has three jobs and three colours. Ink carries the text. One water-teal is
-   the brand and the action: it marks what you can press and the flow in the funnel.
-   Coral is reserved for the leak: the drop in the mark, the people who stopped, the
-   money at stake. Nothing else on the page is coral, so the leak is always the thing
-   you see. Every text pair meets WCAG 2.2 AA in both themes (apps/site/README.md). */
+   The palette is a ledger's (8 Dec 2026). The page sells a money audit, so it reads
+   like one: warm paper, black ink, and the two colours an accountant uses. Red is the
+   money that left: the drop in the mark, the loss figures, the words "cards failing".
+   Green is the money you keep, and it marks the one thing you can press. Nothing else
+   is red or green, so a loss is always the thing you see and the action is always the
+   thing you find. Every text pair meets WCAG 2.2 AA in both themes (apps/site/README.md,
+   checked with the ratios in docs/seo/2026-12-08/page-structure.md). */
 
 /* ---------- Tokens ---------- */
 :root {
   color-scheme: light dark;
 
-  --bg: #ffffff;
+  --bg: #fbfaf6;
   --surface: #ffffff;
-  --surface-2: #f4f7f9;
-  --text: #0b1820;
-  --text-2: #3b4b57;
-  --text-3: #5a6b77;
-  --border: #dfe6eb;
-  --border-strong: #c6d2da;
-  --field-border: #7d8e9a;
+  --surface-2: #f3f0e8;
+  --text: #14171a;
+  --text-2: #4a5057;
+  --text-3: #646a71;
+  --border: #e5e1d8;
+  --border-strong: #d3cec3;
+  --field-border: #868b91;
 
-  --primary: #0b6e7c;
-  --primary-hover: #095a66;
+  /* Money kept: the action. */
+  --primary: #0f7a55;
+  --primary-hover: #0b6646;
   --primary-fg: #ffffff;
-  --brand-text: #0a6573;
-  --brand-soft: #e6f4f6;
-  --flow: #1a8b9a;
+  --brand-text: #0d6b4a;
+  --brand-soft: #e3f1ea;
+  --flow: #0f7a55;
 
-  --leak: #f0553a;
-  --leak-text: #bf3a22;
-  --leak-soft: #fdece8;
-  --warn: #d98a1f;
-  --focus: #0b6e7c;
+  /* Money lost: the leak. */
+  --leak: #d92d20;
+  --leak-text: #b42318;
+  --leak-soft: #fbe3df;
+  --warn: #b54708;
+  --focus: #0f7a55;
 
-  --mark-bg: #0b1820;
-  --mark-bar: #ffffff;
+  --mark-bg: #14171a;
+  --mark-bar: #fbfaf6;
 
-  /* The dark band: the closing call to action and the code sample. */
-  --band-bg: #0b1820;
-  --band-surface: #13232d;
-  --band-border: #24353f;
-  --band-text: #eef2f5;
-  --band-muted: #a9b6c0;
-  --band-accent: #5bd2e3;
-  --band-accent-hover: #7eddea;
-  --band-accent-fg: #04181d;
+  /* The dark bands: the problem, the closing ask and code samples. */
+  --band-bg: #0e1114;
+  --band-surface: #171b1f;
+  --band-border: #2a3036;
+  --band-text: #f2efe8;
+  --band-muted: #a7adb3;
+  --band-accent: #3fd68f;
+  --band-accent-hover: #6ae2a8;
+  --band-accent-fg: #06140d;
+  --band-leak: #ff6b5e;
   --code-string: #e7c08b;
 
-  --shadow-sm: 0 1px 2px rgb(11 24 32 / 6%);
-  --shadow-md: 0 1px 2px rgb(11 24 32 / 5%), 0 8px 24px -6px rgb(11 24 32 / 10%);
+  --shadow-sm: 0 1px 2px rgb(20 23 26 / 6%);
+  --shadow-md: 0 1px 2px rgb(20 23 26 / 5%), 0 12px 32px -10px rgb(20 23 26 / 16%);
 
   --font-sans:
     var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -61,11 +66,12 @@
   --fs-body: clamp(1rem, 0.9744rem + 0.1136vw, 1.0625rem);
   --fs-lede: clamp(1.0625rem, 0.9858rem + 0.3409vw, 1.25rem);
   --fs-h3: 1.0625rem;
-  --fs-h2: clamp(1.75rem, 1.392rem + 1.5909vw, 2.625rem);
-  --fs-h1: clamp(2.375rem, 1.5568rem + 3.6364vw, 4.375rem);
+  --fs-h2: clamp(1.875rem, 1.42rem + 2vw, 3rem);
+  --fs-h1: clamp(2.375rem, 1.5rem + 3.9vw, 4.5rem);
+  --fs-figure: clamp(2.75rem, 2rem + 3.4vw, 4.75rem);
 
   /* A 4/8 spacing scale; sections breathe more as the screen grows. */
-  --section-y: clamp(3.5rem, 2.25rem + 5.5vw, 6.5rem);
+  --section-y: clamp(4rem, 2.5rem + 6.5vw, 8rem);
   --gutter: 20px;
   --header-h: 64px;
 
@@ -77,35 +83,35 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #080c10;
-    --surface: #10161c;
-    --surface-2: #0c1116;
-    --text: #eef2f5;
-    --text-2: #b7c1ca;
-    --text-3: #8e9aa6;
-    --border: #1e2730;
-    --border-strong: #2d3945;
-    --field-border: #66768a;
+    --bg: #0b0e11;
+    --surface: #12161a;
+    --surface-2: #0f1215;
+    --text: #eceee9;
+    --text-2: #a3a9ae;
+    --text-3: #8b9197;
+    --border: #1f252b;
+    --border-strong: #2e353c;
+    --field-border: #6b737b;
 
-    --primary: #5bd2e3;
-    --primary-hover: #7eddea;
-    --primary-fg: #04181d;
-    --brand-text: #6fd8e6;
-    --brand-soft: #0e2a31;
-    --flow: #3fb6c7;
+    --primary: #45d996;
+    --primary-hover: #6ae2a8;
+    --primary-fg: #06140d;
+    --brand-text: #45d996;
+    --brand-soft: #10261c;
+    --flow: #45d996;
 
-    --leak: #ff6a4d;
-    --leak-text: #ff8a72;
-    --leak-soft: #331712;
+    --leak: #ff6b5e;
+    --leak-text: #ff7a6e;
+    --leak-soft: #3a1714;
     --warn: #f0b45c;
-    --focus: #5bd2e3;
+    --focus: #45d996;
 
-    --mark-bg: #eef2f5;
-    --mark-bar: #080c10;
+    --mark-bg: #eceee9;
+    --mark-bar: #0b0e11;
 
-    --band-bg: #10161c;
-    --band-surface: #080c10;
-    --band-border: #1e2730;
+    --band-bg: #12161a;
+    --band-surface: #0b0e11;
+    --band-border: #252b31;
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
     --shadow-md: 0 1px 2px rgb(0 0 0 / 40%), 0 12px 32px -8px rgb(0 0 0 / 55%);
@@ -239,16 +245,16 @@ code,
 /* ---------- Type ---------- */
 .display {
   font-size: var(--fs-h1);
-  font-weight: 600;
-  line-height: 1.03;
-  letter-spacing: -0.04em;
+  font-weight: 720;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 .h2 {
   font-size: var(--fs-h2);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.032em;
+  font-weight: 680;
+  line-height: 1.06;
+  letter-spacing: -0.038em;
   text-wrap: balance;
 }
 .lede {
@@ -264,6 +270,11 @@ code,
 }
 .leak-word {
   color: var(--leak-text);
+}
+/* The money figures: tabular, so a column of amounts lines up like a ledger. */
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 /* ---------- Buttons ---------- */
@@ -368,55 +379,92 @@ code,
 .site-nav a:hover {
   color: var(--text);
 }
-@media (min-width: 760px) {
+@media (min-width: 860px) {
   .site-nav {
     display: block;
   }
 }
+/* On a phone the hero's button and the sticky bar carry the action. */
+@media (max-width: 519px) {
+  .site-header__cta {
+    display: none;
+  }
+}
 
 /* ---------- Hero ---------- */
+/* The pain, then the answer, then one button. Ruled like a ledger page, faintly, and
+   fading out before the copy ends, so the lines frame the headline and never cross the
+   lede. No illustration and no sample numbers on the first screen (the guide, §1). */
 .hero {
-  padding-block: clamp(3rem, 1.6rem + 6.2vw, 6.5rem) var(--section-y);
+  position: relative;
+  padding-block: clamp(3.5rem, 1.8rem + 7.5vw, 8rem) clamp(3.5rem, 2rem + 6vw, 7rem);
+  overflow: hidden;
 }
-.hero__copy {
-  max-width: 60rem;
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 39px,
+    color-mix(in srgb, var(--text) 6%, transparent) 39px 40px
+  );
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+.hero__inner {
+  position: relative;
+  max-width: 62rem;
   margin-inline: auto;
   text-align: center;
 }
-.hero__copy .lede {
-  max-width: 41rem;
-  margin: clamp(1rem, 0.8rem + 0.9vw, 1.5rem) auto 0;
+.hero .display {
+  max-width: 19ch;
+  margin-inline: auto;
 }
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: clamp(1.25rem, 1rem + 1.1vw, 1.75rem);
-  padding: 4px 14px 4px 4px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--text-2);
-  text-align: left;
+/* The turn of the headline starts its own line. */
+.display__turn {
+  display: block;
 }
-.pill__status {
-  flex: none;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--brand-soft);
-  color: var(--brand-text);
-  font-weight: 600;
+/* The words the page is about, underlined in red ink like a figure an auditor circled. */
+.hl {
+  background: linear-gradient(to top, var(--leak-soft) 0 34%, transparent 34%);
+  color: var(--leak-text);
+  padding-inline: 0.04em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
-@media (max-width: 479px) {
-  .pill {
-    flex-direction: column;
-    gap: 8px;
-    padding: 0;
-    border: 0;
-    text-align: center;
-  }
+.hero__source {
+  margin-top: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+  font-size: var(--fs-small);
+  color: var(--text-3);
+}
+.hero__source a {
+  color: inherit;
+}
+.hero__source a:hover {
+  color: var(--text);
+}
+.hero .lede {
+  max-width: 40rem;
+  margin: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem) auto 0;
+}
+.hero__cta {
+  margin-top: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+}
+.btn--lg {
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 14px;
+  font-size: 1.0625rem;
+  box-shadow: var(--shadow-md);
+}
+.btn__arrow {
+  margin-left: 10px;
+  transition: transform 0.15s ease;
+}
+.btn:hover .btn__arrow {
+  transform: translateY(2px);
 }
 
 /* The waitlist form */
@@ -529,246 +577,513 @@ code,
   font-weight: 500;
 }
 
-/* ---------- The problem: heading beside a short argument ---------- */
-.split {
-  display: grid;
-  gap: 8px clamp(2rem, 1rem + 4.5vw, 4.5rem);
+/* ---------- Section heads: a heading and a line, no labels ---------- */
+.section-head--center {
+  margin-inline: auto;
+  text-align: center;
 }
-@media (min-width: 900px) {
-  .split {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    align-items: start;
-  }
-  .split .section-head {
-    margin-bottom: 0;
-  }
+.section-head--center .lede {
+  margin-inline: auto;
+  max-width: 38rem;
 }
-.split__body {
-  display: grid;
-  gap: 18px;
-  max-width: 40rem;
-  color: var(--text-2);
-}
-.split__body .lede {
+
+/* ---------- Dark bands: the problem and the closing ask ---------- */
+.band {
+  --text: var(--band-text);
+  --text-2: var(--band-muted);
+  --text-3: var(--band-muted);
+  --surface: var(--band-surface);
+  --border: var(--band-border);
+  --border-strong: var(--band-border);
+  --field-border: #7d858d;
+  --primary: var(--band-accent);
+  --primary-hover: var(--band-accent-hover);
+  --primary-fg: var(--band-accent-fg);
+  --brand-text: var(--band-accent);
+  --leak: var(--band-leak);
+  --leak-text: var(--band-leak);
+  --focus: var(--band-accent);
+  background: var(--band-bg);
   color: var(--text);
 }
-/* Outside research: each finding, then who published it. */
-.findings {
+
+/* ---------- The problem: a ledger of where the money goes ---------- */
+/* One row per stage of the journey, the loss figure large and red, the published
+   number and its source beneath it. A line runs down the left like the funnel the
+   money drips out of; each row's drop sits on it. */
+.ledger {
+  position: relative;
   display: grid;
-  gap: 14px;
-  padding-left: 18px;
-  border-left: 2px solid var(--leak);
+  margin-top: clamp(2.5rem, 2rem + 2.4vw, 4rem);
+  border-top: 1px solid var(--border);
 }
-.findings p {
-  color: var(--text);
+.ledger__row {
+  position: relative;
+  display: grid;
+  gap: 6px 32px;
+  padding: clamp(1.5rem, 1.2rem + 1.3vw, 2.25rem) 0 clamp(1.5rem, 1.2rem + 1.3vw, 2.25rem) 44px;
+  border-bottom: 1px solid var(--border);
 }
-.findings a {
-  display: inline-block;
-  margin-top: 2px;
-  padding-block: 2px;
+.ledger__row::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--leak) 10%, transparent),
+    color-mix(in srgb, var(--leak) 45%, transparent)
+  );
+}
+.ledger__drop {
+  position: absolute;
+  left: 2px;
+  top: clamp(1.9rem, 1.6rem + 1.3vw, 2.75rem);
+  width: 20px;
+  height: 26px;
+  fill: var(--leak);
+}
+.ledger__stage {
   font-size: var(--fs-small);
+  font-weight: 600;
   color: var(--text-2);
 }
-.sources {
+.ledger__figure {
+  font-size: var(--fs-figure);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--leak);
+}
+.ledger__finding {
+  max-width: 34rem;
+  font-size: var(--fs-lede);
+  line-height: 1.4;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.ledger__source {
+  margin-top: 8px;
   font-size: var(--fs-small);
   color: var(--text-3);
 }
-.sources a {
+.ledger__source a {
   color: var(--text-2);
 }
-
-/* ---------- When something leaks: what you get ---------- */
-.features {
-  display: grid;
-  gap: 0 32px;
-  border-top: 1px solid var(--border-strong);
+.ledger__source a:hover {
+  color: var(--text);
 }
-@media (min-width: 760px) {
-  .features {
+@media (min-width: 820px) {
+  .ledger__row {
+    grid-template-columns: 12rem 15rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-left: 56px;
+  }
+  .ledger__drop {
+    left: 8px;
+  }
+  .ledger__row::before {
+    left: 17px;
+  }
+}
+.band__foot {
+  max-width: 46rem;
+  margin-top: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+  font-size: var(--fs-lede);
+  line-height: 1.5;
+  color: var(--text);
+}
+.band__foot a {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--brand-text);
+}
+
+/* ---------- How it works: three steps, and the page step two delivers ---------- */
+.how {
+  display: grid;
+  gap: clamp(2.5rem, 2rem + 2.4vw, 4rem);
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .how {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+}
+.timeline {
+  display: grid;
+  counter-reset: step;
+}
+.timeline__step {
+  position: relative;
+  padding: 0 0 clamp(1.75rem, 1.5rem + 1vw, 2.25rem) 64px;
+  counter-increment: step;
+}
+.timeline__step:last-child {
+  padding-bottom: 0;
+}
+/* The number, in a circle, on a line that joins the steps. */
+.timeline__step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.timeline__step:first-child::before {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+.timeline__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 48px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--border-strong);
+}
+.timeline__when {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-3);
+}
+.timeline__title {
+  margin-top: 2px;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+.timeline__step p:last-child {
+  margin-top: 6px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+/* The audit, as a printed page: the formula under every line, the sum on the right. */
+.audit {
+  position: relative;
+  padding: clamp(1.25rem, 1rem + 1.2vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.audit__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--text);
+}
+.audit__title {
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+.audit__sim {
+  padding: 2px 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--text-3);
+}
+.audit table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.audit th,
+.audit td {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.audit th {
+  font-weight: 550;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.audit__formula {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 400;
+  color: var(--text-3);
+}
+.audit td {
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.audit td[data-kind='lost'] {
+  color: var(--leak-text);
+}
+.audit tfoot th,
+.audit tfoot td {
+  border-bottom: 0;
+  padding-block: 10px 0;
+  font-size: 1rem;
+  font-weight: 680;
+}
+.audit tfoot tr:first-child th,
+.audit tfoot tr:first-child td {
+  padding-top: 16px;
+}
+.audit tfoot td[data-kind='lost'] {
+  color: var(--leak-text);
+}
+.audit figcaption {
+  margin-top: 16px;
+  font-size: var(--fs-micro);
+  color: var(--text-3);
+}
+
+/* ---------- What you get each month ---------- */
+.gets {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  background: var(--border);
+}
+@media (min-width: 720px) {
+  .gets {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gets__item:first-child {
+    grid-column: 1 / -1;
   }
 }
 @media (min-width: 1040px) {
-  .features {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .gets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .gets__item:first-child {
+    grid-column: 1 / 3;
+    grid-row: 1 / 3;
   }
 }
-.feature {
-  padding-block: 20px 22px;
-  border-bottom: 1px solid var(--border);
+.gets__item {
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  background: var(--surface);
 }
-.feature dt {
-  font-size: var(--fs-h3);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+.gets__item dt {
+  font-weight: 680;
+  font-size: 1.0625rem;
+  letter-spacing: -0.015em;
 }
-.feature dd {
+.gets__item dd {
   margin-top: 6px;
-  font-size: 0.9375rem;
   color: var(--text-2);
+  text-wrap: pretty;
 }
-
-/* ---------- The nine leaks: a journey in three stages, one line each ---------- */
-.stages {
-  display: grid;
-  gap: 28px;
-  padding-left: 22px;
-  border-left: 1px solid var(--border-strong);
-}
-.stage-col {
-  position: relative;
+.gets__item:first-child {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
+  background: var(--text);
+  color: var(--bg);
+}
+.gets__item:first-child dt {
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  letter-spacing: -0.03em;
+}
+.gets__item:first-child dd {
+  max-width: 26rem;
+  font-size: var(--fs-lede);
+  color: color-mix(in srgb, var(--bg) 78%, var(--text));
+}
+.gets__item:first-child .gets__contents {
+  order: -1;
+  margin: 0 0 auto;
+  max-width: none;
+}
+.gets__parts {
+  display: grid;
+  padding-bottom: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, var(--bg) 70%, var(--text));
+}
+.gets__parts li {
+  display: flex;
+  align-items: center;
   gap: 12px;
+  padding-block: 9px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bg) 14%, var(--text));
 }
-/* A node on the line for each stage. */
-.stage-col::before {
+.gets__parts li::before {
   content: '';
-  position: absolute;
-  left: -27px;
-  top: 6px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--flow);
-  box-shadow: 0 0 0 4px var(--bg);
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 35%, var(--text));
 }
-@media (min-width: 880px) {
-  .stages {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 24px;
-    padding: 22px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--border-strong);
-  }
-  .stage-col {
-    gap: 8px;
-  }
-  .stage-col::before {
-    left: 0;
-    top: -27px;
-  }
+.gets__parts li:nth-child(2)::before {
+  background: var(--band-leak);
 }
-.stage-col__title {
-  font-size: var(--fs-h3);
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-.stage-col__line {
-  color: var(--text-2);
+.gets__parts li:nth-child(3)::before {
+  background: var(--band-accent);
 }
 
-/* ---------- How it works ---------- */
-.how {
+/* ---------- Trust ---------- */
+.trust {
   display: grid;
-  gap: clamp(1.75rem, 1rem + 3.4vw, 3.5rem);
-  align-items: start;
+  gap: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem) 40px;
 }
-@media (min-width: 900px) {
-  .how {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+@media (min-width: 720px) {
+  .trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.steps {
+.trust__item {
   display: grid;
-  gap: 24px;
+  align-content: start;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 16px;
 }
-.step {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  column-gap: 14px;
-}
-.step__n {
-  grid-row: 1 / span 2;
+.trust__icon {
+  grid-row: span 2;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
-.step__title {
-  font-size: var(--fs-h3);
-  font-weight: 650;
-  line-height: 1.6;
-  letter-spacing: -0.01em;
+.trust__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.step p {
-  grid-column: 2;
-  margin-top: 2px;
-  font-size: 0.9375rem;
+.trust__item dt {
+  font-weight: 680;
+  font-size: 1.0625rem;
+  letter-spacing: -0.015em;
+}
+.trust__item dd {
+  margin-top: 4px;
   color: var(--text-2);
+  text-wrap: pretty;
 }
-.code {
-  border: 1px solid var(--band-border);
-  border-radius: var(--r-l);
-  background: var(--band-bg);
-  color: var(--band-text);
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
+
+/* ---------- Who it is for: two columns, yes and no ---------- */
+.fit {
+  display: grid;
+  gap: 16px;
 }
-.code__file {
-  padding: 14px 18px 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  color: var(--band-muted);
-}
-.code pre {
-  margin: 0;
-  padding: 8px 18px 16px;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.7;
-  tab-size: 2;
-}
-@media (max-width: 519px) {
-  .code pre {
-    font-size: 0.75rem;
+@media (min-width: 760px) {
+  .fit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.code pre:focus-visible {
-  outline-color: var(--band-accent);
-  outline-offset: -3px;
+.fit__col {
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  background: var(--surface);
 }
-.code pre + .code__file {
-  border-top: 1px solid var(--band-border);
+.fit__col--yes {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: var(--shadow-sm);
 }
-.code code {
-  font-size: inherit;
+.fit__title {
+  font-size: 1.125rem;
+  font-weight: 680;
+  letter-spacing: -0.015em;
 }
-.tok-k {
-  color: var(--band-accent);
+.fit__col ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
 }
-.tok-s,
-.tok-n {
-  color: var(--code-string);
+.fit__col li {
+  position: relative;
+  padding-left: 28px;
+  color: var(--text-2);
 }
-.tok-c {
-  color: var(--band-muted);
+.fit__col li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+/* Yes: a filled circle with a tick. No: an empty circle with a bar. */
+.fit__col--yes li::before {
+  background: var(--primary);
+}
+.fit__col--yes li::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: calc(0.3em + 5px);
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid var(--primary-fg);
+  border-bottom: 2px solid var(--primary-fg);
+  transform: rotate(-45deg);
+}
+.fit__col--no li::before {
+  border: 2px solid var(--border-strong);
+}
+.fit__col--no li::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: calc(0.3em + 8px);
+  width: 8px;
+  height: 2px;
+  background: var(--text-3);
+}
+.fit__also {
+  max-width: 46rem;
+  margin-top: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  color: var(--text-2);
 }
 
 /* ---------- FAQ ---------- */
 .faq {
   display: grid;
-  gap: clamp(1.5rem, 0.5rem + 4.5vw, 4rem);
-  align-items: start;
+  gap: 8px 64px;
 }
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .faq {
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    align-items: start;
   }
 }
 .faq .section-head {
-  margin-bottom: 0;
+  margin-bottom: 8px;
 }
 .faq__list {
-  border-top: 1px solid var(--border-strong);
+  border-top: 1px solid var(--border);
 }
 .qa {
   border-bottom: 1px solid var(--border);
@@ -777,8 +1092,8 @@ code,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding-block: 17px;
+  gap: 16px;
+  padding: 18px 0;
   cursor: pointer;
   list-style: none;
 }
@@ -787,56 +1102,54 @@ code,
 }
 .qa summary h3 {
   font-size: var(--fs-h3);
-  font-weight: 600;
+  font-weight: 620;
   line-height: 1.4;
-  letter-spacing: -0.005em;
 }
 /* A plus that becomes a minus when the answer is open. */
 .qa summary::after {
   content: '';
-  width: 12px;
-  height: 12px;
   flex: none;
+  width: 14px;
+  height: 14px;
   background:
-    linear-gradient(currentColor, currentColor) center / 12px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 1.5px 12px no-repeat;
+    linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat;
   color: var(--text-3);
 }
 .qa[open] summary::after {
-  background: linear-gradient(currentColor, currentColor) center / 12px 1.5px no-repeat;
+  background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat;
 }
 .qa__a {
   max-width: 44rem;
   padding-bottom: 20px;
-  font-size: 0.9375rem;
   color: var(--text-2);
 }
 
-/* ---------- Closing call to action (dark in both themes) ---------- */
+/* ---------- The closing ask: the waitlist ---------- */
 .cta-final {
-  --text: var(--band-text);
-  --text-2: var(--band-muted);
-  --text-3: var(--band-muted);
-  --surface: var(--band-surface);
-  --border-strong: var(--band-border);
-  --field-border: #7f93a1;
-  --primary: var(--band-accent);
-  --primary-hover: var(--band-accent-hover);
-  --primary-fg: var(--band-accent-fg);
-  --brand-text: var(--band-accent);
-  --leak-text: #ff8a72;
-  --focus: var(--band-accent);
+  position: relative;
   padding-block: var(--section-y);
-  background: var(--band-bg);
-  color: var(--text);
+  overflow: hidden;
   text-align: center;
 }
+.cta-final::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 70% at 50% 100%,
+    color-mix(in srgb, var(--band-accent) 16%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
 .cta-final__inner {
+  position: relative;
   max-width: 44rem;
 }
 .cta-final .lede {
   max-width: 34rem;
-  margin: 14px auto 0;
+  margin: 16px auto 0;
 }
 
 /* ---------- Footer ---------- */

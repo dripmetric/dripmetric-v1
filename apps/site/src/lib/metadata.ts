@@ -2,14 +2,19 @@ import type { Metadata } from 'next';
 import { SITE } from '@/content/site';
 
 /**
- * The home page's search result: the brand and its category in the title, and in the
- * description what it shows and the fact people ask first (no billing integration).
- * No prices anywhere on the site before launch. Under 160 characters. The JSON-LD
+ * The home page's search result (docs/seo/2026-12-08/page-structure.md, "Title and
+ * description"): the brand, then the category in the words a founder searches for
+ * ("revenue leak", "audit", "Stripe"), then the offer that is true today (the audit is
+ * free). The description opens with the sourced figure the hero is built on and says
+ * what is read, what is found and that we do the work. Under 160 characters. The JSON-LD
  * WebPage node uses the same two strings.
  */
-export const HOME_TITLE = 'Dripmetric — Revenue-leak detection for self-serve SaaS';
+export const HOME_TITLE = 'Dripmetric — Free revenue-leak audit for SaaS on Stripe';
 export const HOME_DESCRIPTION =
-  'Dripmetric shows where your signup funnel leaks revenue: where signups stall, who looked ready to buy and went quiet, and what it costs. No billing integration.';
+  'Failed cards are 22% of SaaS churn. Dripmetric reads your Stripe, read-only, and your product events, prices every leak and works with you monthly to stop it.';
+
+/** What a shared link shows: the hook, not the category. */
+export const SHARE_TITLE = '22% of SaaS churn isn’t customers leaving. It’s cards failing.';
 
 /**
  * Open Graph fields every page shares.
@@ -27,7 +32,7 @@ export const OPEN_GRAPH: NonNullable<Metadata['openGraph']> = {
       url: '/og.png',
       width: 1200,
       height: 630,
-      alt: 'Dripmetric: see where your signup funnel leaks revenue. Revenue-leak detection for self-serve SaaS.',
+      alt: 'Dripmetric: 22% of SaaS churn isn’t customers leaving, it’s cards failing. A free revenue-leak audit for SaaS on Stripe.',
     },
   ],
 };

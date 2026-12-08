@@ -2201,3 +2201,45 @@ AI answers.
 what the product does today, mentions no earlier product, and is the clearest answer to a
 confusion the name invites. `/buying-intent` keeps its three short principles, with no
 points, bands or decay rate. www → apex was already a 308 when checked on 23 Nov.
+
+### 2026-12-08 · The landing page sells the done-for-you audit, and opens on a sourced pain
+
+The founder's landing-page guide (8 Dec 2026) and the service plan (M14–M19, on
+`claude/affectionate-brown-786b4s`) change what the site sells: a done-for-you
+revenue-leak audit for self-serve SaaS on Stripe, not a self-serve detector. The founder
+also asked for a page built like an indie maker's landing page: the most expensive pain,
+backed by a source, as the headline; then the answer, step by step; then the waitlist;
+few labels and short, strong copy. The 25 Nov site calls (`claude/sharp-dijkstra-c32crt`)
+were merged first, so this builds on them.
+
+**Defaults picked (engineering, not product calls).**
+
+- **The headline is a published figure, with its source under it.** "22% of SaaS churn
+  isn’t customers leaving. It’s cards failing." — Churnkey's involuntary-churn benchmarks,
+  from Stripe's data, opened on 8 Dec. Not the "20–40%" range (a vendor's recovery claim)
+  and not Recurly (its benchmarks state no share of churn); `/leaks` now cites Churnkey too.
+- **Two problem figures are complements**, and the page prints the published figure beside
+  each so the subtraction is visible: 62.5% (Userpilot's 37.5% average activation) and 92%
+  (ChartMogul's 8% median free-to-paid).
+- **One ask.** Every "Get your free money audit" goes to the waitlist form at the end of
+  the story; the hero button scrolls there rather than asking before the story is told.
+  The form's note says plainly that it is a waitlist and the audit is set up on invite.
+- **No section labels or reassurance ticks**, per the founder's request and the 21 Nov call.
+- **A simulated audit**, in the money audit's own labels and formula shapes (M16), marked
+  simulated in the card and in its caption. The numbers add up.
+- **`/security`** is written from `docs/security.md` §3–4 and the guide's trust table only.
+  The poll interval and the connect rate limit are described ("every few minutes", "a few
+  keys an hour"), not stated. Deleting a whole project is not promised: it is not built.
+- **Structured data**: a Service node for the audit on `/`, the SoftwareApplication kept
+  for the free level, no Offer until prices go live, no Person.
+- **Palette "ledger"**: paper and ink, red for money lost, green for money kept and the
+  action. Every text pair re-checked for WCAG AA in both themes; icons and `og.png`
+  redrawn. The SEO, AEO and GEO structure is in `docs/seo/2026-12-08/`.
+- **Wrong claims removed** from every public page: "never connects to Stripe" / "no
+  billing integration" (Stripe is now read with a read-only key), Slack and Discord alerts
+  to the founder (the operator gets alerts; the founder gets the report), "free during the
+  private beta" (the audit and the free level are free; prices at launch).
+
+**Still the founder's to decide** (product calls, not made here): that the money audit is
+free and is the single ask; a waitlist rather than a booking link; the service's name,
+prices and any guarantee; when to publish an anonymised real audit.

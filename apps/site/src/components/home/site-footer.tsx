@@ -11,15 +11,18 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
           <div className="site-footer__brand">
             <Brand />
             <p>
-              {DEFINITION} It shows where and how much revenue leaks between a first visit and a
-              first payment.
+              {DEFINITION} We find where your money leaks, show how much, and work with you every
+              month to stop it.
             </p>
           </div>
           <nav aria-label="Product">
             <p className="site-footer__h">Product</p>
             <ul>
               <li>
-                <a href={withBase('/leaks')}>The nine leaks</a>
+                <a href={withBase('/leaks')}>Where revenue leaks</a>
+              </li>
+              <li>
+                <a href={withBase('/security')}>Security</a>
               </li>
               <li>
                 <a href={withBase('/buying-intent')}>Buying-intent score</a>
@@ -76,7 +79,9 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
         <div className="site-footer__base">
           <p>© 2026 Dripmetric</p>
           {full ? (
-            <p>Figures on this site come from named, linked research, not Dripmetric data.</p>
+            <p>
+              Outside figures are named and linked to their source. The sample audit is simulated.
+            </p>
           ) : (
             <p>
               <Link prefetch={false} href="/">

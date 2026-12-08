@@ -6,15 +6,15 @@ Locale: en
 
 Purpose: The nine kinds of revenue leak Dripmetric watches for, by stage, in plain terms; why they matter, with outside research; and what a leak is worth
 
-Content updated: 2026-11-21
+Content updated: 2026-12-08
 
-Source revision: site-2026-11-21
+Source revision: site-2026-12-08
 
 Maintenance owner: Dripmetric (hello@dripmetric.com)
 
 [Topic map](https://dripmetric.com/llm/topics/product.md) · [Complete scoped map](https://dripmetric.com/sitemap.md)
 
-A **revenue leak** is a moment between someone's first visit and their first payment, or a paying customer's next renewal, where a person who was likely to pay stops, with no error, complaint or event that says so. Dripmetric watches for nine of them, from the events you already send, with no billing integration.
+A **revenue leak** is a moment between someone's first visit and their first payment, or a paying customer's next renewal, where a person who was likely to pay stops, with no error, complaint or event that says so. Dripmetric watches for nine of them, from your product's events and your payments: on Stripe, read with a read-only key.
 
 ## Before they activate {#activate}
 
@@ -62,7 +62,7 @@ A customer cancels, or a payment fails.
 
 - Most new users never reach the point where the product works for them: the average activation rate across 62 B2B SaaS companies was 37.5%. — [Userpilot, SaaS Product Metrics Benchmark Report 2025](https://userpilot.com/saas-product-metrics/)
 - Most trials end without a payment: the median free-to-paid conversion rate across 200 software products was 8%. — [Kyle Poyar with ChartMogul and ProductLed, The SaaS Conversion Report, February 2026](https://chartmogul.com/reports/saas-conversion-report/)
-- About a third of SaaS churn is a payment that failed, not a customer who chose to leave. — [Recurly, churn rate benchmarks, July 2026 data](https://www.recurly.com/research/churn-rate-benchmarks)
+- 22% of SaaS churn is a payment that failed, not a customer who chose to leave. — [Churnkey, Involuntary churn benchmarks, 2025, using Stripe's data](https://churnkey.co/blog/involuntary-churn-benchmarks/)
 
 Third-party research, not Dripmetric data. The [trial-to-paid guide](https://dripmetric.com/guides/trial-to-paid-conversion) has the benchmarks in more depth.
 
@@ -82,8 +82,8 @@ Churn is a paying customer leaving. Most leaks happen before anyone pays — in 
 
 ### Do I need payment data?
 
-Not to start. Some leaks, such as an onboarding stall, work from product events alone. The ones about not paying need one payment event from your billing webhook, such as `Subscription Started`, so Dripmetric can tell who paid. No billing integration is needed.
+Not to start. Some leaks, such as an onboarding stall, work from product events alone. The ones about not paying need to know who paid: on Stripe, from a read-only key Dripmetric reads directly; on any other provider, from one payment event your billing webhook sends, such as `Subscription Started`.
 
 ### Does Dripmetric fix the leaks or contact my users?
 
-No. Dripmetric shows you where revenue leaks and what it is worth. It does not email, nudge or message your users: what happens next is your call.
+Dripmetric never contacts your users. It shows you where revenue leaks and what it is worth, and on the done-for-you service we work with you on one change per leak; nothing changes in your product until you approve it.

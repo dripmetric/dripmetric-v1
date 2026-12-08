@@ -13,7 +13,15 @@
 import inventory from '../../content/inventory.json';
 
 export type ArticleId =
-  'about' | 'leaks' | 'buying-intent' | 'docs' | 'guides' | 'trial-to-paid' | 'compare' | 'posthog';
+  | 'about'
+  | 'security'
+  | 'leaks'
+  | 'buying-intent'
+  | 'docs'
+  | 'guides'
+  | 'trial-to-paid'
+  | 'compare'
+  | 'posthog';
 
 /** The two hub pages. A page under a hub's path shows it in its breadcrumb trail. */
 export type HubId = 'guides' | 'compare';
@@ -46,16 +54,30 @@ export interface ArticleMeta {
 export const ARTICLES: Record<ArticleId, ArticleMeta> = {
   about: {
     id: 'about',
-    metaTitle: 'About Dripmetric — revenue-leak detection for self-serve SaaS',
+    metaTitle: 'About Dripmetric — a done-for-you revenue-leak audit for SaaS',
     description:
-      'Dripmetric is a revenue-leak detector for self-serve SaaS. What it is and is not, who it is for, and where it stands: in private beta, free during the beta.',
+      'Dripmetric is a done-for-you revenue-leak audit for self-serve SaaS on Stripe. What it does and never does, who it is for, and where it stands today.',
     kicker: 'About',
     schemaType: 'AboutPage',
     published: '2026-11-25',
-    related: ['leaks', 'buying-intent', 'compare'],
+    related: ['security', 'leaks', 'compare'],
     cta: {
-      title: 'Join the private beta',
-      body: 'Founders are invited weekly, in small cohorts. Dripmetric is free during the beta.',
+      title: 'See what last month cost you',
+      body: 'A free money audit, from your own Stripe and your own events.',
+    },
+  },
+  security: {
+    id: 'security',
+    metaTitle: 'Security: what Dripmetric reads from your Stripe, and why',
+    description:
+      'Dripmetric reads Stripe with a restricted, read-only key: the eight permissions, what each is for, what is never stored, and how you stay in control.',
+    kicker: 'Security',
+    schemaType: 'WebPage',
+    published: '2026-12-08',
+    related: ['about', 'docs', 'leaks'],
+    cta: {
+      title: 'See what last month cost you',
+      body: 'A free money audit, read-only, from your own Stripe and your own events.',
     },
   },
   leaks: {
@@ -69,7 +91,7 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     related: ['buying-intent', 'trial-to-paid', 'docs'],
     cta: {
       title: 'See which of the nine is costing you most',
-      body: 'Dripmetric watches for all nine from the events you already send. No billing integration needed.',
+      body: 'A free money audit puts a number on each leak, from your own Stripe and events.',
     },
   },
   'buying-intent': {
@@ -83,7 +105,7 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     related: ['leaks', 'trial-to-paid', 'docs'],
     cta: {
       title: 'Know who looked ready to buy',
-      body: 'Every tracked user gets a score you can explain. Join the waitlist to see yours.',
+      body: 'Your money audit names the likely buyers who went quiet, and what they were worth.',
     },
   },
   docs: {
@@ -96,8 +118,8 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     published: '2026-11-08',
     related: ['leaks', 'buying-intent', 'trial-to-paid'],
     cta: {
-      title: 'Get your project keys',
-      body: 'Dripmetric is in private beta. Join the waitlist and your keys come with your invite.',
+      title: 'We do the setup with you',
+      body: 'Join the waitlist. Your invite brings your keys, the exact lines for your stack and a prompt for your AI builder.',
     },
   },
   guides: {
@@ -112,7 +134,7 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     related: [],
     cta: {
       title: 'See where your own funnel leaks',
-      body: 'Dripmetric watches for all nine leaks from the events you already send. Free during the private beta.',
+      body: 'A free money audit, from your own Stripe and your own events.',
     },
   },
   'trial-to-paid': {
@@ -127,14 +149,14 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     related: ['leaks', 'buying-intent', 'docs'],
     cta: {
       title: 'Find where your trials leak',
-      body: 'Dripmetric checks six of these points for you, from the events you already have.',
+      body: 'Your money audit shows which trials were used and never paid, and what they were worth.',
     },
   },
   compare: {
     id: 'compare',
     metaTitle: 'Dripmetric compared: PostHog and other analytics tools',
     description:
-      'How Dripmetric, a revenue-leak detector for self-serve SaaS, differs from product analytics and other tools. Dated, sourced comparisons, and when to use both.',
+      'How Dripmetric, a done-for-you revenue-leak audit for self-serve SaaS, differs from product analytics tools. Dated, sourced comparisons, and when to use both.',
     kicker: 'Compare',
     schemaType: 'CollectionPage',
     published: '2026-11-25',
@@ -142,7 +164,7 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     related: [],
     cta: {
       title: 'Keep your analytics. Add the money questions.',
-      body: 'Dripmetric reads the events you already send. No billing integration needed.',
+      body: 'We read your product and payment data together, and work on the cause with you.',
     },
   },
   posthog: {
@@ -150,14 +172,14 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     hub: 'compare',
     metaTitle: 'Dripmetric vs PostHog: revenue leaks or all-in-one analytics?',
     description:
-      'PostHog is an all-in-one product platform; Dripmetric is a revenue-leak detector that works on day one. A fair, dated comparison, and how to use both.',
+      'PostHog is a product platform you run yourself; Dripmetric finds where your SaaS loses money and works on it with you. A fair, dated comparison.',
     kicker: 'Compare',
     schemaType: 'TechArticle',
     published: '2026-11-08',
     related: ['leaks', 'trial-to-paid', 'docs'],
     cta: {
       title: 'Keep your analytics. Add the money questions.',
-      body: 'Dripmetric reads the events you already send. No billing integration needed.',
+      body: 'We read your product and payment data together, and work on the cause with you.',
     },
   },
 };

@@ -1,23 +1,51 @@
-import { SectionHead } from '@/components/ui/section-head';
 import { FEATURES } from '@/content/site';
 
 /**
- * What happens once a leak is found. Each line is a built, tested feature; src/content/
- * site.ts names the code behind each one. Nothing here contacts the founder's users.
+ * The report's parts, in the order the report gives them (packages/engine/src/reports/
+ * monthly.ts, M19): the money first, then what changed, then what comes next. Its money
+ * is by cause and in real amounts. The data-health part is the "Tracking you can trust"
+ * tile, so it is not repeated here.
+ */
+const REPORT_PARTS = [
+  'Money paid in',
+  'Money lost, by cause',
+  'What we changed and what happened',
+  'Next month’s focus',
+];
+
+/**
+ * What a client receives each month, as things they hold rather than features we
+ * built (the guide, §4). The report is the largest tile, drawn as its own contents,
+ * because it is the one thing that arrives whether or not anything went wrong. Each
+ * line names its milestone in src/content/site.ts.
  */
 export function Features() {
+  const [report, ...rest] = FEATURES;
   return (
-    <section className="section section--alt" id="what-you-get" aria-labelledby="features-title">
+    <section className="section section--alt" id="each-month" aria-labelledby="features-title">
       <div className="wrap">
-        <SectionHead
-          label="When something leaks"
-          id="features-title"
-          title="You hear about it, with the numbers."
-          lede="Finding a leak is half the job. Dripmetric also tells you in time to act, and shows you whether what you changed made a difference."
-        />
-        <dl className="features">
-          {FEATURES.map((feature) => (
-            <div className="feature" key={feature.id}>
+        <header className="section-head">
+          <h2 id="features-title" className="h2">
+            What you get each month.
+          </h2>
+        </header>
+        <dl className="gets">
+          {report ? (
+            <div className="gets__item">
+              <dt>{report.title}</dt>
+              {/* Drawn above the title (CSS order), read after it. */}
+              <dd className="gets__contents">
+                <ol className="gets__parts" aria-label="What the monthly report contains">
+                  {REPORT_PARTS.map((part) => (
+                    <li key={part}>{part}</li>
+                  ))}
+                </ol>
+              </dd>
+              <dd>{report.body}</dd>
+            </div>
+          ) : null}
+          {rest.map((feature) => (
+            <div className="gets__item" key={feature.id}>
               <dt>{feature.title}</dt>
               <dd>{feature.body}</dd>
             </div>

@@ -110,7 +110,7 @@ function respond(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${escapeHtml(message.title)} · Dripmetric</title>
-<style>body{font:17px/1.6 system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:0 16px;color:#0b1820;background:#fff}a{color:#0b6e7c}@media (prefers-color-scheme:dark){body{color:#e8eef0;background:#0b1820}a{color:#5bd2e3}}</style>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:0 16px;color:#14171a;background:#fbfaf6}a{color:#0d6b4a}@media (prefers-color-scheme:dark){body{color:#eceee9;background:#0b0e11}a{color:#45d996}}</style>
 </head>
 <body>
 <h1>${escapeHtml(message.title)}</h1>

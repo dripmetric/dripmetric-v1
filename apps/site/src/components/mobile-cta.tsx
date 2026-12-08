@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 
 /**
- * A sticky "Join the waitlist" bar on phones, shown only between the hero form and the
- * closing form — never on top of either. Hidden bars are `visibility: hidden` as well as
+ * A sticky call-to-action bar on phones, shown only between the hero's button and the
+ * waitlist form at the end — never on top of either. Hidden bars are `visibility: hidden` as well as
  * moved off screen, so a keyboard user can never tab into one they cannot see.
  */
 export function MobileCta({

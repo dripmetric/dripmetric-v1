@@ -1,99 +1,87 @@
-import type { ReactNode } from 'react';
-import { SectionHead } from '@/components/ui/section-head';
-import { withBase } from '@/lib/paths';
-
-const S = ({ children }: { children: string }) => <span className="tok-s">{children}</span>;
-const C = ({ children }: { children: string }) => <span className="tok-c">{children}</span>;
-const N = ({ children }: { children: string }) => <span className="tok-n">{children}</span>;
-
-const STEPS: { title: string; body: ReactNode }[] = [
-  {
-    title: 'Add 10–15 lines',
-    body: (
-      <>
-        <code>identify()</code> and <code>track()</code> where they belong, in your app and on your
-        server. Or paste our prompt into Cursor or Copilot and let it write the integration.
-      </>
-    ),
-  },
-  {
-    title: 'Keep your own event names',
-    body: (
-      <>
-        Dripmetric matches them to its own events, with suggestions you confirm. Nothing in your
-        code gets renamed.
-      </>
-    ),
-  },
-  {
-    title: 'Let the leaks find you',
-    body: (
-      <>
-        Dripmetric watches on its own. Alerts go to Slack or Discord, and a leak report arrives
-        every Monday.
-      </>
-    ),
-  },
-];
+import { AUDIT_SAMPLE, STEPS } from '@/content/site';
 
 /**
- * A sample walk-through of setup: three steps and the calls a founder adds. Event names
- * and properties are the catalog's own (packages/catalog/src/events.ts); the calls are the
- * SDK's (packages/sdk). No install command and no package name: the SDK is not on a public
- * registry before launch, and the install steps come with an invite (docs/decisions.md,
- * 2026-11-25).
+ * The page a client receives in step two, filled with SIMULATED numbers and labelled
+ * as such twice: in the corner and in the caption (CLAUDE.md rule 7; the guide, "Trust
+ * and proof"). Its line labels and formulas are the money audit's own wording
+ * (src/content/site.ts, AUDIT_SAMPLE), so it shows the real format without claiming a
+ * real result. A table, so a screen reader hears each cause with its sum.
+ */
+function AuditSample() {
+  return (
+    <figure className="audit" aria-labelledby="audit-caption">
+      <div className="audit__head">
+        <p className="audit__title">Money audit · last 90 days</p>
+        <p className="audit__sim">Simulated</p>
+      </div>
+      <table>
+        <tbody>
+          {AUDIT_SAMPLE.lines.map((line) => (
+            <tr key={line.label}>
+              <th scope="row">
+                {line.label}
+                <span className="audit__formula">
+                  {line.formula} = {line.amount}
+                </span>
+              </th>
+              <td className="num" data-kind={line.kind}>
+                {line.amount}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Lost</th>
+            <td className="num" data-kind="lost">
+              {AUDIT_SAMPLE.lost}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">At risk</th>
+            <td className="num">{AUDIT_SAMPLE.atRisk}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <figcaption id="audit-caption">
+        A simulated audit, in the format yours arrives in. Yours is counted from your own Stripe and
+        your own events.
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * The answer, step by step: what we do on day one, what you get in week one, and what
+ * happens every month. Only the first step needs the founder (the guide, §3). The
+ * timing is what the product does: Stripe history on the first day, the full audit
+ * after about a week of product events.
  */
 export function HowItWorks() {
   return (
     <section className="section" id="how-it-works" aria-labelledby="how-title">
       <div className="wrap">
-        <SectionHead
-          label="Setup"
-          id="how-title"
-          title="A few lines of code. A real number in under 10 minutes."
-        />
+        <header className="section-head">
+          <h2 id="how-title" className="h2">
+            Three steps. Only the first one needs you.
+          </h2>
+          <p className="lede">
+            Analytics tools give you a dashboard and a weekend of setup. You wanted the answer:
+            where the money goes, and what to change.
+          </p>
+        </header>
         <div className="how">
-          <ol className="steps">
-            {STEPS.map((step, index) => (
-              <li className="step" key={step.title}>
-                <span className="step__n" aria-hidden="true">
-                  {index + 1}
-                </span>
-                <h3 className="step__title">{step.title}</h3>
+          <ol className="timeline">
+            {STEPS.map((step) => (
+              <li className="timeline__step" key={step.id} id={`step-${step.id}`}>
+                <p className="timeline__when">{step.when}</p>
+                <h3 className="timeline__title">{step.title}</h3>
                 <p>{step.body}</p>
               </li>
             ))}
           </ol>
-
-          <div className="code" role="group" aria-label="Setup example">
-            <p className="code__file">In your app</p>
-            <pre tabIndex={0} role="region" aria-label="Browser example">
-              <code>
-                dripmetric.init(<S>{"'pk_live_…'"}</S>);
-                {'\n'}dripmetric.identify(user.id, {'{'} email: user.email {'}'});
-                {'\n'}dripmetric.track(<S>{"'Onboarding Step Completed'"}</S>, {'{'}
-                {'\n  '}step: <S>{"'connect-data'"}</S>,{'\n'}
-                {'});'}
-              </code>
-            </pre>
-            <p className="code__file">From your billing webhook, any provider</p>
-            <pre tabIndex={0} role="region" aria-label="Server example">
-              <code>
-                <C>{'// One call. No billing integration.'}</C>
-                {'\n'}dm.track(user.id, <S>{"'Subscription Started'"}</S>, {'{'}
-                {'\n  '}plan: <S>{"'pro'"}</S>, amount: <N>4900</N>, currency: <S>{"'usd'"}</S>,
-                {'\n'}
-                {'});'}
-              </code>
-            </pre>
-          </div>
+          <AuditSample />
         </div>
-        <p className="section__foot">
-          Payment events arrive like any other event, so Stripe, Paddle, Lemon Squeezy, Chargebee,
-          Razorpay, RevenueCat and your own billing table all work the same way. Already on Segment,
-          RudderStack or PostHog? Forward events with no code.{' '}
-          <a href={withBase('/docs')}>See how setup works</a>.
-        </p>
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import type { ArticleMeta } from '@/content/pages';
-import { SITE } from '@/content/site';
+import { DEFINITION, DEFINITION_MORE, SITE } from '@/content/site';
 import type { FaqItem } from '@/lib/markdown';
 import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/metadata';
 
@@ -8,8 +8,12 @@ import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/metadata';
  *
  * Organization + WebSite + SoftwareApplication on every page, plus a node for the page
  * itself, its breadcrumb trail and — where the page shows questions and answers — a
- * FAQPage. There are no Offer nodes: the site publishes no prices before launch, and
- * structured data only says what the page says.
+ * FAQPage. The home page adds a Service node for the done-for-you audit, the thing it
+ * sells (docs/seo/2026-12-08/page-structure.md, "Schema plan"); the software stays,
+ * because the free level is software the founder uses themselves. There are no Offer
+ * nodes: the site publishes no prices before launch, and structured data only says what
+ * the page says (the landing-page guide, 8 Dec 2026: "Add Offer structured data only on
+ * the day prices go live").
  * Decisions recorded in the SEO work notes, checked against current documentation on
  * 8 Nov 2026:
  *  - FAQPage is used only for Q&A that is visible on the page, read from the same
@@ -25,6 +29,7 @@ import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/metadata';
 const ORG = `${SITE.origin}/#organization`;
 const WEBSITE = `${SITE.origin}/#website`;
 const SOFTWARE = `${SITE.origin}/#software`;
+const SERVICE = `${SITE.origin}/#service`;
 
 const organization = {
   '@type': 'Organization',
@@ -34,13 +39,14 @@ const organization = {
   email: SITE.contactEmail,
   logo: { '@type': 'ImageObject', url: `${SITE.origin}/icon-512.png`, width: 512, height: 512 },
   description:
-    'Dripmetric makes a revenue-leak detector for small self-serve SaaS teams: it shows where and how much revenue leaks between a visitor’s first visit and their first payment.',
+    'Dripmetric runs a done-for-you revenue-leak audit for self-serve SaaS: it finds where likely buyers and payments slip away between a first visit and a renewal, puts a number on each leak, and works with the founder every month to stop it.',
   knowsAbout: [
-    'Revenue leaks in SaaS signup funnels',
+    'Revenue leaks in self-serve SaaS',
+    'Failed payments and involuntary churn',
     'Trial-to-paid conversion',
-    'Onboarding drop-off',
+    'Onboarding drop-off and activation',
+    'Checkout abandonment in SaaS',
     'Product-qualified leads and buying-intent scoring',
-    'Product analytics for self-serve software',
   ],
 };
 
@@ -62,10 +68,28 @@ function software() {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     description:
-      'A revenue-leak detector for self-serve SaaS. It reads product usage and payment events together, watches for nine kinds of revenue leak, scores how close each user is to buying, and sends alerts to Slack or Discord plus a weekly leak report. It needs no billing integration and does not message end users.',
+      'Software that finds revenue leaks in self-serve SaaS. It reads product events and Stripe, read-only, watches for nine kinds of revenue leak, scores how close each user is to buying, and shows the formula beside every figure. It never messages end users and cannot move money.',
     publisher: { '@id': ORG },
   };
 }
+
+/**
+ * What the home page sells. No Offer, price or rating until they exist and are shown.
+ * Its description is the page's own definition (src/content/site.ts), word for word.
+ */
+const service = {
+  '@type': 'Service',
+  '@id': SERVICE,
+  name: 'Dripmetric revenue-leak audit',
+  serviceType: 'Revenue-leak audit for self-serve SaaS',
+  description: `${DEFINITION} ${DEFINITION_MORE}`,
+  provider: { '@id': ORG },
+  url: SITE.homeUrl,
+  audience: {
+    '@type': 'BusinessAudience',
+    audienceType: 'Founders of self-serve SaaS products that take payments through Stripe',
+  },
+};
 
 const faqPage = (url: string, faq: readonly FaqItem[]) => ({
   '@type': 'FAQPage',
@@ -94,7 +118,7 @@ export function homeStructuredData(faq: readonly FaqItem[]): Record<string, unkn
         inLanguage: 'en',
         dateModified: SITE.updated,
         isPartOf: { '@id': WEBSITE },
-        about: { '@id': SOFTWARE },
+        about: [{ '@id': SERVICE }, { '@id': SOFTWARE }],
         primaryImageOfPage: {
           '@type': 'ImageObject',
           url: `${SITE.origin}/og.png`,
@@ -102,6 +126,7 @@ export function homeStructuredData(faq: readonly FaqItem[]): Record<string, unkn
           height: 630,
         },
       },
+      service,
       software(),
       ...(faq.length > 0 ? [faqPage(SITE.homeUrl, faq)] : []),
     ],

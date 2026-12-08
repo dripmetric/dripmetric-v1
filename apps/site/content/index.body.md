@@ -1,110 +1,117 @@
-See where your signup funnel leaks revenue.
+22% of SaaS churn isn’t customers leaving. It’s cards failing. — [Churnkey, using Stripe’s data, 2025](https://churnkey.co/blog/involuntary-churn-benchmarks/)
 
-Dripmetric is a revenue-leak detector for self-serve SaaS. It watches your product and payment events, catches the moment a likely buyer stops, and tells you where it happened and what it is worth.
+That’s the leak you can name. The rest goes quietly, somewhere between a visitor’s first visit and their renewal. Dripmetric reads your product’s events and your Stripe, finds where buyers and payments slip away, and puts a number on each leak. Then we work on it with you, every month.
 
-Status: private beta. Founders are invited weekly, in small cohorts. [Join the waitlist](https://dripmetric.com/#waitlist) with a work email.
+Status: before launch. Founders are invited in small groups. [Get your free money audit](https://dripmetric.com/#waitlist) by joining the waitlist.
 
-## The problem: revenue rarely leaks loudly
+## The money you lose, you mostly never see leave
 
-Most of what a self-serve product loses, it loses quietly. People stall before the product works for them, hesitate before they pay, or slip away after, and nothing raises an error.
+You can see signups. You can see Stripe. What happens between them, and what it costs, you can’t.
 
-Product analytics sees what people did, but not the money. Billing sees the money, but not what happened first. The leak sits in the gap between them.
+Third-party research, not Dripmetric data:
 
-What the research says (third-party research, not Dripmetric data):
+- **Before they activate: 62.5%** of new users don’t reach the point where the product works for them. Average activation rate: 37.5%, across 62 B2B SaaS companies. — [Userpilot, SaaS Product Metrics Benchmark Report, 2025](https://userpilot.com/saas-product-metrics/)
+- **Before they pay: 92%** of free signups don’t become paying customers within six months. Median free-to-paid conversion: 8%, across 200 software products. — [ChartMogul and Kyle Poyar, The SaaS Conversion Report, February 2026](https://chartmogul.com/reports/saas-conversion-report/)
+- **After they pay: 22%** of SaaS churn is a payment that failed, not a customer who chose to leave. Involuntary churn as a share of all churn, SaaS, from Stripe’s data. — [Churnkey, Involuntary churn benchmarks, 2025](https://churnkey.co/blog/involuntary-churn-benchmarks/)
 
-- Most new users never reach the point where the product works for them: the average activation rate across 62 B2B SaaS companies was 37.5%. — [Userpilot, SaaS Product Metrics Benchmark Report 2025](https://userpilot.com/saas-product-metrics/)
-- Most trials end without a payment: the median free-to-paid conversion rate across 200 software products was 8%. — [Kyle Poyar with ChartMogul and ProductLed, The SaaS Conversion Report, February 2026](https://chartmogul.com/reports/saas-conversion-report/)
-- About a third of SaaS churn is a payment that failed, not a customer who chose to leave. — [Recurly, churn rate benchmarks, July 2026 data](https://www.recurly.com/research/churn-rate-benchmarks)
+Those are industry figures. Yours are counted from your own data, with the sum beside every number. [Where revenue leaks, stage by stage](https://dripmetric.com/leaks) ([Markdown](https://dripmetric.com/leaks.md)).
 
-## How Dripmetric finds them: nine leaks, from signup to renewal
+## Three steps. Only the first one needs you
 
-Dripmetric reads your product and payment events together and watches for nine kinds of leak across the whole journey.
+Analytics tools give you a dashboard and a weekend of setup. You wanted the answer: where the money goes, and what to change.
 
-- **Before they activate.** New signups stall in onboarding and never reach the moment the product clicks.
-- **Before they pay.** People who look ready to buy hesitate at pricing, checkout or the end of a trial.
-- **After they pay.** Paying customers drift away, or a payment fails and nobody notices.
+1. **Day one: we set it up.** You paste one snippet, or give your AI app builder a prompt we write. You add a read-only Stripe key. Your last 90 days of payments arrive the same day.
+2. **Week one: we show you the money.** One page: what you lost or put at risk in the last 30 and 90 days, by cause, at your real prices, with the sum beside every number.
+3. **Every month: we work on it with you.** One change per leak, approved by you. We measure what happened and send you a report a person has read.
 
-All nine, by name: [The nine revenue leaks in a self-serve SaaS funnel](https://dripmetric.com/leaks) ([Markdown](https://dripmetric.com/leaks.md)).
+A **simulated** money audit, in the format yours arrives in (made-up numbers; yours is counted from your own Stripe and your own events):
 
-## When something leaks: you hear about it, with the numbers
+| Money audit · last 90 days (simulated) | How it is counted | Amount |
+|---|---|---|
+| Renewals that failed and were not recovered | 9 payments at the amount due | $1,053 lost |
+| People who used their trial and did not pay | 14 × your list price of $49 | $686 at risk |
+| People who started checkout and did not pay | 8 checkouts at the amount in them | $472 at risk |
+| People whose first payment was declined and who never paid | 4 payments at the amount attempted | $196 lost |
+| **Lost** | | **$1,249** |
+| **At risk** | | **$1,158** |
 
-Finding a leak is half the job. Dripmetric also tells you in time to act, and shows you whether what you changed made a difference.
+## What you get each month
 
-- **An alert when it matters.** In Slack or Discord, and in the app, saying what leaked and what is at stake.
-- **A leak report every Monday.** Your biggest leak, who looked ready to buy and didn’t, and how your last change is doing.
-- **What each leak is worth.** Valued at your own prices, with the working shown beside the number.
-- **Who is closest to buying.** A buying-intent score for every user, so you know who to look at first. [What a buying-intent (PQL) score is](https://dripmetric.com/buying-intent) ([Markdown](https://dripmetric.com/buying-intent.md)).
-- **A warning when tracking breaks.** If an event stops arriving or changes, you hear about it. Broken tracking never looks like users leaving.
-- **Proof your fix worked.** Mark a change and see whether it made a difference, measured fairly before and after.
+- **The monthly report.** Money paid in; money lost, by cause; what we changed and what happened; next month’s focus. Read by a person before it reaches you, with a link you can forward to a cofounder or investor.
+- **Told in time.** When a likely buyer stalls or a card fails, we hear about it while there is still time to act.
+- **A change you approve.** The words, the setting, or the prompt for your builder. Nothing changes until you say yes.
+- **Honest proof.** Before and after, compared fairly. When there are too few people to tell, we say so.
+- **Tracking you can trust.** If your tracking breaks, we tell you. Silence never reads as good news.
 
-## Setup: a few lines of code, a real number in under 10 minutes
+## Your data, your Stripe, your customers
 
-1. **Add 10–15 lines.** `identify()` and `track()` where they belong, in your app and on your server. Or paste our prompt into Cursor or Copilot and let it write the integration.
-2. **Keep your own event names.** Dripmetric matches them to its own events, with suggestions you confirm. Nothing in your code gets renamed.
-3. **Let the leaks find you.** Dripmetric watches on its own. Alerts go to Slack or Discord, and a leak report arrives every Monday.
+- **Read-only.** Your Stripe key can read payments. It cannot charge, refund or change anything, and you can revoke it in Stripe at any time.
+- **Yours.** You own the project. Remove us in one click, at any time.
+- **Hands off your customers.** We never email, message or contact the people who use your product.
+- **Shown, not asserted.** Every number shows how it was counted.
 
-In your app:
+Exactly what we read from Stripe, and why: [Security](https://dripmetric.com/security) ([Markdown](https://dripmetric.com/security.md)).
 
-```js
-dripmetric.init('pk_live_…');
-dripmetric.identify(user.id, { email: user.email });
-dripmetric.track('Onboarding Step Completed', {
-  step: 'connect-data',
-});
-```
+## Built for self-serve SaaS on Stripe
 
-From your billing webhook, any provider:
+It’s for you if:
 
-```js
-// One call. No billing integration.
-dm.track(user.id, 'Subscription Started', {
-  plan: 'pro', amount: 4900, currency: 'usd',
-});
-```
+- You sell self-serve, and customers pay in a checkout.
+- You make between $1,000 and $50,000 a month.
+- Nobody on the team has time to watch the numbers.
 
-Payment events arrive like any other event, so Stripe, Paddle, Lemon Squeezy, Chargebee, Razorpay, RevenueCat and your own billing table all work the same way. Already on Segment, RudderStack or PostHog? Forward events with no code. How setup works, from browser and server events to consent and payment events: [Set up Dripmetric](https://dripmetric.com/docs) ([Markdown](https://dripmetric.com/docs.md)).
+It isn’t, if:
 
-## Frequently asked questions
+- Your deals close on sales calls.
+- Nobody pays yet, so there is no money to audit.
+- You want an analytics tool to explore yourself.
+
+If it isn’t for you, we’ll say so before your audit. Prefer to look for yourself? The free level shows where you leak and how much, at no cost.
+
+## Questions founders ask first
 
 ### What is Dripmetric?
 
-Dripmetric is a revenue-leak detector for self-serve SaaS. It reads your product’s usage events and, if you send them, your payment events, and flags the moments where a signup was on its way to becoming revenue and stopped: an onboarding stall, an abandoned checkout, a trial that ended unpaid, a failed payment, a paying customer going quiet.
+Dripmetric is a done-for-you revenue-leak audit for self-serve SaaS. It reads your product’s events and your Stripe account, read-only, finds where likely buyers and payments slip away between a first visit and a renewal, puts a number on each leak, and works with you every month to stop it.
 
-### Who is Dripmetric for?
+### What do I have to do?
 
-Small self-serve SaaS teams, from a few hundred signups a month, who want to know where people stop between signing up and paying. It suits products where people sign up and pay without talking to sales.
+Two things: add our tracking code (we give you the exact lines, or a prompt to paste into Lovable, Bolt or Cursor) and create a read-only Stripe key. We handle the rest, then you approve or decline what we recommend.
+
+### Can you move money or change my Stripe?
+
+No. We accept only a restricted, read-only key and refuse full secret keys. We cannot charge, refund or change a setting.
+
+### Do you email my customers?
+
+No. Dripmetric is not an email or drip-campaign tool, and nothing we run messages your users. The reports come to you.
+
+### How soon will I see something?
+
+Your Stripe history from the last 90 days on the first day. The full audit once about a week of product events has come in.
+
+### I don’t use Stripe. Can you still help?
+
+Yes. You send payment events the same way as any other event, so Paddle, Lemon Squeezy, Razorpay or your own billing table all work. Stripe is the only billing system we read directly today.
+
+### How is this different from PostHog or Mixpanel?
+
+Those are tools you run yourself. We read your product and payment data together, find where money is lost, and work on the cause with you. Many clients keep their analytics tool. [Dripmetric vs PostHog](https://dripmetric.com/compare/posthog) ([Markdown](https://dripmetric.com/compare/posthog.md)).
 
 ### How much does Dripmetric cost?
 
-Dripmetric is free during the private beta.
+The money audit is free, and so is the free level. Prices for the monthly service are published at launch.
 
-### What does Dripmetric never touch?
+## See what last month cost you
 
-Your billing provider: Dripmetric never connects to one, and payment events arrive only because you send them. Your visitors’ devices before consent: where consent is required, nothing is stored or sent until it is given. IP addresses, which are never stored. Keystrokes and screens: there is no session replay or fingerprinting. And your users themselves: Dripmetric does not message them.
+A free money audit, from your own Stripe and your own events. If there is nothing to find, we will tell you that too.
 
-### Do I need Stripe, or any billing integration?
-
-No. You send payment events the same way as any other event, so Stripe, Paddle, Lemon Squeezy, Chargebee, Razorpay, RevenueCat or your own billing table all work the same way. Without payment events you still see where people stall before paying; adding them switches on the rest.
-
-### Is Dripmetric an email or drip-campaign tool?
-
-No. Dripmetric watches and reports to you. It does not send email, drip campaigns or in-app messages to your users. The only messages it sends go to you: alerts in Slack, Discord or the app, and a weekly leak report.
-
-### How is Dripmetric different from PostHog, Mixpanel or Amplitude?
-
-Those are general-purpose product analytics platforms: you explore any event data and build the funnels, queries and alerts you need. Dripmetric is narrower on purpose. It watches for revenue leaks and buying intent, with alerts, ready on day one, over product and payment events together. Many teams keep their analytics tool and add Dripmetric for the money questions. [Dripmetric vs PostHog](https://dripmetric.com/compare/posthog) compares the two.
-
-### Will the Dripmetric SDK slow my site?
-
-No. The browser library is about 5 KB gzipped. It sends in batches off the rendering path, never throws and gives up after 3 seconds, so even a Dripmetric outage cannot slow a page or break a request.
-
-### What happens after I join the waitlist?
-
-Dripmetric is in private beta, and founders are invited weekly in small cohorts. Your invite brings your project keys and the install guide. Your email is used only to let you in and to share launch news, and you can ask for it to be removed at any time.
+[Get your free money audit](https://dripmetric.com/#waitlist). This puts you on the waitlist. We invite founders in small groups and email you to set up your audit. Your email is used only for that and for launch news: [Privacy](https://dripmetric.com/privacy) ([Markdown](https://dripmetric.com/privacy.md)).
 
 ## Guides and reference
 
 - [The nine revenue leaks in a self-serve SaaS funnel](https://dripmetric.com/leaks) ([Markdown](https://dripmetric.com/leaks.md))
+- [Security: what Dripmetric reads from your Stripe](https://dripmetric.com/security) ([Markdown](https://dripmetric.com/security.md))
 - [What a buying-intent (PQL) score is](https://dripmetric.com/buying-intent) ([Markdown](https://dripmetric.com/buying-intent.md))
 - [Set up Dripmetric](https://dripmetric.com/docs) ([Markdown](https://dripmetric.com/docs.md))
 - [All guides](https://dripmetric.com/guides) ([Markdown](https://dripmetric.com/guides.md))

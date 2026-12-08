@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       <SiteHeader nav={false} />
       <main id="main" className="page">
         <div className="wrap">
-          <p className="label">Last updated 20 November 2026</p>
+          <p className="label">Last updated 8 December 2026</p>
           <h1>Privacy on dripmetric.com</h1>
           <p>
             This notice covers this website only — not the Dripmetric product. It is written in
@@ -56,10 +56,10 @@ export default function PrivacyPage() {
           <p>
             We store the email address you type, which form you used and when, in Dripmetric’s own
             database. Your IP address is not stored with it. If you sign up by email instead, your
-            message simply reaches our inbox. We use the address only to let you into the beta and
-            to share launch news. We don’t sell it, and the only other companies that handle it are
-            the ones that host this site and our database and the one that sends our emails, each
-            only to provide that service.
+            message simply reaches our inbox. We use the address only to invite you, to set up your
+            audit and to share launch news. We don’t sell it, and the only other companies that
+            handle it are the ones that host this site and our database and the one that sends our
+            emails, each only to provide that service.
           </p>
 
           <h2>Getting your details removed</h2>

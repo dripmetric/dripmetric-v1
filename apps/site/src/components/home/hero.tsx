@@ -1,37 +1,49 @@
-import { SignupForm } from '@/components/signup-form';
-import { CTA_LABEL, DEFINITION, SITE } from '@/content/site';
+import { CTA_LABEL, HERO_SOURCE } from '@/content/site';
 import { WAITLIST_ID } from './site-header';
 
+/** The id of the hero's button, which the sticky phone bar watches. */
+export const HERO_CTA_ID = 'hero-cta';
+
 /**
- * The first screen: the claim, one sentence of what Dripmetric is, and the form.
+ * The first screen: the most expensive leak a founder can name, with its source, then
+ * what Dripmetric does about all of them, then one button.
  *
- * Nothing else, not even reassurance ticks under the form (the founder removed them on
- * 21 Nov 2026). No illustration and no sample data: everything a visitor reads here is
- * something the product does today (apps/site/README.md, "One page, one job"). The verb
- * is "see", not "fix": Dripmetric finds and reports leaks; it does not act on them.
+ * The headline is a published figure, not ours, so its source sits directly under it
+ * (src/content/site.ts, HERO_SOURCE). The lede holds the definition an answer engine
+ * should lift: the brand, what it reads, what it finds, and that we do the work. One
+ * button, which goes to the waitlist at the end of the story rather than asking before
+ * it is told. Nothing else on the first screen: no illustration, no sample numbers and
+ * no row of reassurance ticks (the founder removed those on 21 Nov 2026).
  */
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <div className="wrap hero__copy">
-        <p className="pill">
-          <span className="pill__status">Private beta</span>
-          Revenue-leak detection for self-serve SaaS
-        </p>
+      <div className="wrap hero__inner">
         <h1 id="hero-title" className="display">
-          See where your signup funnel <span className="leak-word">leaks</span> revenue.
+          22% of SaaS churn isn’t customers leaving.{' '}
+          <span className="display__turn">
+            <span className="hl">It’s cards failing.</span>
+          </span>
         </h1>
-        <p className="lede">
-          {DEFINITION} It watches your product and payment events, catches the moment a likely buyer
-          stops, and tells you where it happened and what it is worth.
+        <p className="hero__source">
+          <a href={HERO_SOURCE.url} rel="noopener">
+            {HERO_SOURCE.name}, {HERO_SOURCE.detail}
+          </a>
         </p>
-        <SignupForm
-          source="hero"
-          id={WAITLIST_ID}
-          endpoint={SITE.waitlistEndpoint}
-          contactEmail={SITE.contactEmail}
-          label={CTA_LABEL}
-        />
+        <p className="lede">
+          That’s the leak you can name. The rest goes quietly, somewhere between a visitor’s first
+          visit and their renewal. Dripmetric reads your product’s events and your Stripe, finds
+          where buyers and payments slip away, and puts a number on each leak. Then we work on it
+          with you, every month.
+        </p>
+        <p className="hero__cta" id={HERO_CTA_ID}>
+          <a className="btn btn--primary btn--lg" href={`#${WAITLIST_ID}`}>
+            {CTA_LABEL}
+            <span className="btn__arrow" aria-hidden="true">
+              ↓
+            </span>
+          </a>
+        </p>
       </div>
     </section>
   );

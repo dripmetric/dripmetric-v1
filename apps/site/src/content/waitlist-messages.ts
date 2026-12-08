@@ -22,7 +22,7 @@ export function waitlistMessage(outcome: WaitlistOutcome, contactEmail: string):
     case 'joined':
       return {
         title: 'You’re on the list.',
-        body: 'We invite founders weekly, in small cohorts. Your invite and project keys will come to the address you gave us.',
+        body: 'We invite founders in small groups. Your invite, and the setup for your free money audit, will come to the address you gave us.',
       };
     case 'waitlist_closed':
       return {

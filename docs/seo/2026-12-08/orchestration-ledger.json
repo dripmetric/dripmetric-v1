@@ -1,0 +1,262 @@
+{
+  "ledger_version": "1.0.0",
+  "suite_version": "3.3.0",
+  "created_at": "2026-12-08T11:17:04Z",
+  "request": {
+    "summary": "Rewrite the dripmetric.com home page for the done-for-you revenue-leak audit and set its SEO, AEO and GEO structure from the start",
+    "mode": "end-to-end",
+    "authorized_boundary": "local implementation in the repository on the working branch; no release, no provider operations"
+  },
+  "overall_state": "completed",
+  "skills": [
+    {
+      "skill": "ai-search-research",
+      "state": "completed",
+      "reason": "Reused the 22 Nov AI-search research; added the failed-payment and audit families; no new engine captures possible before release",
+      "evidence_refs": [],
+      "output_refs": ["page-structure.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-aeo",
+      "state": "completed",
+      "reason": "Question map and answer-first FAQ on / and /security; answers stand alone with the product named",
+      "evidence_refs": ["apps/site/src/components/home/faq.tsx"],
+      "output_refs": ["page-structure.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-geo",
+      "state": "completed",
+      "reason": "One entity definition used on every surface; old wording removed from pages, JSON-LD, manifest and llms.txt; outside sources dated and linked",
+      "evidence_refs": ["apps/site/src/content/site.ts"],
+      "output_refs": ["page-structure.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "ai-visibility-monitor",
+      "state": "not-applicable",
+      "reason": "Nothing released to observe; the 22 Nov monitoring plan applies after release",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo",
+      "state": "completed",
+      "reason": "Router: screened all 27 lanes, sequenced the work and wrote the index",
+      "evidence_refs": [],
+      "output_refs": ["index.md", "delivery-summary.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-action-plan",
+      "state": "completed",
+      "reason": "The remaining founder actions are listed with owners in the delivery summary; no new cross-team plan was needed",
+      "evidence_refs": [],
+      "output_refs": ["delivery-summary.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-agentic",
+      "state": "completed",
+      "reason": "The waitlist is one labelled form that works without JavaScript and answers with a plain page",
+      "evidence_refs": ["apps/site/src/lib/waitlist-handler.ts"],
+      "output_refs": ["delivery-summary.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-architecture",
+      "state": "completed",
+      "reason": "/security added and linked from home, header and footer; ownership without cannibalisation",
+      "evidence_refs": ["apps/site/content/inventory.json"],
+      "output_refs": ["page-structure.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-authority",
+      "state": "not-applicable",
+      "reason": "No off-site work authorized; the 22 Nov directory and npm actions remain with the founder",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-audit",
+      "state": "not-applicable",
+      "reason": "A full multi-lane audit ran on 22 Nov; this work is a bounded rewrite",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-commerce",
+      "state": "not-applicable",
+      "reason": "No products, prices or merchant feeds are published before launch",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-competitor-pages",
+      "state": "completed",
+      "reason": "Dripmetric column of /compare/posthog rewritten for the service; PostHog facts kept dated and sourced",
+      "evidence_refs": ["apps/site/content/pages/compare/posthog.md"],
+      "output_refs": ["delivery-summary.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-content",
+      "state": "completed",
+      "reason": "Home copy rewritten to the guide; depth pages corrected for false billing claims; /security written",
+      "evidence_refs": ["apps/site/content/pages/security.md"],
+      "output_refs": ["delivery-summary.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-hreflang",
+      "state": "not-applicable",
+      "reason": "English only, one locale",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-images",
+      "state": "completed",
+      "reason": "og.png, icons and favicon re-rendered in the new palette; the page has no content images",
+      "evidence_refs": ["apps/site/tools/og.html"],
+      "output_refs": ["delivery-summary.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-local",
+      "state": "not-applicable",
+      "reason": "No physical location or service area",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-news-discover",
+      "state": "not-applicable",
+      "reason": "Not a news publisher",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-page",
+      "state": "completed",
+      "reason": "Title, description, H1, outline and internal links for / set and checked",
+      "evidence_refs": ["apps/site/tools/check.mjs"],
+      "output_refs": ["page-structure.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-plan",
+      "state": "not-applicable",
+      "reason": "No new roadmap: the 22 Nov plan stands and the founder items are in the delivery summary",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-programmatic",
+      "state": "not-applicable",
+      "reason": "No template-driven page sets",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-research",
+      "state": "completed",
+      "reason": "Query-to-page ownership updated for the service; three new result-set observations; 22 Nov families kept",
+      "evidence_refs": ["https://churnkey.co/blog/involuntary-churn-benchmarks/"],
+      "output_refs": ["page-structure.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-performance",
+      "state": "not-applicable",
+      "reason": "Inside this boundary there is no release and no Search Console or Bing access, so there is nothing to baseline yet; the 22 Nov measurement plan applies after release",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-schema",
+      "state": "completed",
+      "reason": "Organization, SoftwareApplication and Service nodes; FAQPage from visible Q&A; no Offer or Person",
+      "evidence_refs": ["apps/site/src/lib/structured-data.ts"],
+      "output_refs": ["page-structure.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-sitemap",
+      "state": "completed",
+      "reason": "sitemap.xml, sitemap.md, topic maps and llms.txt regenerated from the inventory with new lastmod dates",
+      "evidence_refs": ["apps/site/content/inventory.json"],
+      "output_refs": ["page-structure.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-technical",
+      "state": "completed",
+      "reason": "Canonicals, static prerender, Markdown profile and llms.txt verified by pnpm site:check; crawlers left open",
+      "evidence_refs": ["apps/site/tools/check.mjs"],
+      "output_refs": ["delivery-summary.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-video",
+      "state": "not-applicable",
+      "reason": "No video on the site",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "optimise-seo",
+      "state": "completed",
+      "reason": "Implementation done in the repository on the working branch, inside the authorized boundary",
+      "evidence_refs": [],
+      "output_refs": ["delivery-summary.md"],
+      "blocker": null,
+      "owner_decision_ref": null
+    }
+  ],
+  "coverage_summary": "27 lanes screened: 16 completed, 11 not applicable (performance baseline waits for a release and founder-owned Search Console).",
+  "limitations": [
+    "No keyword volumes, Search Console or Bing data: demand is inferred from result sets.",
+    "No engine answer captures after the rewrite; nothing promises ranking, citation or mention.",
+    "Implemented locally only; release and provider operations were not authorized."
+  ]
+}

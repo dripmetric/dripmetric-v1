@@ -1,4 +1,5 @@
 import type { ScopedDb } from '@dripmetric/db';
+import { CATALOG_EVENTS } from '@dripmetric/catalog';
 import { loadPricingReadings } from '../intent/facts.js';
 import {
   COLLAPSE_BASELINE_DAYS,
@@ -26,6 +27,20 @@ export const LEAK_EVENTS = {
   planLimitReached: 'Plan Limit Reached',
   trialEnded: 'Trial Ended',
 } as const;
+
+/**
+ * The events that are NOT a person using the product: the catalog's billing events.
+ *
+ * "Active days" (payer going quiet, brief §8.3) means days someone USED the product.
+ * A renewal, a failed charge or a trial ending is the billing system acting on its
+ * own schedule, and counting it as activity hides exactly the payer this leak looks
+ * for: someone who stopped using the product while the card kept being charged. The
+ * Stripe comparison (M15, packages/sim) found it — Stripe-fed trial ends landed in
+ * the baseline weeks and three payers looked like they had gone quiet.
+ */
+export const NOT_ACTIVITY_EVENTS: readonly string[] = CATALOG_EVENTS.filter(
+  (event) => event.arrival === 'billing',
+).map((event) => event.name);
 
 /**
  * Brief §8.3: "Trial-only checkouts are marked by `type: "trial"` on
@@ -105,6 +120,7 @@ export async function loadUserLeakFacts(db: ScopedDb, now: Date): Promise<UserLe
                   AND occurred_at <= $2::timestamptz - interval '14 days'
               )::numeric / $3)::text AS baseline_active_days
          FROM named
+        WHERE canonical <> ALL($8::text[])
         GROUP BY user_key
      )
      SELECT u.user_key,
@@ -147,6 +163,7 @@ export async function loadUserLeakFacts(db: ScopedDb, now: Date): Promise<UserLe
       LEAK_EVENTS.planLimitReached,
       LEAK_EVENTS.subscriptionCancelled,
       LEAK_EVENTS.paymentFailed,
+      NOT_ACTIVITY_EVENTS,
     ],
   );
 

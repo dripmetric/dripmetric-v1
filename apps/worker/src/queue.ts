@@ -196,6 +196,16 @@ export const QUEUES = {
   shadowCopy: 'shadow-copy',
   /** Daily: compare the shadow against the primary (M13). */
   reconcileShadow: 'reconcile-shadow',
+  /** Every 5 minutes, fanning out: which projects have Stripe connected (M15). */
+  stripeSyncFanOut: 'stripe-sync-fan-out',
+  /** One project's Stripe read: the history import once, then new events (M15). */
+  stripeSync: 'stripe-sync',
+  /** Nightly: measure shipped recommendations whose before-and-after is over (M18). */
+  recommendationMeasure: 'recommendation-measure',
+  /** Daily, fanning out: draft last month's client report where it is due (M19). */
+  monthlyDraftFanOut: 'monthly-draft-fan-out',
+  /** One project's monthly draft. Never sends: the operator reviews and sends. */
+  monthlyDraft: 'monthly-draft',
 } as const;
 
 /**
@@ -254,4 +264,17 @@ export const QUEUE_POLICIES: Partial<Record<string, QueuePolicy>> = {
    */
   [QUEUES.shadowCopy]: 'standard',
   [QUEUES.reconcileShadow]: 'short',
+  /*
+   * `short`: two reads of one project's Stripe at once would fetch the same events
+   * and both advance the cursor. Message ids make the duplicate harmless; `short`
+   * makes it not happen.
+   */
+  [QUEUES.stripeSyncFanOut]: 'short',
+  [QUEUES.stripeSync]: 'short',
+  // Measuring twice at once would race to freeze the same result; the status check
+  // makes the second a refusal, `short` makes it not happen.
+  [QUEUES.recommendationMeasure]: 'short',
+  // The unique month key makes a second draft a no-op; `short` makes it not happen.
+  [QUEUES.monthlyDraftFanOut]: 'short',
+  [QUEUES.monthlyDraft]: 'short',
 };

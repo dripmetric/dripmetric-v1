@@ -55,5 +55,45 @@ services:
       - '-c'
       - 'log_min_duration_statement=500'
 
+  # ---------------------------------------------------------------------------
+  # Stripe's official API mock (M15). `pnpm stripe:mock`
+  #
+  # stripe/stripe-mock is MIT-licensed and generated from Stripe's own OpenAPI
+  # specification: it rejects a request Stripe would reject and answers with objects
+  # in Stripe's real shapes. It is not stateful and holds no data, so it proves the
+  # connector speaks Stripe's API correctly, not that a scenario's numbers add up —
+  # the simulator does that. Test-only: production must never set STRIPE_API_BASE
+  # (`pnpm check:prod-env` refuses it).
+  # ---------------------------------------------------------------------------
+  stripe-mock:
+    image: stripe/stripe-mock:latest
+    container_name: dripmetric-stripe-mock
+    profiles: ['stripe', 'stack']
+    ports:
+      - '12111:12111'
+
+  # ---------------------------------------------------------------------------
+  # The worker, as the production container runs it (M14). `pnpm stack:up`
+  #
+  # Built from docker/worker.Dockerfile, pointed at the local Postgres and the
+  # Stripe mock. Development credentials only (CLAUDE.md rule 3).
+  # ---------------------------------------------------------------------------
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+    container_name: dripmetric-worker
+    profiles: ['stack']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://dripmetric_app:dripmetric_app@postgres:5432/dripmetric
+      ENCRYPTION_KEYS: k1:ZGV2LW9ubHktMzItYnl0ZS1rZXktZm9yLWxvY2FsISE=
+      APP_URL: http://localhost:3000
+      STRIPE_API_BASE: http://stripe-mock:12111
+      LOG_LEVEL: info
+
 volumes:
   dripmetric-pgdata:

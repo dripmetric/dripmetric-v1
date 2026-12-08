@@ -170,6 +170,9 @@ export const MESSAGE_RESULT_CODES = [
   'internal_filtered',
   'opted_out',
   'daily_cap_reached',
+  // M15: Stripe is connected, so this project's payments are read from Stripe and a
+  // copy sent from the founder's own code would count twice.
+  'billing_owned_by_stripe',
 ] as const;
 
 export type MessageResultCode = (typeof MESSAGE_RESULT_CODES)[number];

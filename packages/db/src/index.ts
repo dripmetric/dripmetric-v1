@@ -45,9 +45,14 @@ export * from './alerts.js';
 // reach them, and keeping them out of here means the web bundle cannot pull them in.
 export * from './health-reads.js';
 export * from './sources.js';
+export * from './stripe.js';
+export * from './members.js';
+export * from './recommendations.js';
 export * from './signup-guards.js';
 export * from './audit-signup.js';
 export * from './audit-flow.js';
 export * from './shadow.js';
 export { shadowConfigured, shadowDbPool, SHADOW_TIMEOUT_MS } from './pool.js';
 export * from './report-error.js';
+export * from './monthly-reports.js';
+export * from './send-limits.js';

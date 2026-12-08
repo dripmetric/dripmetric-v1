@@ -588,7 +588,7 @@ export async function unsubscribeByToken(db: ScopedDb, token: string, now: Date)
  */
 export async function reportAlreadySent(
   db: ScopedDb,
-  kind: 'weekly' | 'digest',
+  kind: 'weekly' | 'digest' | 'monthly',
   periodKey: string,
 ): Promise<boolean> {
   const row = await db.maybeOne(
@@ -601,7 +601,7 @@ export async function reportAlreadySent(
 export async function recordReportRun(
   db: ScopedDb,
   input: {
-    kind: 'weekly' | 'digest';
+    kind: 'weekly' | 'digest' | 'monthly';
     periodKey: string;
     recipients: number;
     subject: string;

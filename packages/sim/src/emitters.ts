@@ -112,3 +112,103 @@ export function postHogAutocaptureNoise(count: number): unknown[] {
     properties: { $event_type: 'click', $el_text: 'Save', $lib: 'posthog-js' },
   }));
 }
+
+/** The catalog's billing events the simulator emits, which a Stripe account would hold instead. */
+export const STRIPE_OWNED_SIM_EVENTS = ['Subscription Started', 'Trial Started'] as const;
+
+export function isStripeOwned(message: SimMessage): boolean {
+  return (
+    message.message.type === 'track' &&
+    (STRIPE_OWNED_SIM_EVENTS as readonly string[]).includes(message.message.event)
+  );
+}
+
+/** What a Stripe account adds to, so the emitter does not depend on the fake's module. */
+export interface StripeAccountSink {
+  addEvent(type: string, object: Record<string, unknown>, created: number): unknown;
+  invoices: Record<string, unknown>[];
+  subscriptions: Record<string, unknown>[];
+}
+
+/**
+ * The same journeys, as a Stripe account would record them (M15).
+ *
+ * Each `Subscription Started` the founder's webhook would have sent becomes the paid
+ * invoice Stripe holds, and each `Trial Started` the trialing subscription — in
+ * Stripe's CURRENT shape, with the founder's user id on the subscription's metadata
+ * the way our setup kit writes it. The Stripe sync then has to rebuild the same
+ * events from these, which is what makes the comparison in stripe.test.ts real.
+ */
+export function toStripeAccount(
+  messages: readonly SimMessage[],
+  stripe: StripeAccountSink,
+): number {
+  const customers = new Map<string, number>();
+  const customerOf = (userId: string) => {
+    if (!customers.has(userId)) customers.set(userId, customers.size + 1);
+    return `cus_sim${customers.get(userId)}`;
+  };
+  let written = 0;
+
+  for (const sim of messages) {
+    if (!isStripeOwned(sim) || sim.message.type !== 'track') continue;
+    const userId = sim.message.userId;
+    if (!userId) continue;
+    const customer = customerOf(userId);
+    const created = Math.floor(new Date(sim.message.timestamp ?? sim.at).getTime() / 1000);
+    const props = (sim.message.properties ?? {}) as Record<string, unknown>;
+    const subscription = `sub_${customer.slice(4)}`;
+
+    if (sim.message.event === 'Subscription Started') {
+      const invoice = {
+        id: `in_${customer.slice(4)}_1`,
+        object: 'invoice',
+        customer,
+        status: 'paid',
+        amount_paid: props['amount'],
+        amount_due: props['amount'],
+        currency: props['currency'],
+        attempt_count: 1,
+        billing_reason: 'subscription_create',
+        created,
+        status_transitions: { paid_at: created },
+        parent: {
+          type: 'subscription_details',
+          subscription_details: { subscription, metadata: { userId } },
+        },
+        lines: {
+          data: [
+            {
+              price: {
+                id: 'price_pro',
+                nickname: props['plan'],
+                recurring: { interval: props['interval'] },
+              },
+            },
+          ],
+        },
+      };
+      stripe.invoices.push(invoice);
+      stripe.addEvent('invoice.paid', invoice, created);
+      written++;
+    } else {
+      const trialEnd = Math.floor(new Date(String(props['trialEndsAt'])).getTime() / 1000);
+      const object = {
+        id: subscription,
+        object: 'subscription',
+        customer,
+        status: 'trialing',
+        created,
+        trial_start: created,
+        trial_end: trialEnd,
+        cancel_at_period_end: false,
+        metadata: { userId },
+        items: { data: [{ quantity: 1, price: { id: 'price_trial', nickname: props['plan'] } }] },
+      };
+      stripe.subscriptions.push(object);
+      stripe.addEvent('customer.subscription.created', object, created);
+      written++;
+    }
+  }
+  return written;
+}

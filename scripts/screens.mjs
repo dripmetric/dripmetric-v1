@@ -93,6 +93,8 @@ async function buildProject(planCode) {
       productDescription: definition.description,
       internalDomains: ['ledgerly-internal.com'],
       productKind: 'self-serve',
+      // The money audit (M16) labels this "simulated data" and dates it to the run.
+      simulatedData: true,
     },
   });
 
@@ -160,7 +162,7 @@ async function buildProject(planCode) {
     );
   });
 
-  return { publicId: created.live.publicId, projectId: created.live.id };
+  return { publicId: created.live.publicId, projectId: created.live.id, endedAt: now };
 }
 
 function startServer() {
@@ -236,7 +238,8 @@ async function main() {
 
   console.log('building the projects…');
   const free = await buildProject('free');
-  const paid = await buildProject('starter');
+  // M19: the paid project is a client of the done-for-you service.
+  const paid = await buildProject('managed');
   console.log(`  free  ${free.publicId}`);
   console.log(`  paid  ${paid.publicId}`);
 
@@ -320,10 +323,44 @@ async function main() {
       ['10-setup', 'setup'],
       ['11-inbox', 'inbox'],
       ['12-settings', 'settings'],
+      // M15 and M16: the service's own pages. The audit is aggregate by design, and
+      // the same identity scan proves it on the free project's rendered HTML.
+      ['14-money-audit', 'money-audit'],
+      ['15-stripe', 'stripe'],
+      // M17: who is on the project, and the time spent on it.
+      ['17-people', 'people'],
+      // M18: on a free project, the page says it is a paid feature and shows no form.
+      ['18-recommendations-free', 'recommendations'],
     ]) {
       await page.goto(`${BASE}/projects/${free.publicId}/${path}`, { waitUntil: 'networkidle' });
+      const html = await page.content();
+      for (const secret of SECRETS) {
+        if (html.includes(secret))
+          findings.push(`FREE ${path.toUpperCase()} HTML LEAKED: ${secret}`);
+      }
+      if (path === 'recommendations' && html.includes('Propose it to the owner')) {
+        findings.push('RECOMMENDATIONS: the proposal form shows on a free project');
+      }
+      if (path === 'money-audit') {
+        if (!html.includes('Money audit')) findings.push('MODULE MISSING: Money audit');
+        if (!html.includes('Simulated data'))
+          findings.push('MONEY AUDIT: no "Simulated data" label');
+        if (html.includes('Nothing lost or at risk found in this window')) {
+          findings.push('MONEY AUDIT: empty on a project the dashboard says has leaks');
+        }
+      }
       await page.screenshot({ path: join(screensDir, `${name}.png`), fullPage: true });
     }
+
+    // M17: the operator's portfolio lists both projects; it is aggregate, so the
+    // seeded person must not appear on it either.
+    await page.goto(`${BASE}/portfolio`, { waitUntil: 'networkidle' });
+    const portfolioHtml = await page.content();
+    for (const secret of SECRETS) {
+      if (portfolioHtml.includes(secret)) findings.push(`PORTFOLIO HTML LEAKED: ${secret}`);
+    }
+    if (!portfolioHtml.includes('Portfolio')) findings.push('MODULE MISSING: Portfolio');
+    await page.screenshot({ path: join(screensDir, '16-portfolio.png'), fullPage: true });
 
     // --- the paid project: the same person, with their name ------------------
     const paidUrl = `${BASE}/projects/${paid.publicId}/dashboard`;
@@ -343,6 +380,107 @@ async function main() {
       if (!paidHtml.includes(secret)) findings.push(`PAID HTML DID NOT SHOW: ${secret}`);
     }
     await page.screenshot({ path: join(screensDir, '13-dashboard-paid.png'), fullPage: true });
+
+    // M18: on the paid project, start a recommendation from the audit, propose it,
+    // and approve it as the owner. The page must say what was found, with the formula.
+    await page.goto(`${BASE}/projects/${paid.publicId}/recommendations`, {
+      waitUntil: 'networkidle',
+    });
+    const startLink = page.locator('a[href*="recommendations?cause="]').first();
+    if ((await startLink.count()) === 0) {
+      findings.push('RECOMMENDATIONS: no audit cause to start from on the paid project');
+    } else {
+      // goto, not click: a Next <Link> navigates client-side, and clicking "Propose"
+      // before it lands submits the blank form, which the browser refuses.
+      await page.goto(new URL(await startLink.getAttribute('href'), BASE).toString(), {
+        waitUntil: 'networkidle',
+      });
+      await page.getByRole('button', { name: 'Propose it to the owner' }).click();
+      await page.waitForURL(/(proposed|refused)=/);
+      if (!page.url().includes('proposed=1')) {
+        findings.push(`RECOMMENDATIONS: proposing was refused (${new URL(page.url()).search})`);
+      } else {
+        await page.getByRole('button', { name: 'Approve this change' }).first().click();
+        await page.waitForURL(/(approved|refused)=/);
+        if (!page.url().includes('approved=1')) {
+          findings.push(`RECOMMENDATIONS: approving was refused (${new URL(page.url()).search})`);
+        }
+      }
+      const recHtml = await page.content();
+      if (!recHtml.includes('Found:')) findings.push('RECOMMENDATIONS: evidence missing');
+      if (!recHtml.includes('(simulated data)')) {
+        findings.push('RECOMMENDATIONS: evidence from simulated data is not labelled');
+      }
+      await page.screenshot({ path: join(screensDir, '18-recommendations.png'), fullPage: true });
+    }
+
+    // M19: draft the last full month of the simulated data, add a note, send it, and
+    // open the share link signed out. The report is aggregate on every plan, so the
+    // seeded person must not appear even on this paid project — or on the shared copy.
+    const ended = paid.endedAt;
+    const lastFull = new Date(Date.UTC(ended.getUTCFullYear(), ended.getUTCMonth() - 1, 1));
+    const monthKey = lastFull.toISOString().slice(0, 7);
+    await page.goto(`${BASE}/projects/${paid.publicId}/monthly`, { waitUntil: 'networkidle' });
+    await page.fill('#month', monthKey);
+    await page.getByRole('button', { name: 'Draft it' }).click();
+    await page.waitForURL(/(drafted|refused)=/);
+    if (!page.url().includes('drafted=1')) {
+      findings.push(`MONTHLY: drafting ${monthKey} was refused (${new URL(page.url()).search})`);
+    } else {
+      await page.fill(
+        '#note',
+        'We shipped the trial reminder on the 3rd; it is measured next month.',
+      );
+      await page.getByRole('button', { name: 'Save the note' }).click();
+      await page.waitForURL(/(noted|refused)=/);
+      const draftHtml = await page.content();
+      for (const secret of SECRETS) {
+        if (draftHtml.includes(secret)) findings.push(`MONTHLY DRAFT HTML LEAKED: ${secret}`);
+      }
+      for (const heading of [
+        'Money',
+        'What we changed and what happened',
+        'Money that arrived after we flagged it',
+      ]) {
+        if (!draftHtml.includes(heading)) findings.push(`MONTHLY: section missing: ${heading}`);
+      }
+      if (!draftHtml.includes('Simulated data')) findings.push('MONTHLY: no simulated-data label');
+      await page.screenshot({ path: join(screensDir, '19-monthly-draft.png'), fullPage: true });
+
+      await page.getByRole('button', { name: 'Send it' }).click();
+      await page.waitForURL(/(sent|refused)=/);
+      if (!page.url().includes('sent=1')) {
+        findings.push(`MONTHLY: sending was refused (${new URL(page.url()).search})`);
+      }
+      await page.goto(`${BASE}/dev/mailbox`, { waitUntil: 'networkidle' });
+      const share = /\/r\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{43}/.exec(await page.content());
+      if (!share) {
+        findings.push('MONTHLY: the sent email has no share link');
+      } else {
+        const stranger = await browser.newContext({ deviceScaleFactor: 1, userAgent: BROWSER_UA });
+        const shared = await stranger.newPage();
+        await shared.goto(`${BASE}${share[0]}`, { waitUntil: 'networkidle' });
+        const sharedHtml = await shared.content();
+        for (const secret of SECRETS) {
+          if (sharedHtml.includes(secret)) findings.push(`SHARED REPORT HTML LEAKED: ${secret}`);
+        }
+        if (sharedHtml.includes('trial reminder on the 3rd')) {
+          findings.push('SHARED REPORT: shows the operator note written to the client');
+        }
+        if (!sharedHtml.includes('Simulated data'))
+          findings.push('SHARED REPORT: no simulated-data label');
+        await shared.screenshot({
+          path: join(screensDir, '20-monthly-shared.png'),
+          fullPage: true,
+        });
+        // A token one character off opens nothing.
+        const wrong = share[0].slice(0, -1) + (share[0].endsWith('A') ? 'B' : 'A');
+        const miss = await shared.goto(`${BASE}${wrong}`);
+        if (miss?.status() !== 404)
+          findings.push(`SHARED REPORT: a wrong token returned ${miss?.status()}`);
+        await stranger.close();
+      }
+    }
 
     await browser.close();
   } finally {

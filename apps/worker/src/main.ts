@@ -1,6 +1,7 @@
 import {
   closePools,
   describeReconciliation,
+  pruneSignInRecords,
   reconcile,
   shadowConfigured,
   shadowStats,
@@ -24,8 +25,18 @@ import {
   runIntentRefresh,
   runLeakSweep,
   writeLeakSummary,
+  createStripeHttp,
+  runMonthlyDraft,
+  runRecommendationMeasure,
+  runStripeSync,
 } from '@dripmetric/ingest';
-import { activeProjects, projectsWithFunnels, withProject } from '@dripmetric/db';
+import {
+  activeProjects,
+  projectsWithFunnels,
+  projectsWithShippedRecommendations,
+  projectsWithStripe,
+  withProject,
+} from '@dripmetric/db';
 import { QUEUE_POLICIES, QUEUES, startQueue, type Queue } from './queue.js';
 import { sendSystemEmail } from './mailer.js';
 import { log } from './log.js';
@@ -303,10 +314,15 @@ async function main(): Promise<void> {
   await queue.work(QUEUES.retentionFanOut, () => fanOutAll(queue, QUEUES.retention, 'retention'));
 
   await queue.work(QUEUES.unclaimedSweep, async () => {
-    const result = await sweepUnclaimedProjects(new Date());
+    const now = new Date();
+    const result = await sweepUnclaimedProjects(now);
     if (result.stopped > 0 || result.deleted > 0) {
       log.info('unclaimed projects swept', { stopped: result.stopped, deleted: result.deleted });
     }
+    // The same nightly tidy: sign-in links and ended sessions past SIGN_IN_RECORD_DAYS
+    // (security review after M19). Counts only; never an address.
+    const pruned = await pruneSignInRecords(now);
+    if (pruned.links > 0 || pruned.sessions > 0) log.info('sign-in records pruned', pruned);
   });
 
   /*
@@ -404,6 +420,84 @@ async function main(): Promise<void> {
    */
   await queue.schedule(QUEUES.retentionFanOut, '17 3 * * *');
   await queue.schedule(QUEUES.unclaimedSweep, '43 3 * * *');
+
+  /*
+   * Stripe, read-only (M15).
+   *
+   * Every five minutes, offset from the leak sweep so a payment read at :03 is in the
+   * database before the sweep at :05 looks for "checkout started, no payment".
+   * `STRIPE_API_BASE` exists only to point the local stack at stripe-mock: the client
+   * refuses any other host unless this is not production, and `pnpm check:prod-env`
+   * refuses the variable in production.
+   */
+  await queue.work(QUEUES.stripeSyncFanOut, async () => {
+    for (const projectId of await projectsWithStripe()) {
+      await queue.send(QUEUES.stripeSync, { projectId }, { singletonKey: `stripe:${projectId}` });
+    }
+  });
+  await queue.work<{ projectId: number }>(QUEUES.stripeSync, async (jobs) => {
+    for (const job of jobs) {
+      const result = await runStripeSync(job.data.projectId, new Date(), {
+        http: (apiKey) =>
+          createStripeHttp({
+            apiKey,
+            ...(process.env['STRIPE_API_BASE'] ? { baseUrl: process.env['STRIPE_API_BASE'] } : {}),
+            allowTestBase: process.env['NODE_ENV'] !== 'production',
+          }),
+      });
+      // Counts and the error KIND only: never the key, never Stripe's response.
+      const fields = {
+        projectId: job.data.projectId,
+        ran: result.ran,
+        objectsRead: result.objectsRead,
+        accepted: result.accepted,
+        unlinked: result.unlinked,
+        truncated: result.truncated,
+      };
+      if (result.ok) log.info('stripe sync', fields);
+      else log.warn('stripe sync failed', { ...fields, errorKind: result.errorKind });
+    }
+  });
+  await queue.schedule(QUEUES.stripeSyncFanOut, '3-58/5 * * * *');
+
+  /*
+   * Recommendations and proof (M18).
+   *
+   * Nightly, after the daily summaries: a before-and-after is judged in days, so
+   * checking more often would ask the same question of the same data. Measuring
+   * freezes the result, so a second pass finds nothing to do.
+   */
+  await queue.work(QUEUES.recommendationMeasure, async () => {
+    const now = new Date();
+    for (const projectId of await projectsWithShippedRecommendations()) {
+      const result = await runRecommendationMeasure(projectId, now);
+      if (result.measured > 0) log.info('recommendations measured', { projectId, ...result });
+    }
+  });
+  await queue.schedule(QUEUES.recommendationMeasure, '37 2 * * *');
+
+  /*
+   * The monthly client report (M19).
+   *
+   * Daily, fanning out, and each project decides: is last month (where the client
+   * is) over, is it on the managed plan, has it been drafted? Only a DRAFT is made
+   * here. Sending is the operator's, after review — the job never emails a client.
+   */
+  await queue.work<{ projectId: number }>(QUEUES.monthlyDraft, async (jobs) => {
+    for (const job of jobs) {
+      const result = await runMonthlyDraft(job.data.projectId, new Date());
+      if (result.drafted) {
+        log.info('monthly report drafted', {
+          projectId: job.data.projectId,
+          periodKey: result.periodKey,
+        });
+      }
+    }
+  });
+  await queue.work(QUEUES.monthlyDraftFanOut, () =>
+    fanOutAll(queue, QUEUES.monthlyDraft, 'monthly'),
+  );
+  await queue.schedule(QUEUES.monthlyDraftFanOut, '53 1 * * *');
 
   const health = setInterval(() => {
     void reportHealth(queue);

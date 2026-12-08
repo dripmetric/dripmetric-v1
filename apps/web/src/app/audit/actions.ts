@@ -1,7 +1,7 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { startFreeAudit } from '@dripmetric/db';
+import { callerIp } from '@/lib/caller-ip';
 import { liveProjectsAllowed } from '@/lib/env';
 
 /**
@@ -21,20 +21,6 @@ export type AuditState =
   | { status: 'idle' }
   | { status: 'error'; message: string }
   | { status: 'started'; projectName: string; publicId: string; keys: AuditKeyView[] };
-
-/**
- * The caller's IP, for the per-IP limit.
- *
- * `x-forwarded-for` is a list when there are several proxies, and the FIRST entry is
- * the client. Behind a proxy that strips it there is nothing to read, and the guard
- * treats that as "allow" rather than refusing everyone in that situation.
- */
-async function callerIp(): Promise<string | null> {
-  const header = (await headers()).get('x-forwarded-for');
-  if (!header) return null;
-  const first = header.split(',')[0]?.trim();
-  return first && first.length > 0 ? first : null;
-}
 
 export async function startAuditAction(
   _previous: AuditState,

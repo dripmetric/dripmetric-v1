@@ -5,6 +5,7 @@ import {
   markChange,
   reportRecipients,
   unsubscribeByToken,
+  withoutProject,
   withProject,
   type ScopedDb,
 } from '@dripmetric/db';
@@ -48,16 +49,22 @@ async function makeProject(settings: Record<string, unknown> = {}) {
     timezone: 'Europe/Berlin',
     settings: { listPriceAmount: 4_900, listPriceCurrency: 'usd', ...settings },
   });
-  // A founder to email.
-  await withProject(created.live.id, async (db) => {
-    const user = await db.one<{ id: string }>(
-      `INSERT INTO founder_users (email) VALUES ('founder@example.test') RETURNING id`,
-    );
-    await db.exec(`INSERT INTO project_members (project_id, user_id) VALUES ($1, $2)`, [
+  // A founder to email. Founder accounts are not tenant data, so they are created
+  // unscoped, as sign-in does; inside a project the account tables' RLS refuses it
+  // (migration 0018).
+  const user = await withoutProject('test-fixture', (db) =>
+    db.one<{ id: string }>(
+      `INSERT INTO founder_users (email) VALUES ('founder@example.test')
+       ON CONFLICT (lower(email)) DO UPDATE SET last_seen_at = now()
+       RETURNING id`,
+    ),
+  );
+  await withProject(created.live.id, (db) =>
+    db.exec(`INSERT INTO project_members (project_id, user_id) VALUES ($1, $2)`, [
       db.projectId,
       user.id,
-    ]);
-  });
+    ]),
+  );
   return created.live.id;
 }
 

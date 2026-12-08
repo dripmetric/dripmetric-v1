@@ -82,6 +82,12 @@ export interface ProjectContext {
   /** From the platform's IP-country header. The IP itself is never stored. */
   country: string | null;
   userAgent: string | undefined;
+  /**
+   * When Stripe took over this project's billing events (M15), or null if Stripe is
+   * not connected. From then on a billing event sent from the founder's own code is a
+   * second copy of what the worker reads from Stripe, so it is filtered, not stored.
+   */
+  stripeOwnsBillingSince: Date | null;
 }
 
 export interface FollowUp {
@@ -282,10 +288,32 @@ export async function prepareForWrite(
       ? message.event
       : pageEventName(message.type === 'page' ? message.name : undefined);
 
-  // Billing events travel through this same API until the Stripe connector exists
-  // (brief section 5), so they are tagged `billing` by name rather than by path.
+  // Billing events sent through this API are tagged `billing` by name rather than by
+  // path (brief section 5). The Stripe connector (M15) keeps its own tag, `stripe`, so
+  // the two copies of one payment can be told apart.
+  const isBillingName = CATALOG_EVENTS_BY_NAME.get(rawName)?.arrival === 'billing';
   const effectiveSource: Source =
-    CATALOG_EVENTS_BY_NAME.get(rawName)?.arrival === 'billing' ? 'billing' : project.source;
+    isBillingName && project.source !== 'stripe' ? 'billing' : project.source;
+
+  /*
+   * One payment, one row (M15).
+   *
+   * Once Stripe is connected it owns the project's billing events. The founder's own
+   * webhook handler may still be sending them — nothing in their code changed — and
+   * storing both would count every payment twice. The founder's copy is filtered with
+   * a reason they can read in their debug log, never silently dropped. Copies dated
+   * before Stripe took over are kept: that is history Stripe's import skips.
+   */
+  if (
+    effectiveSource === 'billing' &&
+    project.stripeOwnsBillingSince !== null &&
+    prepared.occurredAt >= project.stripeOwnsBillingSince
+  ) {
+    return filtered(
+      'billing_owned_by_stripe',
+      'Stripe is connected, so payments are read from Stripe directly; this copy would count twice.',
+    );
+  }
 
   const name = await resolveNameId(db, state.names, rawName, effectiveSource, prepared.occurredAt);
   // Counted per occurrence, not per distinct name: resolveNameId is cached.

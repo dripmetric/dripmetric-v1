@@ -442,3 +442,196 @@ reservoir. Any bucket-shaped thing has this property — API quotas, disk burst 
 cloud CPU credits, network burst. The tell is a clean early level followed by a
 catastrophic later one, which reads like a cliff in the system and is really a bill
 arriving.
+
+---
+
+## M14–M19 · The done-for-you service — `[~]` in progress
+
+Started 6 December 2026. The founder asked for the milestones to run as one loop
+(build → test in containers → compare with real-world use → harden), not one stop per
+milestone; the eight product decisions run on the defaults listed in
+`docs/founder-actions.md`, which also holds every step only the founder can do. Each
+milestone's reasons and full exit checks are in `docs/build-plan.md`.
+
+### M14 · Go live, safely — `[~]` code done; founder steps open
+
+- [x] SDK version 3.0.0 in `package.json` and in the version every event reports; a
+      test keeps the two equal and above the retired 2.x line
+      (`packages/sdk/src/__tests__/version.test.ts`)
+- [x] `pnpm check:prod-env` refuses the `.env.example` placeholders, a remote database
+      without its CA certificate, the OAuth mocks with real client ids, and any
+      `STRIPE_API_BASE` that is not Stripe; never prints a value — **7 problems** on the
+      dev `.env`, **Ready** on a production-shaped file (10 tests)
+- [x] the worker runs as a container: `docker/worker.Dockerfile` built, started on
+      the Compose network beside Postgres and `stripe-mock`, as the non-root `node`
+      user — `queues ready` (24 queues), `worker ready`. Building it found a real
+      failure (below)
+- [x] `stripe-mock`, Stripe's official API mock, runs from `pnpm stripe:mock`
+- [ ] founder: database, backups, Vercel, worker host, Resend, npm publish, legal —
+      `docs/founder-actions.md` §2–3
+
+### M15 · Stripe, read-only — `[x]`
+
+- [x] the same simulated journeys (80 people, 54 days) loaded once with payments from
+      the founder's own events and once from a simulated Stripe account give the
+      **same 89 billing events for the same people and the same leaks**
+      (`packages/sim/src/__tests__/stripe.test.ts`). The first run did not: it found a
+      real flaw, below
+- [x] every request the sync sends is accepted by Stripe's official mock, which
+      validates against Stripe's own API definition, and a full import and poll
+      complete against it (`stripe-contract.test.ts`, 4 tests; CI runs the mock as a
+      service)
+- [x] the history import turns a seeded account into exactly the expected nine events,
+      tied to people where Stripe says who they are, with decline codes; a renewal by
+      a customer who first paid 200 days ago is a renewal, not a new subscription
+      (`stripe-sync.test.ts`, 6 tests)
+- [x] running the import twice, and a poll after it, adds nothing; a new payment adds
+      exactly one row
+- [x] the founder's own billing events are never counted twice: history skips what
+      they already sent, and their copies after connecting are filtered as
+      `billing_owned_by_stripe`
+- [x] a revoked key: recorded as `auth`, in our words; the key and Stripe's text never
+      appear; the import retries and completes once fixed
+- [x] the client refuses non-Stripe hosts, unsafe paths and anything but GET; errors
+      never carry the key (`stripe-client.test.ts`, 11 tests); mapping in both of
+      Stripe's shapes (`stripe-map.test.ts`, 19 tests)
+- [x] connect is limited to five attempts per project per hour, each refusal audited
+
+**Found on the way:** the payer-going-quiet leak counted billing events as activity.
+See `docs/decisions.md`, "Billing events are not activity".
+
+### M16 · The audit — `[x]`
+
+- [x] a money audit per project at `/projects/<id>/money-audit`, printable to PDF: what
+      was lost or is at risk in the last 30 and 90 days, by cause, with the formula
+      beside every figure and the top decline reasons; real amounts before list price;
+      no currency conversion; fewer than 5 people is said to be "not yet a pattern"
+      (`packages/engine/src/audit/money.ts`, 11 tests)
+- [x] on a Stripe-fed project it counts six declined first payments at the real
+      **$174.00**, leaves out a renewal that recovered, and its serialized output holds
+      no user id and no Stripe id (`packages/ingest/src/__tests__/money-audit.test.ts`)
+- [x] `pnpm screens` renders it and the Stripe page in a real browser; the free
+      project's HTML passes the identity scan, and the audit shows its "Simulated data"
+      label and real figures ($627 at stake in 30 days, $3,933 in 90 on the simulated
+      Ledgerly) — `docs/screens/14-money-audit.png`
+- [x] "Is there enough to go on?": days of data, recent data, payments, Checkout
+      Started, tracking health, each in plain words
+- [x] the setup kit: a prompt for AI app builders naming the founder's own steps, and
+      the two Checkout Session lines that tie a Stripe payment to a person; the secret
+      key only ever as an environment variable (4 tests)
+
+**Found by rendering it, not by tests:** the first render said "nothing lost" on a
+project the dashboard said had leaks (the windows counted back from today, the
+simulated data ended in July), and called abandoned checkouts "charged". Both fixed;
+see `docs/decisions.md`.
+
+### M17 · The operator console — `[x]`
+
+- [x] the client owns, the operator is a member: an operator creates the project,
+      invites the client as owner, and on the client's first sign-in ownership moves to
+      them and the operator becomes a member (`members.test.ts`, 9 tests)
+- [x] only an owner invites or removes; the operator cannot remove the client, invite
+      anyone, or take the project; a project never loses its last owner
+- [x] removing the operator ends their access on the next request — membership is
+      checked on every one; their portfolio is empty at once
+- [x] an invitation is accepted only by the address a magic link proved, once, within
+      7 days; a second invite to the same address replaces the first; every step is in
+      the audit log
+- [x] the portfolio lists only the projects a person is on, each read in its own scope,
+      with money at stake, readiness, Stripe, tracking problems, time against the
+      180-minute cap and the last report (`portfolio.test.ts`)
+- [x] `pnpm project:plan <public id> managed` moves a client onto the `managed` plan,
+      live and test project together, audited, over verified TLS; an unknown plan is
+      refused with the list of real ones
+
+**Also fixed:** before M17, any member could do everything an owner could. The rules
+now live in `packages/db/src/members.ts` and hold whatever a page shows or hides.
+
+### M18 · Recommendations and proof — `[x]`
+
+- [x] a recommendation moves proposed → approved → shipped → measured (or dropped, with
+      a reason); the operator proposes, only the owner approves — it is their product —
+      and shipping marks a change at the day it went live (`recommendations.test.ts` in
+      db, 7 tests)
+- [x] a fix library holds a starting point for every cause the audit can report: what
+      to change, how it is measured, when it can be judged; none has Dripmetric message
+      the founder's users (`fix-library.test.ts`, 3 tests)
+- [x] evidence is copied from the audit on the server, aggregate only; evidence that
+      would identify someone is refused, and recommendations are refused on a free plan
+      below the page
+- [x] each audit cause is measured by its own metric over equal windows either side of
+      going live, from raw events: "It worked", "It made things worse", "No difference
+      chance cannot explain" or "Too few to tell", with the counts and the test beside
+      it (`cause-measure.test.ts`, 6 tests; ingest `recommendations.test.ts`, 4 tests)
+- [x] "too early" is said with the date it can be judged from, and nothing changes; the
+      nightly `recommendation-measure` job measures what is due, once
+- [x] the database refuses `measured` without a result, even by hand
+- [x] `/projects/<id>/recommendations`: propose from an audit line, approve, ship, measure,
+      drop; linked from the dashboard, the audit and the portfolio's new column;
+      `pnpm screens` proposes and approves one on the paid project, checks the evidence
+      is labelled simulated, and checks a free project shows no form
+
+**Found while building:** the funnel's Changes comparison (M10) measures one step, and
+most audit causes happen around payments, not in a step — so recommendations would
+never have been measured. Each cause now has its own metric; a custom recommendation
+is still measured by the funnel step it is shipped against.
+
+### M19 · The monthly client report — `[x]`
+
+- [x] a seeded month produces the report with correct sums: paid in per currency, a
+      subscription's checkout not counted twice, a payment just past midnight in the
+      client's zone left out (`monthly-report.test.ts` in ingest, 7 tests)
+- [x] the ledger never credits a payment to a flag about a different person: joined on
+      the person, within 30 days, flag before payment, one payment per person; labelled
+      "after we flagged it" with the caveat that it shows timing, not cause
+- [x] drafted once a month and sent once: the unique month key and a draft → sent claim;
+      a failed email rolls the send back; a sent report is never rewritten
+- [x] no identity in the report on any plan (built from aggregates; the test and
+      `pnpm screens` scan the stored report, the email, the draft page and the shared
+      copy); simulated projects carry the label in the subject, the email and the page
+- [x] the month is the client's own, daylight saving included (`monthly-report.test.ts`
+      in engine, 8 tests: Berlin, Auckland, Kiritimati, Los Angeles, leap February)
+- [x] `/projects/<id>/monthly`: draft any past month, add a note, rebuild, send to the
+      owner; a read-only share link (`/r/<project>/<token>`, 90 days, hashed, can be
+      turned off, note left off, not indexed) — `pnpm screens` sends one and opens it
+      signed out, and a wrong token is a 404
+- [x] the worker drafts last month nightly for managed projects with data; it never sends
+
+**Found while building:** the first render's subject said "nothing lost" above $3,401
+at risk. The subject now says "lost or at risk". And drafting was gated on the
+project's age, which would have refused a client's first report even with months of
+Stripe history; it is gated on having data from that month.
+
+### After M19 · Security review and real-world check — `[x]`
+
+- [x] security review of M14–M19: one finding confirmed and fixed — an invitation sent
+      while the operator was owner could take the project back from the client after
+      the handover. The two tests that prove it was run against the old code and
+      failed (`members.test.ts`, 5 new tests). `docs/security.md` §5
+- [x] limits on everything that sends our email: 5 sign-in links per address an hour,
+      20 per network an hour, 20 invitations per project a day, 10 new projects per
+      person a day; over the limit the login form says the same thing
+      (`send-limits.test.ts`, `magic-link-limit.test.ts`)
+- [x] row-level security on the founder account tables (migration 0018) and a test
+      that checks it on every table with a `project_id`, now and later
+      (`rls-coverage.test.ts`)
+- [x] "Start a client" honours the backups gate; sign-in records deleted after 7 days;
+      invitations can be cancelled and name their sender; `pnpm audit`: no known
+      vulnerabilities
+- [x] real-world check against published benchmarks (`docs/real-world-check.md`):
+      measurement now widens its window before freezing "too few to tell" (at $10k a
+      month most payment fixes would never have been judged), and the audit counts an
+      unpaid trial as money only when the product was used
+
+## Planned · M14–M19 — see `docs/build-plan.md`
+
+Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions
+at the end of `docs/build-plan.md`, which holds each milestone's reasons, build list and
+exit checks.
+
+- M14 · Go live, safely: deploy, backups, SDK 3.0.0, legal
+- M15 · Stripe, read-only: restricted key, 90-day backfill, polling, real amounts
+- M16 · The audit: a printable money-at-stake report per project
+- M17 · The operator console: client owns, operator is a member, portfolio, hours cap
+- M18 · Recommendations and proof: cause → fix → shipped as a change → measured
+- M19 · The monthly client report: effects first, with an honest money ledger

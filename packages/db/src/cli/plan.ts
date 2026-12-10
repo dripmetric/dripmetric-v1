@@ -1,12 +1,11 @@
 #!/usr/bin/env tsx
 /**
- * `pnpm project:plan <public id> <plan>` — move a project onto a plan (M17).
+ * `pnpm project:plan <public id> <plan>` — move a project onto a plan.
  *
- *   pnpm project:plan 7f86f242-… managed
+ *   pnpm project:plan 7f86f242-… starter
  *
  * Nothing in the product takes payment yet (docs/publishing.md, "What is not built"),
- * so a client who has agreed to the service is moved onto `managed` by hand, after
- * the invoice. Runs as the database OWNER (ADMIN_DATABASE_URL), changes the live
+ * so a founder who has paid is moved onto `starter` by hand. Runs as the database OWNER (ADMIN_DATABASE_URL), changes the live
  * project and its test sibling together, and writes the change to the audit log.
  */
 import pg from 'pg';

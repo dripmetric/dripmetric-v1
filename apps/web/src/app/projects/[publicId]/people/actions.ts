@@ -6,7 +6,6 @@ import {
   cancelInvite,
   createInvite,
   INVITE_DAYS,
-  logOperatorTime,
   MembershipRefused,
   removeMember,
   type ProjectRole,
@@ -16,7 +15,7 @@ import { withOwnedProject } from '@/lib/project-access';
 import { webEnv } from '@/lib/env';
 
 /**
- * Who is on a project, and the hours spent on it (M17). Thin adapters: the rules —
+ * Who is on a project. Thin adapters: the rules —
  * only an owner invites or removes, never the last owner — live in
  * `@dripmetric/db/members.ts`, where they are tested, and are enforced there whatever
  * this page shows or hides.
@@ -84,22 +83,6 @@ export async function cancelInviteAction(formData: FormData): Promise<void> {
       return 'cancelled=1';
     } catch (error) {
       if (error instanceof MembershipRefused) return 'refused=cancel';
-      throw error;
-    }
-  });
-  back(publicId, outcome);
-}
-
-export async function logTimeAction(formData: FormData): Promise<void> {
-  const publicId = String(formData.get('publicId') ?? '');
-  const minutes = Number(formData.get('minutes') ?? 0);
-  const note = String(formData.get('note') ?? '').trim();
-  const outcome = await withOwnedProject(publicId, async (db, _project, user) => {
-    try {
-      await logOperatorTime(db, user.id, new Date(), Math.round(minutes), note);
-      return 'logged=1';
-    } catch (error) {
-      if (error instanceof MembershipRefused) return 'refused=time';
       throw error;
     }
   });

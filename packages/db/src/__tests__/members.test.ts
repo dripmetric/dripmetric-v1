@@ -7,10 +7,8 @@ import {
   cancelInvite,
   createInvite,
   listMembers,
-  logOperatorTime,
   memberships,
   MembershipRefused,
-  minutesThisMonth,
   pendingInvites,
   removeMember,
   roleOf,
@@ -245,26 +243,5 @@ describe('scope', () => {
       db.query(`SELECT * FROM project_invites WHERE project_id = $1`, [one.live.id]),
     );
     expect(leaked).toEqual([]);
-  });
-});
-
-describe('the hours log', () => {
-  it('lets anyone on the project log time, nobody else, and sums the month', async () => {
-    const { operator, id } = await handedOver();
-    const outsider = await founder('outsider@else.test');
-    await withProject(id, (db) => logOperatorTime(db, operator, NOW, 90, 'Audit call'));
-    await withProject(id, (db) =>
-      logOperatorTime(db, operator, new Date('2026-12-01T09:00:00Z'), 45, ''),
-    );
-    await withProject(id, (db) =>
-      logOperatorTime(db, operator, new Date('2026-11-30T09:00:00Z'), 60, 'last month'),
-    );
-    await expect(
-      withProject(id, (db) => logOperatorTime(db, outsider, NOW, 30, '')),
-    ).rejects.toThrow(MembershipRefused);
-    await expect(
-      withProject(id, (db) => logOperatorTime(db, operator, NOW, 0, '')),
-    ).rejects.toThrow(/between 1 and 600/);
-    expect(await withProject(id, (db) => minutesThisMonth(db, NOW))).toBe(135);
   });
 });

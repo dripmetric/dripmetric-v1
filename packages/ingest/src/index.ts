@@ -204,31 +204,3 @@ export {
   loadMoneyAuditFacts,
 } from './audit/money-facts.js';
 export type { AuditReadiness, ReadinessCheck } from './audit/money-facts.js';
-
-// The operator's portfolio (M17).
-export { loadPortfolio } from './portfolio.js';
-export type { PortfolioRow } from './portfolio.js';
-
-// Recommendations and proof (M18).
-export {
-  CAUSE_FOLLOW_MS,
-  causeWindow,
-  compareRecommendation,
-  isAuditCause,
-  measurableFrom,
-  nextJudgementAt,
-  measureShippedRecommendation,
-  runRecommendationMeasure,
-} from './recommendations/measure.js';
-export { auditEvidence, EVIDENCE_WINDOW_DAYS } from './recommendations/evidence.js';
-export type { RecommendationEvidence } from './recommendations/evidence.js';
-
-// The monthly client report (M19).
-export {
-  draftMonthlyReport,
-  ledgerFacts,
-  monthlyReportFacts,
-  runMonthlyDraft,
-  sendMonthlyReport,
-} from './reports/monthly.js';
-export type { MonthlyDraftResult } from './reports/monthly.js';

@@ -26,7 +26,7 @@ export const MAGIC_LINKS_PER_ADDRESS_PER_HOUR = 5;
 export const MAGIC_LINKS_PER_NETWORK_PER_HOUR = 20;
 /** Invitations one project can send in a day. A client team is a handful of people. */
 export const INVITES_PER_PROJECT_PER_DAY = 20;
-/** Projects one person can create in a day. An operator starts a few clients a week. */
+/** Projects one person can create in a day. Enough for real use, too few to abuse. */
 export const PROJECTS_PER_USER_PER_DAY = 10;
 /**
  * How long a used or expired sign-in record is kept. The limits need one hour; a week
@@ -53,7 +53,7 @@ export function hashRequesterIp(ip: string): Buffer {
  *
  * `requesterIp` is the network of whoever filled in the login form, when known. Links
  * we send on someone's behalf (an invitation) pass null: their limits are per project
- * and per person, and the operator's own network must not be what stops an invite.
+ * and per person, and the inviter's own network must not be what stops an invite.
  */
 export async function magicLinkAllowed(
   email: string,

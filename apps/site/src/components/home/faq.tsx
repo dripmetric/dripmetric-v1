@@ -18,7 +18,7 @@ interface Qa {
  * restated in content/index.body.md for the Markdown copy.
  *
  * The price answer says only what is decided: the audit and the free level cost
- * nothing, and the service's prices come at launch. No amounts and no plan names
+ * nothing, and the paid plans' prices come at launch. No amounts and no plan names
  * (founder's call, 18 Nov 2026).
  */
 const FAQ: Qa[] = [
@@ -30,7 +30,7 @@ const FAQ: Qa[] = [
   {
     id: 'faq-do',
     q: 'What do I have to do?',
-    a: 'Two things: add our tracking code (we give you the exact lines, or a prompt to paste into Lovable, Bolt or Cursor) and create a read-only Stripe key. We handle the rest, then you approve or decline what we recommend.',
+    a: 'Two things: add our tracking code (we give you the exact lines, or a prompt to paste into Lovable, Bolt or Cursor) and create a read-only Stripe key. Dripmetric does the rest: it draws your journey and tells you when something needs you.',
   },
   {
     id: 'faq-stripe',
@@ -40,12 +40,12 @@ const FAQ: Qa[] = [
   {
     id: 'faq-email',
     q: 'Do you email my customers?',
-    a: 'No. Dripmetric is not an email or drip-campaign tool, and nothing we run messages your users. The reports come to you.',
+    a: 'No. Dripmetric is not an email or drip-campaign tool, and nothing we run messages your users. The messages come to you.',
   },
   {
     id: 'faq-soon',
     q: 'How soon will I see something?',
-    a: 'Your Stripe history from the last 90 days on the first day. The full audit once about a week of product events has come in.',
+    a: 'Your Stripe history from the last 90 days on the first day. A map worth reading once about a week of product events has come in.',
   },
   {
     id: 'faq-other-billing',
@@ -57,16 +57,16 @@ const FAQ: Qa[] = [
     q: 'How is this different from PostHog or Mixpanel?',
     a: (
       <>
-        Those are tools you run yourself. We read your product and payment data together, find where
-        money is lost, and work on the cause with you. Many clients keep their analytics tool.{' '}
-        <a href={withBase('/compare/posthog')}>Dripmetric vs PostHog</a>.
+        Those are tools you build reports in yourself. Dripmetric reads your product and payment
+        data together and draws the one map that shows where money is lost. Many founders keep their
+        analytics tool. <a href={withBase('/compare/posthog')}>Dripmetric vs PostHog</a>.
       </>
     ),
   },
   {
     id: 'faq-cost',
     q: 'How much does Dripmetric cost?',
-    a: 'The money audit is free, and so is the free level. Prices for the monthly service are published at launch.',
+    a: 'The money audit is free, and so is the free level. Prices for the paid plans are published at launch.',
   },
 ];
 

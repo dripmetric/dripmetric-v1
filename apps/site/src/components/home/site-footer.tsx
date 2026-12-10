@@ -11,8 +11,8 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
           <div className="site-footer__brand">
             <Brand />
             <p>
-              {DEFINITION} We find where your money leaks, show how much, and work with you every
-              month to stop it.
+              {DEFINITION} It shows where your money leaks, how much, and who is stuck, and tells
+              you when something needs you.
             </p>
           </div>
           <nav aria-label="Product">

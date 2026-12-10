@@ -711,6 +711,28 @@ Before M20 the operator layer was removed (decisions, 2026-12-10): 62 files, 762
 - [x] the engine runner moved to `@dripmetric/ingest/journey`, so the web app's bundler
       no longer traces the whole repository looking for a binary
 
+### M24 · Messages from the map, and a site that says what it does — `[x]`
+
+- [x] the daily message: an email in the evening (18:00–22:59, the project's own time
+      zone) only when something new needs the founder — a moment of "this week" or
+      "today" that was not in the last message, or has new people since. Nothing new,
+      nothing sent, and a quiet check is not recorded, so a card that fails at 19:00 is
+      in that evening's message. Projects with Slack or Discord keep their instant
+      alerts instead (settled decision [5])
+- [x] the weekly message, Monday from 08:00: money, what needs you (top five), each
+      step with its severity in words, "too few to tell" counted, did the last change
+      work, and the Starter payback line on the free plan. Sent every week once a map
+      exists; a quiet week says so in the subject
+- [x] every item links to its place on the map (`?at=<place>#place`); the messages
+      carry headlines and counts only, never a name, email or user id
+- [x] which moments a message told is stored (`report_runs.moment_keys`, migration
+      0024), so tomorrow's message does not repeat today's news
+- [x] the old weekly report and digest builders are gone; both messages are built from
+      the engine's moments and summary (`packages/engine/src/reports/messages.ts`)
+- [x] the site no longer promises a person: no "done-for-you", no monthly report, no
+      "we work with you". It sells the map, the messages, the person view and honest
+      numbers; `pnpm site:check` passes on the built site
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

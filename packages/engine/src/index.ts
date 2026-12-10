@@ -304,17 +304,25 @@ export type {
   SlackPayload,
 } from './alerts/payload.js';
 
-export { weeklyReport, paybackLine, REPORT_PARTS, STARTER_PRICE_MINOR } from './reports/weekly.js';
+// --- M24: the daily and weekly messages, from the journey's moments ----------
+export {
+  dailyMessage,
+  weeklyMessage,
+  paybackLine,
+  moneyText,
+  STARTER_PRICE_MINOR,
+  DAILY_MIN_URGENCY,
+  WEEKLY_MOMENTS_SHOWN,
+} from './reports/messages.js';
 export type {
-  ReportPart,
-  ReportPartKey,
-  WeeklyReport,
-  WeeklyReportFacts,
-  WorstStepFact,
-} from './reports/weekly.js';
-
-export { digest, DIGEST_ITEM_LIMIT } from './reports/digest.js';
-export type { Digest, DigestFacts, DigestItem } from './reports/digest.js';
+  DailyInput,
+  Message,
+  MessageMoment,
+  MessageMoney,
+  MessageStep,
+  MessageSummary,
+  WeeklyInput,
+} from './reports/messages.js';
 
 export {
   compareChange,

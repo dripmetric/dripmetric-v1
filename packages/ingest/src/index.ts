@@ -130,12 +130,14 @@ export type { DeliveryResult, DispatchResult, PostWebhook } from './alerts/dispa
 export {
   runWeeklyReport,
   runDailyDigest,
-  weeklyReportFacts,
+  buildWeeklyMessage,
+  buildDailyMessage,
   changeComparisons,
   compareOneChange,
   REPORT_WEEKDAY,
   REPORT_HOUR,
   DIGEST_HOUR,
+  DIGEST_LAST_HOUR,
 } from './alerts/reports.js';
 export type { OutgoingEmail, ReportRunResult, SendEmail } from './alerts/reports.js';
 

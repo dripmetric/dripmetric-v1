@@ -16,7 +16,6 @@ import {
   runWeeklyReport,
   type OutgoingEmail,
 } from '../alerts/reports.js';
-import { decideProjectAlerts } from '../alerts/dispatch.js';
 import { ensureMigrated, resetData } from './helpers.js';
 
 /**
@@ -68,47 +67,118 @@ async function makeProject(settings: Record<string, unknown> = {}) {
   return created.live.id;
 }
 
-/** Someone at high intent who never paid: the report's own headline. */
-async function highIntentUser(db: ScopedDb, n: number): Promise<void> {
-  const user = await db.one<{ user_key: number }>(
-    `INSERT INTO end_users (project_id, external_id, traits, signed_up_at, last_event_at)
-     VALUES ($1, $2, '{}'::jsonb, $3, $3) RETURNING user_key`,
-    [db.projectId, `usr_${n}`, new Date('2026-10-28T00:00:00Z')],
-  );
-  await db.exec(
-    `INSERT INTO intent_state
-       (project_id, user_key, base_points, peak_score, peak_at, first_high_at,
-        last_event_at, pricing_deliberation, checkout_started)
-     VALUES ($1, $2, 70, 70, $3, $3, $3, true, true)`,
-    [db.projectId, user.user_key, new Date('2026-10-29T00:00:00Z')],
-  );
+interface FixtureMoment {
+  key: string;
+  kind: string;
+  urgency: 1 | 2 | 3;
+  headline: string;
+  latest: Date;
+  nodeKey?: string;
+  money?: { currency: string; minor: number; basis: 'real' | 'estimate' }[];
 }
 
-describe('the weekly leak report', () => {
+const CARD: FixtureMoment = {
+  key: 'card-failed',
+  kind: 'card-failed',
+  urgency: 3,
+  headline: "2 paying customers' cards failed and nothing has been paid since.",
+  latest: new Date('2026-11-02T06:00:00Z'),
+  nodeKey: 'paid:card-failed',
+  money: [{ currency: 'usd', minor: 9_800, basis: 'real' }],
+};
+
+const QUIET: FixtureMoment = {
+  key: 'quiet-payers',
+  kind: 'quiet-payers',
+  urgency: 1,
+  headline: '3 paying customers have not used the product for 14 days or more.',
+  latest: new Date('2026-10-20T06:00:00Z'),
+  nodeKey: 'paid:quiet-payer',
+};
+
+/**
+ * A map as the journey engine would leave it: one run, a step, Paid, and the given
+ * moments. Written directly, because these tests are about the messages, and the
+ * engine's own tests are about how the map is drawn.
+ */
+async function drawMap(db: ScopedDb, asOf: Date, moments: FixtureMoment[]): Promise<void> {
+  await db.exec(`DELETE FROM journey_moments WHERE project_id = $1`, [db.projectId]);
+  await db.exec(`DELETE FROM journey_nodes WHERE project_id = $1`, [db.projectId]);
+  await db.exec(
+    `INSERT INTO journey_runs (project_id, mode, as_of, engine_version, finished_at, people, summary)
+     VALUES ($1, 'full', $2, 'test', $2, 40, $3::jsonb)`,
+    [
+      db.projectId,
+      asOf,
+      JSON.stringify({
+        windowDays: 90,
+        visitors: 0,
+        people: 40,
+        paying: 12,
+        mainCurrency: 'usd',
+        payingMoney: [{ currency: 'usd', minor: 58_800, basis: 'real', people: 12 }],
+        atRiskMoney: [{ currency: 'usd', minor: 9_800, basis: 'real', people: 2 }],
+        lostMoney: [],
+      }),
+    ],
+  );
+  await db.exec(
+    `INSERT INTO journey_nodes (project_id, key, kind, label, col, "row", health, severity, reason)
+     VALUES ($1, 'step:1', 'step', 'Connect a bank', 1, 0, 'bad', 2,
+             '61% got through in the last 30 days, against 80% in the 60 days before.'),
+            ($1, 'paid', 'paid', 'Paid', 2, 0, 'unknown', 0, 'Nothing to compare it with yet.')`,
+    [db.projectId],
+  );
+  for (const [i, m] of moments.entries()) {
+    await db.exec(
+      `INSERT INTO journey_moments (project_id, key, kind, rank, node_key, people, since, latest,
+                                    urgency, certainty, headline, detail, money)
+       VALUES ($1, $2, $3, $4, $5, 2, $6, $6, $7, 'sure', $8, 'How it was worked out.', $9::jsonb)`,
+      [
+        db.projectId,
+        m.key,
+        m.kind,
+        i + 1,
+        m.nodeKey ?? null,
+        m.latest,
+        m.urgency,
+        m.headline,
+        JSON.stringify(m.money ?? []),
+      ],
+    );
+  }
+}
+
+describe('the weekly message', () => {
   beforeAll(ensureMigrated);
   beforeEach(resetData);
 
-  it('goes out on Monday morning in the founder’s timezone', async () => {
+  it('goes out on Monday morning in the founder\u2019s timezone, led by what needs them', async () => {
     const projectId = await makeProject();
-    await withProject(projectId, async (db) => {
-      for (let n = 1; n <= 7; n++) await highIntentUser(db, n);
-    });
+    await withProject(projectId, (db) => drawMap(db, MONDAY_MORNING, [CARD, QUIET]));
 
     const mail = mailbox();
-    const result = await runWeeklyReport(projectId, MONDAY_MORNING, { send: mail.send });
+    const result = await runWeeklyReport(projectId, MONDAY_MORNING, {
+      send: mail.send,
+      appUrl: 'https://app.example.test',
+    });
 
     expect(result.ran).toBe(true);
     expect(result.recipients).toBe(1);
     expect(mail.sent).toHaveLength(1);
-    // Brief §9 part 1's exact subject.
-    expect(mail.sent[0]?.subject).toBe("7 users with buying intent didn't pay last week");
+    expect(mail.sent[0]?.subject).toBe(
+      "Ledgerly: 2 paying customers' cards failed and nothing has been paid since",
+    );
     expect(mail.sent[0]?.to).toBe('founder@example.test');
-    expect(mail.sent[0]?.html).toContain('Buying intent');
+    expect(mail.sent[0]?.text).toContain('12 customers paying now, $588.00 each period.');
+    expect(mail.sent[0]?.text).toContain('Connect a bank (severity 2 of 3)');
+    expect(mail.sent[0]?.text).toContain('journey?at=paid%3Acard-failed#place');
+    expect(mail.sent[0]?.html).toContain('Open your map');
   });
 
   it('does not go out on a Sunday, or before morning', async () => {
     const projectId = await makeProject();
-    await withProject(projectId, (db) => highIntentUser(db, 1));
+    await withProject(projectId, (db) => drawMap(db, SUNDAY_MORNING, [CARD]));
 
     const sunday = mailbox();
     const notYet = await runWeeklyReport(projectId, SUNDAY_MORNING, { send: sunday.send });
@@ -127,17 +197,14 @@ describe('the weekly leak report', () => {
 
   it('sends once a week however often the hourly sweep runs', async () => {
     const projectId = await makeProject();
-    await withProject(projectId, (db) => highIntentUser(db, 1));
+    await withProject(projectId, (db) => drawMap(db, MONDAY_MORNING, [CARD]));
 
     const mail = mailbox();
     const first = await runWeeklyReport(projectId, MONDAY_MORNING, { send: mail.send });
-    // An hour later, the same sweep comes round again.
     const second = await runWeeklyReport(
       projectId,
       new Date(MONDAY_MORNING.getTime() + 3_600_000),
-      {
-        send: mail.send,
-      },
+      { send: mail.send },
     );
 
     expect(first.ran).toBe(true);
@@ -146,20 +213,25 @@ describe('the weekly leak report', () => {
     expect(mail.sent).toHaveLength(1);
   });
 
-  it('sends nothing in a week with nothing in it', async () => {
-    // A Monday email that says "nothing happened" is how a founder learns to filter us.
+  it('still goes out in a quiet week, and waits for a map before the first one', async () => {
     const projectId = await makeProject();
-    const mail = mailbox();
+    const none = mailbox();
+    const before = await runWeeklyReport(projectId, MONDAY_MORNING, { send: none.send });
+    expect(before.ran).toBe(false);
+    expect(before.why).toContain('no map yet');
 
-    const result = await runWeeklyReport(projectId, MONDAY_MORNING, { send: mail.send });
-    expect(result.ran).toBe(false);
-    expect(result.why).toContain('Nothing worth reporting');
-    expect(mail.sent).toHaveLength(0);
+    await withProject(projectId, (db) => drawMap(db, MONDAY_MORNING, []));
+    const quiet = mailbox();
+    const result = await runWeeklyReport(projectId, MONDAY_MORNING, { send: quiet.send });
+    expect(result.ran).toBe(true);
+    expect(quiet.sent[0]?.subject).toBe(
+      'Ledgerly: 12 customers paying, nothing needs you this week',
+    );
   });
 
   it('carries a working one-click unsubscribe, and honours it next week', async () => {
     const projectId = await makeProject();
-    await withProject(projectId, (db) => highIntentUser(db, 1));
+    await withProject(projectId, (db) => drawMap(db, MONDAY_MORNING, [CARD]));
 
     const mail = mailbox();
     await runWeeklyReport(projectId, MONDAY_MORNING, {
@@ -197,7 +269,7 @@ describe('the weekly leak report', () => {
 
   it('includes the payback line only when the price is in USD', async () => {
     const usd = await makeProject({ listPriceAmount: 900, listPriceCurrency: 'usd' });
-    await withProject(usd, (db) => highIntentUser(db, 1));
+    await withProject(usd, (db) => drawMap(db, MONDAY_MORNING, [CARD]));
     const usdMail = mailbox();
     await runWeeklyReport(usd, MONDAY_MORNING, { send: usdMail.send });
     // $9.00 → ceil(24.99 / 9) = 3.
@@ -206,65 +278,70 @@ describe('the weekly leak report', () => {
 
     await resetData();
     const eur = await makeProject({ listPriceAmount: 900, listPriceCurrency: 'eur' });
-    await withProject(eur, (db) => highIntentUser(db, 1));
+    await withProject(eur, (db) => drawMap(db, MONDAY_MORNING, [CARD]));
     const eurMail = mailbox();
     await runWeeklyReport(eur, MONDAY_MORNING, { send: eurMail.send });
     expect(eurMail.sent[0]?.text).not.toContain('Starter is');
   });
 });
 
-describe('the daily digest', () => {
+describe('the daily message', () => {
   beforeAll(ensureMigrated);
   beforeEach(resetData);
 
-  /** 19:00 Berlin: the digest hour has passed. */
+  /** 19:00 Berlin: the daily hour has passed. */
   const EVENING = new Date('2026-11-02T18:00:00Z');
 
-  async function leakyUser(db: ScopedDb, n: number): Promise<void> {
-    const user = await db.one<{ user_key: number }>(
-      `INSERT INTO end_users (project_id, external_id, traits) VALUES ($1, $2, '{}'::jsonb)
-       RETURNING user_key`,
-      [db.projectId, `usr_${n}`],
-    );
-    await db.exec(
-      `INSERT INTO leak_instances
-         (project_id, subject_kind, subject_key, leak_type, episode_key, fired_at, says)
-       VALUES ($1, 'user', $2, 'last-moment-drop', $3, $4, 'They started checkout.')`,
-      [db.projectId, user.user_key, `c${n}`, EVENING],
-    );
-  }
-
-  it('sends one digest on a day with alerts', async () => {
+  it('sends one message on a day when something new needs the founder', async () => {
     const projectId = await makeProject({ alertChannel: 'email-digest' });
-    await withProject(projectId, async (db) => {
-      for (let n = 1; n <= 3; n++) await leakyUser(db, n);
-    });
-    await withProject(projectId, (db) => decideProjectAlerts(db, EVENING));
+    await withProject(projectId, (db) => drawMap(db, EVENING, [CARD, QUIET]));
 
     const mail = mailbox();
     const result = await runDailyDigest(projectId, EVENING, { send: mail.send });
 
     expect(result.ran).toBe(true);
     expect(mail.sent).toHaveLength(1);
-    expect(mail.sent[0]?.subject).toContain('3 leaks on Ledgerly');
-    expect(mail.sent[0]?.text).toContain('Someone started checkout and did not pay — 3 times');
+    expect(mail.sent[0]?.subject).toContain('cards failed');
+    // "When you can" waits for Monday.
+    expect(mail.sent[0]?.text).not.toContain('have not used the product');
   });
 
-  it('sends nothing on a day with no alerts', async () => {
-    // Brief §9: "only on days with alerts".
+  it('sends nothing when nothing new needs the founder, and keeps looking', async () => {
     const projectId = await makeProject({ alertChannel: 'email-digest' });
+    await withProject(projectId, (db) => drawMap(db, EVENING, [QUIET]));
     const mail = mailbox();
     const result = await runDailyDigest(projectId, EVENING, { send: mail.send });
-
     expect(result.ran).toBe(false);
-    expect(result.why).toBe('No alerts today.');
+    expect(result.why).toBe('Nothing new needs you today.');
     expect(mail.sent).toHaveLength(0);
+
+    // A card fails later that evening: the next sweep says so the same day.
+    const later = new Date(EVENING.getTime() + 2 * 3_600_000);
+    await withProject(projectId, (db) =>
+      drawMap(db, later, [{ ...CARD, latest: new Date(later.getTime() - 600_000) }, QUIET]),
+    );
+    const again = await runDailyDigest(projectId, later, { send: mail.send });
+    expect(again.ran).toBe(true);
+    expect(mail.sent).toHaveLength(1);
+  });
+
+  it('does not repeat yesterday\u2019s news', async () => {
+    const projectId = await makeProject({ alertChannel: 'email-digest' });
+    await withProject(projectId, (db) => drawMap(db, EVENING, [CARD]));
+    const mail = mailbox();
+    await runDailyDigest(projectId, EVENING, { send: mail.send });
+
+    const tomorrow = new Date(EVENING.getTime() + DAY);
+    await withProject(projectId, (db) => drawMap(db, tomorrow, [CARD]));
+    const result = await runDailyDigest(projectId, tomorrow, { send: mail.send });
+    expect(result.ran).toBe(false);
+    expect(mail.sent).toHaveLength(1);
   });
 
   it('sends nothing to a project that has a chat app', async () => {
     // Brief §9: the digest is for "founders with neither chat app".
     const projectId = await makeProject({ alertChannel: 'slack' });
-    await withProject(projectId, (db) => leakyUser(db, 1));
+    await withProject(projectId, (db) => drawMap(db, EVENING, [CARD]));
 
     const mail = mailbox();
     const result = await runDailyDigest(projectId, EVENING, { send: mail.send });
@@ -272,10 +349,9 @@ describe('the daily digest', () => {
     expect(result.why).toContain('chat app');
   });
 
-  it('sends one digest a day however often the sweep runs', async () => {
+  it('sends one message a day however often the sweep runs', async () => {
     const projectId = await makeProject({ alertChannel: 'email-digest' });
-    await withProject(projectId, (db) => leakyUser(db, 1));
-    await withProject(projectId, (db) => decideProjectAlerts(db, EVENING));
+    await withProject(projectId, (db) => drawMap(db, EVENING, [CARD]));
 
     const mail = mailbox();
     await runDailyDigest(projectId, EVENING, { send: mail.send });
@@ -375,11 +451,11 @@ describe('the before-and-after comparison', () => {
     expect(later?.comparison.says).toBe(first?.comparison.says);
   });
 
-  it('appears in the weekly report as part 7', async () => {
+  it('appears in the weekly message', async () => {
     const projectId = await makeProject();
     await withProject(projectId, async (db) => {
       await funnelWithTraffic(db, { entered: 150, completed: 60 }, { entered: 150, completed: 90 });
-      await highIntentUser(db, 900);
+      await drawMap(db, new Date('2026-11-02T08:00:00Z'), []);
     });
 
     const mail = mailbox();

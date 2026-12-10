@@ -2578,3 +2578,32 @@ to the branch's estimate; one person's share is never shown as if they pay it.
 
 **The person page uses the internal user key in its URL.** The reveal form already
 carries it; it is a number with no meaning outside this database, not an identity.
+
+### 2026-12-10 · Messages from the map (M24)
+
+**The daily message is news, not a digest.** It goes only when a moment of "this week"
+or "today" is new since the last message (a key it did not carry, or a later `latest`).
+A long-running problem is listed under "still open" when there is news, never on its
+own. Settled decision [5] holds: one email a day, only on days with something to say,
+for founders without Slack or Discord.
+
+**A check with nothing new is not recorded.** The digest runs on every sweep from 18:00
+to 22:59 local. Recording an empty check would end the evening at 18:00, and a card
+that fails at 19:00 would wait a day. Only a sent message is recorded, with the moment
+keys it carried (migration 0024).
+
+**The weekly message always goes once a map exists.** "Nothing needs you this week"
+is information, and a weekly email that sometimes does not come reads as broken. Before
+the first map there is nothing to summarise, so nothing is sent and nothing recorded.
+
+**Messages carry no identity on any plan.** Headlines are the engine's (no names,
+emails, dates or money); people are counts. Names are behind the founder's sign-in,
+where the plan decides whether they show.
+
+**The landing page sells what is built, with no person in it** (founder's direction,
+10 December 2026). This replaces "The landing page sells the done-for-you audit"
+(2026-12-08) for everything about the service: the definition is now "a revenue-leak
+map for self-serve SaaS"; the steps are connect, see your journey, hear about it in
+time; "Remove us in one click" became "Masked by default", because no one from
+Dripmetric is a member of a project. The sourced hero, the research figures, the
+money-audit sample and the waitlist are unchanged.

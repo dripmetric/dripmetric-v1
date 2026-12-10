@@ -1,6 +1,6 @@
 Setting up Dripmetric means a few lines in your website and app, and a few on your server. A typical team product needs about 10–15 lines of code. Product events alone show where people stall before paying. On Stripe, a restricted, read-only key brings in your payments; on any other provider, one paid event from your billing webhook switches on the rest.
 
-Dripmetric is before launch, and on the done-for-you service we set this up with you. The install steps for your stack and your project keys (`pk_live_…` for the browser, a secret key for the server) come with your invite. [Join the waitlist](https://dripmetric.com/#waitlist).
+Dripmetric is before launch. The install steps for your stack and your project keys (`pk_live_…` for the browser, a secret key for the server) come with your invite. [Join the waitlist](https://dripmetric.com/#waitlist).
 
 ## 1. What to send, and from where {#overview}
 

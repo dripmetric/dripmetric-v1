@@ -2,16 +2,18 @@
  * The landing page's facts, as data.
  *
  * One source for everything that appears in more than one place — the page, the
- * JSON-LD and the checks — so they cannot drift apart. The page sells the done-for-you
- * service described in the landing-page guide (8 Dec 2026) and docs/build-plan.md
- * (M14–M19). Every product claim below names the milestone that built it, and every
- * outside figure names who published it and links the page it came from. When a fact
- * changes, change it here, then update content/index.body.md and run `pnpm site:markdown`.
+ * JSON-LD and the checks — so they cannot drift apart. The page sells the product as
+ * it is built: analytical only, no person in the loop (founder's call, 10 Dec 2026;
+ * docs/decisions.md, "Analytical only"). Every product claim below names the milestone
+ * that built it, and every outside figure names who published it and links the page it
+ * came from. When a fact changes, change it here, then update content/index.body.md and
+ * run `pnpm site:markdown`.
  *
  * Words the page never uses (the guide, "Claims we can and cannot make"): "we fix",
  * "we recover", a recovery percentage, "real-time", "AI-powered", "proven", a compliance
- * badge. The client approves every change, so the verbs are see, find, show, measure and
- * work with you.
+ * badge, and nothing that promises a person: no "done-for-you", no "we work with you",
+ * no report "read by a person". The founder makes every change, so the verbs are see,
+ * find, show, measure and tell.
  */
 import inventory from '../../content/inventory.json';
 
@@ -40,7 +42,7 @@ export const SITE = {
       ? ''
       : `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/api/waitlist`),
   /** The date the home page was last reviewed against the guide and the code. */
-  updated: '2026-12-08',
+  updated: '2026-12-10',
 } as const;
 
 /**
@@ -48,16 +50,16 @@ export const SITE = {
  * llms.txt all start from it, because an answer engine describes a product the way the
  * product most consistently describes itself (apps/site/LAUNCH.md §4).
  */
-export const DEFINITION = 'Dripmetric is a done-for-you revenue-leak audit for self-serve SaaS.';
+export const DEFINITION = 'Dripmetric is a revenue-leak map for self-serve SaaS.';
 
 /** What it does, in one sentence after the definition. Same words everywhere. */
 export const DEFINITION_MORE =
-  'It reads your product’s events and your Stripe account, read-only, finds where likely buyers and payments slip away between a first visit and a renewal, puts a number on each leak, and works with you every month to stop it.';
+  'It reads your product’s events and your Stripe account, read-only, draws your real journey from first visit to renewal, marks where people get stuck or payments fail, puts a number on each leak, and tells you when something needs you.';
 
 /**
  * The one action on the site, worded the same everywhere it appears. It opens the
- * waitlist form: invitations go out in small groups, and the audit is set up with each
- * founder once invited (the guide's handoff checklist, decision "the ask").
+ * waitlist form: invitations go out in small groups, and the money audit (M16) is the
+ * first page an invited founder sees once their Stripe history is in.
  */
 export const CTA_LABEL = 'Get your free money audit';
 
@@ -156,31 +158,31 @@ export interface Step {
 }
 
 /**
- * How the service runs, from the founder's side. Only the first step needs them.
+ * How it runs, from the founder's side. Only the first step needs them.
  *  - setup: event matching (M5), the builder prompt (M12), the setup kit (M16), the
  *    Stripe connector with a 90-day backfill (M15);
- *  - the audit: the money audit (M16), the full audit after about a week of events;
- *  - every month: recommendations and before-and-after proof (M18), the monthly report
- *    read by a person before it is sent (M19).
+ *  - the map: the journey engine and its map (M20, M21, M23), the money audit (M16);
+ *  - in time: moments (M22), the daily message on news only and the weekly message
+ *    every Monday (M24).
  */
 export const STEPS: Step[] = [
   {
     id: 'setup',
     when: 'Day one',
-    title: 'We set it up.',
+    title: 'Connect it in minutes.',
     body: 'You paste one snippet, or give your AI app builder a prompt we write. You add a read-only Stripe key. Your last 90 days of payments arrive the same day.',
   },
   {
-    id: 'audit',
+    id: 'map',
     when: 'Week one',
-    title: 'We show you the money.',
-    body: 'One page: what you lost or put at risk in the last 30 and 90 days, by cause, at your real prices, with the sum beside every number.',
+    title: 'See your journey.',
+    body: 'Your own steps, left to right, from where visitors come from to who pays and who leaves. Each step is marked fine, worse than usual, or too few to tell, with the money at stake beside it.',
   },
   {
-    id: 'monthly',
-    when: 'Every month',
-    title: 'We work on it with you.',
-    body: 'One change per leak, approved by you. We measure what happened and send you a report a person has read.',
+    id: 'in-time',
+    when: 'From then on',
+    title: 'Hear about it in time.',
+    body: 'A short message in the evening only when something new needs you, and a summary every Monday. Each one links to the place on the map and the people there.',
   },
 ];
 
@@ -235,49 +237,48 @@ export interface Feature {
 }
 
 /**
- * What a client receives each month (the guide, section 4), built and tested:
- *  - the report: monthly report and share link (M19);
- *  - told in time: the leak engine (M8) and the operator's alerts (M10);
- *  - a change you approve: recommendations (M18);
- *  - honest proof: before-and-after measurement, "too few to tell" (M18);
- *  - tracking health (M11).
- * "Told in time" says WE hear about it: in the service the operator gets the alerts and
- * the client gets the report (docs/build-plan.md, M14 step 7).
+ * What a founder holds once it runs, built and tested:
+ *  - the map: the journey engine and the map page (M20, M21, M23);
+ *  - told in time: moments (M22) and the daily and weekly messages (M24);
+ *  - down to the person: the place and person pages, masked on the free level (M23);
+ *  - honest numbers: each step against its own history, "too few to tell" (M21);
+ *  - tracking health (M11), which the map and the messages put first (M22).
+ * The first is drawn as the largest tile, with the parts of the map listed in it.
  */
 export const FEATURES: Feature[] = [
   {
-    id: 'report',
-    title: 'The monthly report.',
-    body: 'Read by a person before it reaches you, with a link you can forward to a cofounder or investor.',
+    id: 'map',
+    title: 'One map of your product.',
+    body: 'Your real steps, from the first visit to the renewal, with the stuck people and the money marked on it.',
   },
   {
     id: 'in-time',
     title: 'Told in time.',
-    body: 'When a likely buyer stalls or a card fails, we hear about it while there is still time to act.',
+    body: 'When a card fails, a step gets worse or a likely buyer stalls, you hear about it by the next evening.',
   },
   {
-    id: 'change',
-    title: 'A change you approve.',
-    body: 'The words, the setting, or the prompt for your builder. Nothing changes until you say yes.',
+    id: 'person',
+    title: 'Down to the person.',
+    body: 'Open any place on the map and see who is there and how long they have waited. On the free level, as anonymous tags.',
   },
   {
-    id: 'proof',
-    title: 'Honest proof.',
-    body: 'Before and after, compared fairly. When there are too few people to tell, we say so.',
+    id: 'honest',
+    title: 'Honest numbers.',
+    body: 'Each step is compared with its own history. When there are too few people to tell, the map says so in grey.',
   },
   {
     id: 'health',
     title: 'Tracking you can trust.',
-    body: 'If your tracking breaks, we tell you. Silence never reads as good news.',
+    body: 'If your tracking breaks, that comes first. Silence never reads as good news.',
   },
 ];
 
 /**
  * The answer to "is it safe to give them my Stripe?", before it is asked. Each line is
  * enforced by the product (the guide, "Trust and proof"; docs/security.md §3–4):
- * restricted keys only, a full secret key refused before it is stored (M15); the client
- * is owner and the operator a member they can remove (M17); no feature sends anything
- * to a client's users; the formula beside every figure (M16, M19).
+ * restricted keys only, a full secret key refused before it is stored (M15); identity
+ * masked on the free level, server-side (M3, M23); no feature sends anything to a
+ * client's users; the formula beside every figure (M16, M21).
  */
 export const TRUST: Feature[] = [
   {
@@ -286,9 +287,9 @@ export const TRUST: Feature[] = [
     body: 'Your Stripe key can read payments. It cannot charge, refund or change anything, and you can revoke it in Stripe at any time.',
   },
   {
-    id: 'yours',
-    title: 'Yours.',
-    body: 'You own the project. Remove us in one click, at any time.',
+    id: 'masked',
+    title: 'Masked by default.',
+    body: 'On the free level your customers are anonymous tags. Names and emails never reach the page or a message.',
   },
   {
     id: 'hands-off',

@@ -11,11 +11,11 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M10.7 12.3 20 3M16 7l3 3M14 9l2 2" />
     </>
   ),
-  // A house: the project is the client's.
-  yours: (
+  // A face behind a mask: identities stay hidden on the free level.
+  masked: (
     <>
-      <path d="M3 10.5 12 3l9 7.5" />
-      <path d="M5.5 9v11h13V9" />
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3.5 10h17M8 10v2.5M16 10v2.5" />
     </>
   ),
   // A closed envelope, struck through.

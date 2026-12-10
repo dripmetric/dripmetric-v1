@@ -54,9 +54,9 @@ export interface ArticleMeta {
 export const ARTICLES: Record<ArticleId, ArticleMeta> = {
   about: {
     id: 'about',
-    metaTitle: 'About Dripmetric — a done-for-you revenue-leak audit for SaaS',
+    metaTitle: 'About Dripmetric — a revenue-leak map for self-serve SaaS',
     description:
-      'Dripmetric is a done-for-you revenue-leak audit for self-serve SaaS on Stripe. What it does and never does, who it is for, and where it stands today.',
+      'Dripmetric is a revenue-leak map for self-serve SaaS on Stripe. What it does and never does, who it is for, and where it stands today.',
     kicker: 'About',
     schemaType: 'AboutPage',
     published: '2026-11-25',
@@ -118,7 +118,7 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     published: '2026-11-08',
     related: ['leaks', 'buying-intent', 'trial-to-paid'],
     cta: {
-      title: 'We do the setup with you',
+      title: 'Setup takes minutes',
       body: 'Join the waitlist. Your invite brings your keys, the exact lines for your stack and a prompt for your AI builder.',
     },
   },
@@ -156,7 +156,7 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     id: 'compare',
     metaTitle: 'Dripmetric compared: PostHog and other analytics tools',
     description:
-      'How Dripmetric, a done-for-you revenue-leak audit for self-serve SaaS, differs from product analytics tools. Dated, sourced comparisons, and when to use both.',
+      'How Dripmetric, a revenue-leak map for self-serve SaaS, differs from product analytics tools. Dated, sourced comparisons, and when to use both.',
     kicker: 'Compare',
     schemaType: 'CollectionPage',
     published: '2026-11-25',
@@ -164,7 +164,7 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     related: [],
     cta: {
       title: 'Keep your analytics. Add the money questions.',
-      body: 'We read your product and payment data together, and work on the cause with you.',
+      body: 'Dripmetric reads your product and payment data together, and maps where the money goes.',
     },
   },
   posthog: {
@@ -172,14 +172,14 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     hub: 'compare',
     metaTitle: 'Dripmetric vs PostHog: revenue leaks or all-in-one analytics?',
     description:
-      'PostHog is a product platform you run yourself; Dripmetric finds where your SaaS loses money and works on it with you. A fair, dated comparison.',
+      'PostHog is a product platform you build reports in yourself; Dripmetric maps where your SaaS loses money and who is stuck. A fair, dated comparison.',
     kicker: 'Compare',
     schemaType: 'TechArticle',
     published: '2026-11-08',
     related: ['leaks', 'trial-to-paid', 'docs'],
     cta: {
       title: 'Keep your analytics. Add the money questions.',
-      body: 'We read your product and payment data together, and work on the cause with you.',
+      body: 'Dripmetric reads your product and payment data together, and maps where the money goes.',
     },
   },
 };

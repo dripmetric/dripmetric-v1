@@ -4,9 +4,9 @@ Canonical: [About Dripmetric](https://dripmetric.com/about)
 
 Locale: en
 
-Purpose: What Dripmetric is (a done-for-you revenue-leak audit) and is not, who it is for, where it stands before launch (waitlist; the audit and free level cost nothing) and how to reach it
+Purpose: What Dripmetric is (a revenue-leak map) and is not, who it is for, where it stands before launch (waitlist; the audit and free level cost nothing) and how to reach it
 
-Content updated: 2026-12-08
+Content updated: 2026-12-10
 
 Source revision: site-2026-12-08
 
@@ -14,18 +14,19 @@ Maintenance owner: Dripmetric (hello@dripmetric.com)
 
 [Topic map](https://dripmetric.com/llm/topics/product.md) · [Complete scoped map](https://dripmetric.com/sitemap.md)
 
-**Dripmetric is a done-for-you revenue-leak audit for self-serve SaaS.** It reads your product's events and your Stripe account, read-only, finds where likely buyers and payments slip away between a first visit and a renewal, puts a number on each leak, and works with you every month to stop it.
+**Dripmetric is a revenue-leak map for self-serve SaaS.** It reads your product's events and your Stripe account, read-only, draws your real journey from first visit to renewal, marks where people get stuck or payments fail, puts a number on each leak, and tells you when something needs you.
 
 ## What Dripmetric does {#what}
 
-- **Sets it up with you.** One snippet, or a prompt for your AI app builder, and a restricted, read-only Stripe key. Your last 90 days of payments arrive the same day.
+- **Connects in minutes.** One snippet, or a prompt for your AI app builder, and a restricted, read-only Stripe key. Your last 90 days of payments arrive the same day.
+- **Draws your journey as one map.** Your own steps, left to right, from where visitors come from to who pays, renews or cancels. Each step is marked fine, worse than its own history, or too few to tell, and never by colour alone.
 - **Puts a number on each leak.** A money audit of what was lost or put at risk in the last 30 and 90 days, by cause, at your real prices, with the sum beside every number. See [the nine revenue leaks](https://dripmetric.com/leaks).
-- **Knows who is closest to buying.** Every tracked user gets a buying-intent score from 0 to 100, so the work starts with the people most likely to pay. See [what a buying-intent (PQL) score is](https://dripmetric.com/buying-intent).
-- **Works on it with you every month.** One change per leak, approved by you, measured before and after, and a monthly report a person has read before it reaches you.
+- **Knows who is closest to buying.** Every tracked user gets a buying-intent score from 0 to 100, so you can start with the people most likely to pay. See [what a buying-intent (PQL) score is](https://dripmetric.com/buying-intent).
+- **Tells you in time.** A short message in the evening only when something new needs you (a card failed, a step got worse, a likely buyer stalled), and a summary every Monday. Each one links to the place on the map and the people there.
 
 ## What Dripmetric is not {#not}
 
-- **Not an email or drip-campaign tool.** It never emails, messages or contacts the people who use your product. Reports come to you.
+- **Not an email or drip-campaign tool.** It never emails, messages or contacts the people who use your product. Messages come to you.
 - **Not able to move your money.** It reads Stripe with a restricted, read-only key and refuses a full secret key, so it cannot charge, refund or change a setting. See [what Dripmetric reads from Stripe, and why](https://dripmetric.com/security).
 - **Not a general product analytics platform.** It has no session replay, feature flags, experiments or surveys. See [how Dripmetric compares](https://dripmetric.com/compare).
 
@@ -35,7 +36,7 @@ Self-serve SaaS on Stripe making between $1,000 and $50,000 a month, where custo
 
 ## Where it stands today {#status}
 
-Dripmetric is before launch. Founders are invited in small groups from the [waitlist](https://dripmetric.com/#waitlist), and the money audit is set up with each founder once invited. The audit is free, and so is the free level, which shows where you leak and how much. Prices for the monthly service are published at launch.
+Dripmetric is before launch. Founders are invited in small groups from the [waitlist](https://dripmetric.com/#waitlist), and an invite brings everything needed to connect. The money audit is free, and so is the free level, which shows the map with anonymous tags in place of names. Prices for the paid plans are published at launch.
 
 ## Contact {#contact}
 

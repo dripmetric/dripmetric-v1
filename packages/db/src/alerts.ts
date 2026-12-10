@@ -588,7 +588,7 @@ export async function unsubscribeByToken(db: ScopedDb, token: string, now: Date)
  */
 export async function reportAlreadySent(
   db: ScopedDb,
-  kind: 'weekly' | 'digest' | 'monthly',
+  kind: 'weekly' | 'digest',
   periodKey: string,
 ): Promise<boolean> {
   const row = await db.maybeOne(
@@ -601,16 +601,21 @@ export async function reportAlreadySent(
 export async function recordReportRun(
   db: ScopedDb,
   input: {
-    kind: 'weekly' | 'digest' | 'monthly';
+    kind: 'weekly' | 'digest';
     periodKey: string;
     recipients: number;
     subject: string;
     skippedBecause: string | null;
+    /** The job's `now`, so "new since the last message" compares like with like. */
+    sentAt?: Date;
+    /** The journey moments this message mentioned (M24). */
+    momentKeys?: readonly string[];
   },
 ): Promise<boolean> {
   const row = await db.maybeOne<{ id: string }>(
-    `INSERT INTO report_runs (project_id, kind, period_key, recipients, subject, skipped_because)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO report_runs (project_id, kind, period_key, recipients, subject, skipped_because,
+                              sent_at, moment_keys)
+     VALUES ($1, $2, $3, $4, $5, $6, coalesce($7, now()), $8)
      ON CONFLICT (project_id, kind, period_key) DO NOTHING
      RETURNING id`,
     [
@@ -620,7 +625,23 @@ export async function recordReportRun(
       input.recipients,
       input.subject.slice(0, 500),
       input.skippedBecause,
+      input.sentAt ?? null,
+      [...(input.momentKeys ?? [])],
     ],
   );
   return row !== null;
+}
+
+/**
+ * The last daily message that actually went to someone, and what it mentioned (M24).
+ * Null before the first one.
+ */
+export async function lastDailyMessage(db: ScopedDb): Promise<{ at: Date; keys: string[] } | null> {
+  const row = await db.maybeOne<{ sent_at: Date; moment_keys: string[] }>(
+    `SELECT sent_at, moment_keys FROM report_runs
+      WHERE project_id = $1 AND kind = 'digest' AND recipients > 0
+      ORDER BY sent_at DESC, id DESC LIMIT 1`,
+    [db.projectId],
+  );
+  return row === null ? null : { at: row.sent_at, keys: row.moment_keys };
 }

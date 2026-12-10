@@ -1,48 +1,43 @@
 import {
-  alertFeed,
   changeWindowCounts,
-  coverageFacts,
   currentProject,
   entitlements,
+  lastDailyMessage,
   limitOf,
   listChanges,
+  readJourney,
   recordReportRun,
   reportAlreadySent,
   reportRecipients,
-  stepTrendRows,
   storeChangeResult,
   withProject,
+  type JourneyView,
   type ScopedDb,
 } from '@dripmetric/db';
 import {
   compareChange,
-  coverage,
-  digest,
+  dailyMessage,
   equalWindows,
   localDayKey,
   localHour,
   localWeekday,
-  weeklyReport,
+  paybackLine,
+  weeklyMessage,
   type ChangeComparison,
-  type LeakType,
-  type WeeklyReportFacts,
-  type WorstStepFact,
+  type MessageMoment,
 } from '@dripmetric/engine';
-import { currentFunnelReport } from '../funnel/aggregate.js';
-import { trackingProblems } from '../health/run.js';
-import { intentSummary } from '../intent/state.js';
-import { leakSummary } from '../leaks/sweeps.js';
 
 /**
- * The weekly leak report, the daily digest and the Changes comparison (brief §9).
+ * The weekly message, the daily message and the Changes comparison (brief §9, M24).
  *
- * All three are jobs rather than request handlers, and all three take `now`, because
- * all three are about the founder's own clock: Monday morning in their timezone, one
- * digest a day in their timezone, and equal windows either side of a change.
+ * Both messages are built from the journey engine's ranked moments and link into the
+ * map (message first, then map, then person). All three are jobs, and all take `now`,
+ * because all are about the founder's own clock: Monday morning in their time zone,
+ * one message a day in their time zone, and equal windows either side of a change.
  *
  * Sending is injected. The worker passes a Resend-backed sender, the dev preview
- * route passes one that renders to the page, and tests pass a recorder — so no test
- * ever calls a paid API (CLAUDE.md rule 3).
+ * route renders to the page, and tests pass a recorder, so no test ever calls a paid
+ * API (CLAUDE.md rule 3).
  */
 
 export interface OutgoingEmail {
@@ -57,180 +52,84 @@ export type SendEmail = (email: OutgoingEmail) => Promise<void>;
 /** Brief §9: "Monday morning in the founder's timezone." */
 export const REPORT_WEEKDAY = 1;
 export const REPORT_HOUR = 8;
-/** Brief §9: the digest goes out once a day, in the evening, if there was anything. */
+/** Brief §9: the daily email goes out once a day, in the evening, if there is news. */
 export const DIGEST_HOUR = 18;
+/** Brief §12: quiet hours start at 22:00, so news after then waits for tomorrow. */
+export const DIGEST_LAST_HOUR = 22;
 
-// --- The facts the report is built from ------------------------------------
+// --- Building the messages ------------------------------------------------------
+
+function messageMoments(view: JourneyView): MessageMoment[] {
+  return view.moments.map((m) => ({
+    key: m.key,
+    nodeKey: m.nodeKey,
+    latest: m.latest,
+    urgency: m.urgency,
+    certainty: m.certainty,
+    headline: m.headline,
+    money: m.money,
+  }));
+}
 
 /**
- * Loads a week of facts.
- *
- * Reads only, and sequential: a `ScopedDb` is one client in one transaction, so
- * `Promise.all` over these would be sequential anyway and deprecated besides.
+ * The weekly message for one project at `now`, or null before the first map.
+ * Exported for the dev preview, which shows exactly what Monday would send.
  */
-export async function weeklyReportFacts(
+export async function buildWeeklyMessage(
   db: ScopedDb,
   now: Date,
-  options: { dashboardUrl?: string | null; unsubscribeUrl?: string | null } = {},
-): Promise<WeeklyReportFacts> {
+  options: { appUrl?: string | null; unsubscribeUrl?: string | null } = {},
+) {
   const project = await currentProject(db);
+  const view = await readJourney(db);
+  if (view === null) return null;
+
   const plan = await entitlements(db);
-  const leaks = await leakSummary(db, now);
-  const intent = await intentSummary(db, now);
-  const funnel = await currentFunnelReport(db, now);
-  const changes = await listChanges(db);
-  const facts = await coverageFacts(db);
-
-  const countOf = (type: LeakType): number =>
-    leaks.byType.find((entry) => entry.type === type)?.firedThisWeek ?? 0;
-
-  /*
-   * Part 5: tracking health, "only when something is broken".
-   *
-   * Two sources, in order of what a founder should act on first. A tracking FINDING
-   * (M11) is something that broke — an event that stopped arriving, a property that
-   * changed type — and comes with its own sentence that blames the tracking rather
-   * than the users. A switched-off metric is weaker: nothing broke, an event was
-   * never wired.
-   *
-   * Only once the project has activity, and capped at three. A project that has never
-   * sent an event has nothing broken; it is simply not set up, and it has a setup
-   * screen for that. Without the gate `empty` would never be true and a brand-new
-   * project would get a weekly email saying nothing happened.
-   */
-  const hasActivity = funnel.signedUp > 0 || intent.users > 0;
-  const broken = await trackingProblems(db);
-  const trackingProblems_ = hasActivity
-    ? [
-        ...broken,
-        ...coverage(facts).switchedOff.map((off) => `${off.metric} is off: ${off.because}`),
-      ].slice(0, 3)
-    : [];
-
-  return {
-    projectName: project.name,
-    dashboardUrl: options.dashboardUrl ?? null,
-    unsubscribeUrl: options.unsubscribeUrl ?? null,
-    listPriceAmount: project.settings.listPriceAmount,
-    listPriceCurrency: project.settings.listPriceCurrency,
-
-    highIntentDidntPayThisWeek: intent.didntPay.pastWindow + intent.didntPay.insideWindow,
-    highIntentUsers: intent.bands.high,
-    didntPayPastWindow: intent.didntPay.pastWindow,
-    didntPayRevenue: intent.didntPay.potentialRevenue,
-    didntPayNote: intent.didntPay.note,
-
-    worstStep: await worstStepFact(db, funnel, now),
-
-    lastMomentDrops: countOf('last-moment-drop'),
-    payersGoingQuiet: countOf('payer-going-quiet'),
-    onboardingStalls: countOf('onboarding-stall'),
-
-    trackingProblems: trackingProblems_,
-
-    /*
-     * Part 6, the locked insight.
-     *
-     * The signal is the one the most high-intent non-payers share. It is a count on
-     * Free and a count on paid — what the gate withholds is WHO, which is the reveal
-     * the dashboard sells, so the report tells the truth either way and only the
-     * closing line differs.
-     */
-    sharedSignal: await sharedSignalFact(db),
-    insightLocked: !limitOf(plan, 'reveal_allowance') && plan.planCode === 'free',
-
-    lastChange: await lastChangeFact(db, changes, now, limitOf(plan, 'change_window_days_max')),
-  };
-}
-
-/** Part 2: the worst step, its drop-off and the move against last week. */
-async function worstStepFact(
-  db: ScopedDb,
-  funnel: Awaited<ReturnType<typeof currentFunnelReport>>,
-  now: Date,
-): Promise<WorstStepFact | null> {
-  // The highlighted step if the engine picked one, else the worst drop-off.
-  const highlighted = funnel.steps.find((step) => step.stepId === funnel.highlightedStepId);
-  const worst = highlighted ?? [...funnel.steps].sort(byDropOff)[0];
-  if (!worst || worst.dropOffRate === null || worst.entered === 0) return null;
-
-  // Last week's rate for the same step, from the 8-week trend.
-  const trend = await stepTrendRows(db, now, 3);
-  const mine = trend
-    .filter((row) => row.stepId === worst.stepId && row.entered > 0)
-    .sort((a, b) => (a.weekStart < b.weekStart ? 1 : -1));
-  const previous = mine[1];
-
-  return {
-    label: worst.label,
-    position: worst.position,
-    entered: worst.entered,
-    dropped: worst.droppedOff,
-    dropRate: worst.dropOffRate,
-    previousDropRate:
-      previous === undefined || previous.entered === 0
-        ? null
-        : (previous.entered - previous.completed) / previous.entered,
-    because:
-      worst.highlight.says === ''
-        ? 'More people drop out here than at any other step.'
-        : worst.highlight.says,
-  };
-}
-
-function byDropOff(
-  a: { dropOffRate: number | null; droppedOff: number },
-  b: { dropOffRate: number | null; droppedOff: number },
-): number {
-  // By how many people are lost, not by rate: a 90% drop-off over 10 users is not
-  // the biggest leak in a funnel where another step loses 400 of 1,000.
-  return b.droppedOff - a.droppedOff;
-}
-
-/** Part 6: the signal the most high-intent non-payers have in common. */
-async function sharedSignalFact(db: ScopedDb): Promise<{ label: string; users: number } | null> {
-  /*
-   * One row per signal column, counted over the people who matter.
-   *
-   * The columns are the intent engine's own booleans, so this cannot drift from the
-   * points table: a signal that is not stored cannot be reported.
-   */
-  const row = await db.maybeOne<{ signal: string; users: string }>(
-    `WITH candidates AS (
-       SELECT s.*
-         FROM intent_state s
-         JOIN end_users u ON u.project_id = s.project_id AND u.user_key = s.user_key
-        WHERE s.project_id = $1
-          AND s.peak_score >= 60
-          AND u.paid_at IS NULL
-          AND u.deleted_at IS NULL AND NOT u.internal AND NOT u.opted_out
-     )
-     SELECT signal, users FROM (
-       SELECT 'read your pricing page closely' AS signal,
-              count(*) FILTER (WHERE pricing_deliberation) AS users FROM candidates
-       UNION ALL
-       SELECT 'started checkout and stopped',
-              count(*) FILTER (WHERE checkout_started) FROM candidates
-       UNION ALL
-       SELECT 'hit a limit of their plan',
-              count(*) FILTER (WHERE plan_limit_or_paywall) FROM candidates
-       UNION ALL
-       SELECT 'invited a teammate',
-              count(*) FILTER (WHERE invite_sent) FROM candidates
-       UNION ALL
-       SELECT 'connected an integration or imported data',
-              count(*) FILTER (WHERE integration_or_import) FROM candidates
-     ) counted
-      WHERE users > 1
-      ORDER BY users DESC
-      LIMIT 1`,
-    [db.projectId],
+  const change = await lastChangeFact(
+    db,
+    await listChanges(db),
+    now,
+    limitOf(plan, 'change_window_days_max'),
   );
+  const atRisk = view.moments.filter((m) => m.urgency >= 2).reduce((sum, m) => sum + m.people, 0);
+  const price = project.settings.listPriceAmount ?? null;
+  const currency = project.settings.listPriceCurrency ?? 'usd';
 
-  return row === null ? null : { label: row.signal, users: Number(row.users) };
+  return weeklyMessage({
+    projectName: project.name,
+    weekLabel: localDayKey(now, project.timezone),
+    summary: view.summary,
+    moments: messageMoments(view),
+    steps: view.nodes
+      .filter((n) => n.kind === 'step' || n.kind === 'paid')
+      .map((n) => ({ label: n.label, health: n.health, severity: n.severity, reason: n.reason })),
+    change: change === null ? null : { note: change.note, says: change.comparison.says },
+    payback: plan.planCode === 'free' ? paybackLine(price, currency, atRisk) : null,
+    mapUrl: mapUrl(options.appUrl, project.publicId),
+    unsubscribeUrl: options.unsubscribeUrl ?? null,
+  });
 }
 
-/** Part 7: how the founder's last change is doing. */
+/** Today's message for one project, or null when nothing new needs the founder. */
+export async function buildDailyMessage(
+  db: ScopedDb,
+  now: Date,
+  options: { appUrl?: string | null; unsubscribeUrl?: string | null } = {},
+) {
+  const project = await currentProject(db);
+  const view = await readJourney(db);
+  if (view === null) return null;
+  return dailyMessage({
+    projectName: project.name,
+    dayLabel: localDayKey(now, project.timezone),
+    moments: messageMoments(view),
+    lastSent: await lastDailyMessage(db),
+    mapUrl: mapUrl(options.appUrl, project.publicId),
+    unsubscribeUrl: options.unsubscribeUrl ?? null,
+  });
+}
+
+/** How the founder's last change is doing, for the weekly message. */
 async function lastChangeFact(
   db: ScopedDb,
   changes: Awaited<ReturnType<typeof listChanges>>,
@@ -308,12 +207,15 @@ export interface ReportRunResult {
 }
 
 /**
- * The weekly report, if it is Monday morning where the founder is.
+ * The weekly message, if it is Monday morning where the founder is.
  *
  * The job runs hourly for every project and asks this question per project, because
  * one cron cannot be Monday 08:00 in forty timezones. `report_runs` carries the
  * founder's own local date as the period key, and its unique index is what stops a
  * founder in Auckland getting two.
+ *
+ * Sent every week once there is a map (M24): a quiet week is still the week's
+ * numbers, and "nothing needs you" is worth knowing.
  */
 export async function runWeeklyReport(
   projectId: number,
@@ -336,45 +238,27 @@ export async function runWeeklyReport(
 
       const periodKey = localDayKey(now, project.timezone);
       if (await reportAlreadySent(db, 'weekly', periodKey)) {
-        return skip(`This week's report already went out (${periodKey}).`);
+        return skip(`This week's message already went out (${periodKey}).`);
       }
 
-      const recipients = await reportRecipients(db);
-      const wanted = recipients.filter((person) => person.weeklyReport);
-
-      const facts = await weeklyReportFacts(db, now, {
-        dashboardUrl: dashboardUrl(options.appUrl, project.publicId),
-      });
-      const report = weeklyReport(facts);
-
-      /*
-       * A week with nothing in it gets no email.
-       *
-       * "Readable in 30 seconds" is not the only requirement; a Monday email that
-       * says "nothing happened" every week is how a founder learns to filter us.
-       * The run is still recorded, so the skip is visible rather than silent.
-       */
-      if (report.empty) {
-        await recordReportRun(db, {
-          kind: 'weekly',
-          periodKey,
-          recipients: 0,
-          subject: report.subject,
-          skippedBecause: 'Nothing worth reporting this week.',
-        });
-        return skip('Nothing worth reporting this week.');
+      const built = await buildWeeklyMessage(db, now, { appUrl: options.appUrl ?? null });
+      if (built === null) {
+        // Not recorded: the map may be drawn later this morning, and then it goes.
+        return skip('There is no map yet, so there is nothing to report.');
       }
 
+      const wanted = (await reportRecipients(db)).filter((person) => person.weeklyReport);
       for (const person of wanted) {
-        const withLink = weeklyReport({
-          ...facts,
+        const message = await buildWeeklyMessage(db, now, {
+          appUrl: options.appUrl ?? null,
           unsubscribeUrl: unsubscribeUrl(options.appUrl, project.publicId, person.unsubscribeToken),
         });
+        if (message === null) continue;
         await options.send({
           to: person.email,
-          subject: withLink.subject,
-          text: withLink.text,
-          html: withLink.html,
+          subject: message.subject,
+          text: message.text,
+          html: message.html,
         });
       }
 
@@ -382,26 +266,24 @@ export async function runWeeklyReport(
         kind: 'weekly',
         periodKey,
         recipients: wanted.length,
-        subject: report.subject,
+        subject: built.subject,
         skippedBecause: null,
+        sentAt: now,
+        momentKeys: built.momentKeys,
       });
-
-      return {
-        ran: true,
-        why: 'Sent.',
-        recipients: wanted.length,
-        subject: report.subject,
-      };
+      return { ran: true, why: 'Sent.', recipients: wanted.length, subject: built.subject };
     },
     { worker: true },
   );
 }
 
 /**
- * The daily digest, for founders with neither chat app (brief §9).
+ * The daily message: at most one a day, in the evening, and only when something new
+ * needs the founder (M24). For founders with neither chat app (brief §9); a project
+ * with Slack or Discord gets instant alerts instead.
  *
- * "only on days with alerts" — so a quiet day sends nothing, and the engine's
- * `digest()` returns null for it rather than this job deciding separately.
+ * A day with no news records nothing, so the hourly sweep keeps looking until the
+ * quiet hours: a card that fails at 19:00 is in that evening's message.
  */
 export async function runDailyDigest(
   projectId: number,
@@ -418,45 +300,33 @@ export async function runDailyDigest(
       ) {
         return skip('This project has a chat app, so it gets instant alerts instead.');
       }
-      if (options.force !== true && localHour(now, project.timezone) < DIGEST_HOUR) {
-        return skip('Too early in the day there.');
+      if (options.force !== true) {
+        const hour = localHour(now, project.timezone);
+        if (hour < DIGEST_HOUR) return skip('Too early in the day there.');
+        if (hour >= DIGEST_LAST_HOUR) return skip('Quiet hours there; news waits for tomorrow.');
       }
 
       const periodKey = localDayKey(now, project.timezone);
       if (await reportAlreadySent(db, 'digest', periodKey)) {
-        return skip(`Today's digest already went out (${periodKey}).`);
+        return skip(`Today's message already went out (${periodKey}).`);
       }
 
-      const feed = await alertFeed(db, now, { limit: 100 });
-      const today = feed.filter((alert) => alert.when === 'today');
-
-      const built = digest({
-        projectName: project.name,
-        dayLabel: periodKey,
-        items: today.map((alert) => ({
-          leakType: alert.leakType as LeakType,
-          says: alert.says,
-          when: alert.when,
-        })),
-        overCap: today.filter((alert) => alert.because.includes('daily limit')).length,
-        dashboardUrl: dashboardUrl(options.appUrl, project.publicId),
-        unsubscribeUrl: null,
-      });
-
-      if (built === null) {
-        await recordReportRun(db, {
-          kind: 'digest',
-          periodKey,
-          recipients: 0,
-          subject: '',
-          skippedBecause: 'No alerts today.',
-        });
-        return skip('No alerts today.');
-      }
+      const built = await buildDailyMessage(db, now, { appUrl: options.appUrl ?? null });
+      if (built === null) return skip('Nothing new needs you today.');
 
       const recipients = (await reportRecipients(db)).filter((person) => person.dailyDigest);
       for (const person of recipients) {
-        await options.send({ to: person.email, subject: built.subject, text: built.text });
+        const message = await buildDailyMessage(db, now, {
+          appUrl: options.appUrl ?? null,
+          unsubscribeUrl: unsubscribeUrl(options.appUrl, project.publicId, person.unsubscribeToken),
+        });
+        if (message === null) continue;
+        await options.send({
+          to: person.email,
+          subject: message.subject,
+          text: message.text,
+          html: message.html,
+        });
       }
 
       await recordReportRun(db, {
@@ -465,8 +335,9 @@ export async function runDailyDigest(
         recipients: recipients.length,
         subject: built.subject,
         skippedBecause: null,
+        sentAt: now,
+        momentKeys: built.momentKeys,
       });
-
       return { ran: true, why: 'Sent.', recipients: recipients.length, subject: built.subject };
     },
     { worker: true },
@@ -477,10 +348,8 @@ function skip(why: string): ReportRunResult {
   return { ran: false, why, recipients: 0, subject: '' };
 }
 
-function dashboardUrl(appUrl: string | null | undefined, publicId: string): string | null {
-  return appUrl === null || appUrl === undefined
-    ? null
-    : `${appUrl}/projects/${publicId}/dashboard`;
+function mapUrl(appUrl: string | null | undefined, publicId: string): string | null {
+  return appUrl === null || appUrl === undefined ? null : `${appUrl}/projects/${publicId}/journey`;
 }
 
 function unsubscribeUrl(

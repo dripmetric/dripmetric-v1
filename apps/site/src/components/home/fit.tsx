@@ -1,5 +1,5 @@
 /**
- * Who the service is for, and who it is not for, said plainly (the guide, "Positioning"
+ * Who Dripmetric is for, and who it is not for, said plainly (the guide, "Positioning"
  * and §6 before launch). This is the section that becomes the price cards at launch;
  * until then no price, plan name or Offer markup appears anywhere (founder's call,
  * 18 Nov 2026). The revenue band is the guide's: from $1,000 to $50,000 a month.
@@ -43,8 +43,8 @@ export function Fit() {
           </div>
         </div>
         <p className="fit__also">
-          If it isn’t for you, we’ll say so before your audit. Prefer to look for yourself? The free
-          level shows where you leak and how much, at no cost.
+          Not sure? The free level shows where you leak and how much, at no cost, and the map says
+          when there are too few people to tell.
         </p>
       </div>
     </section>

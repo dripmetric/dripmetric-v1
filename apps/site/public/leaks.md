@@ -6,7 +6,7 @@ Locale: en
 
 Purpose: The nine kinds of revenue leak Dripmetric watches for, by stage, in plain terms; why they matter, with outside research; and what a leak is worth
 
-Content updated: 2026-12-08
+Content updated: 2026-12-10
 
 Source revision: site-2026-12-08
 
@@ -86,4 +86,4 @@ Not to start. Some leaks, such as an onboarding stall, work from product events 
 
 ### Does Dripmetric fix the leaks or contact my users?
 
-Dripmetric never contacts your users. It shows you where revenue leaks and what it is worth, and on the done-for-you service we work with you on one change per leak; nothing changes in your product until you approve it.
+Dripmetric never contacts your users. It shows you where revenue leaks, what it is worth and who is stuck there, and tells you when something new needs you; what to change in your product stays your call.

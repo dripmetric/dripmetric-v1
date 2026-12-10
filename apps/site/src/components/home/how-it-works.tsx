@@ -1,7 +1,7 @@
 import { AUDIT_SAMPLE, STEPS } from '@/content/site';
 
 /**
- * The page a client receives in step two, filled with SIMULATED numbers and labelled
+ * The money audit a founder opens in week one, filled with SIMULATED numbers and labelled
  * as such twice: in the corner and in the caption (CLAUDE.md rule 7; the guide, "Trust
  * and proof"). Its line labels and formulas are the money audit's own wording
  * (src/content/site.ts, AUDIT_SAMPLE), so it shows the real format without claiming a
@@ -52,10 +52,10 @@ function AuditSample() {
 }
 
 /**
- * The answer, step by step: what we do on day one, what you get in week one, and what
- * happens every month. Only the first step needs the founder (the guide, §3). The
- * timing is what the product does: Stripe history on the first day, the full audit
- * after about a week of product events.
+ * The answer, step by step: what the founder does on day one, what they see in week
+ * one, and what arrives from then on. Only the first step needs them (the guide, §3).
+ * The timing is what the product does: Stripe history on the first day, a map worth
+ * reading after about a week of product events, then the daily and weekly messages.
  */
 export function HowItWorks() {
   return (
@@ -67,7 +67,7 @@ export function HowItWorks() {
           </h2>
           <p className="lede">
             Analytics tools give you a dashboard and a weekend of setup. You wanted the answer:
-            where the money goes, and what to change.
+            where the money goes, and who is stuck right now.
           </p>
         </header>
         <div className="how">

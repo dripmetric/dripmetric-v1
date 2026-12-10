@@ -1,6 +1,6 @@
 # Dripmetric
 
-> Dripmetric is a done-for-you revenue-leak audit for self-serve SaaS. It reads a product's events and its Stripe account, read-only, finds where likely buyers and payments slip away between a first visit and a renewal (failed renewals, unpaid trials, abandoned checkouts, onboarding stalls), puts a number on each leak with the formula shown, and works with the founder every month on one approved change per leak, with a monthly report read by a person. It never contacts a client's users and cannot move money. It is before launch, with a waitlist; the money audit and the free level cost nothing, and prices for the monthly service are published at launch.
+> Dripmetric is a revenue-leak map for self-serve SaaS. It reads a product's events and its Stripe account, read-only, draws the journey from first visit to renewal as one map, marks where likely buyers and payments slip away (failed renewals, unpaid trials, abandoned checkouts, onboarding stalls), puts a number on each leak with the formula shown, and sends the founder a short message when something new needs them and a summary every Monday. It never contacts a client's users and cannot move money. It is before launch, with a waitlist; the money audit and the free level cost nothing, and prices for the paid plans are published at launch.
 
 Inventory scope: complete. Content is maintained by Dripmetric (hello@dripmetric.com).
 

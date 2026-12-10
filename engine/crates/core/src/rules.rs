@@ -40,3 +40,7 @@ pub const SOURCES_SHOWN: usize = 6;
 /// An estimate of what stuck or departed people were worth needs at least this many
 /// payers among the people who reached the same step, or it is not shown.
 pub const MIN_PAYERS_FOR_ESTIMATE: usize = 5;
+
+/// Moments (M22): a cancellation, refund or dispute is news for this many days, then
+/// it is history the map still shows.
+pub const NEWS_DAYS: i64 = 7;

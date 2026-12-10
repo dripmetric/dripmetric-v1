@@ -249,3 +249,45 @@ pub fn write_journey(s: &mut Scoped<'_>, journey: &dripmetric_journey::Journey) 
     )?;
     Ok(())
 }
+
+/// Replaces the project's moments with these, whole.
+pub fn write_moments(s: &mut Scoped<'_>, moments: &[dripmetric_journey::Moment]) -> Result<()> {
+    let project = s.project_id();
+    s.execute(
+        "DELETE FROM journey_moments WHERE project_id = $1",
+        &[&project],
+    )?;
+    let m = moments;
+    let keys: Vec<&str> = m.iter().map(|x| x.key.as_str()).collect();
+    let kinds: Vec<String> = m.iter().map(|x| tag(&x.kind)).collect();
+    let ranks: Vec<i32> = m.iter().map(|x| int(x.rank)).collect();
+    let nodes: Vec<Option<&str>> = m.iter().map(|x| x.node_key.as_deref()).collect();
+    let people: Vec<i32> = m.iter().map(|x| int(x.people)).collect();
+    let since: Vec<Option<i64>> = m.iter().map(|x| x.since).collect();
+    let latest: Vec<Option<i64>> = m.iter().map(|x| x.latest).collect();
+    let urgency: Vec<i16> = m.iter().map(|x| x.urgency as i16).collect();
+    let certainty: Vec<String> = m.iter().map(|x| tag(&x.certainty)).collect();
+    let headline: Vec<&str> = m.iter().map(|x| x.headline.as_str()).collect();
+    let detail: Vec<&str> = m.iter().map(|x| x.detail.as_str()).collect();
+    let money = m
+        .iter()
+        .map(|x| json(&x.money))
+        .collect::<Result<Vec<_>>>()?;
+    s.execute(
+        "INSERT INTO journey_moments (project_id, key, kind, rank, node_key, people, since, latest,
+                                      urgency, certainty, headline, detail, money)
+         SELECT $1, t.key, t.kind, t.rank, t.node, t.people,
+                timestamptz 'epoch' + t.since * interval '1 microsecond',
+                timestamptz 'epoch' + t.latest * interval '1 microsecond',
+                t.urgency, t.certainty, t.headline, t.detail, t.money::jsonb
+           FROM unnest($2::text[], $3::text[], $4::int4[], $5::text[], $6::int4[], $7::int8[],
+                       $8::int8[], $9::int2[], $10::text[], $11::text[], $12::text[], $13::text[])
+             AS t(key, kind, rank, node, people, since, latest, urgency, certainty, headline,
+                  detail, money)",
+        &[
+            &project, &keys, &kinds, &ranks, &nodes, &people, &since, &latest, &urgency,
+            &certainty, &headline, &detail, &money,
+        ],
+    )?;
+    Ok(())
+}

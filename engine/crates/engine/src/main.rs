@@ -11,9 +11,10 @@
 //! message never contains a connection string or a key.
 
 use dripmetric_journey::digest::Digest;
-use dripmetric_journey::{Facts, FunnelStep, Journey, Micros, funnel, journey};
+use dripmetric_journey::journey::Health;
+use dripmetric_journey::{Facts, FunnelStep, Journey, Micros, Moment, funnel, journey, moments};
 use dripmetric_store::runs::{RunRecord, last_watermark, lock_project, record, require_project};
-use dripmetric_store::write::{Mode, refold_billing, write_journey};
+use dripmetric_store::write::{Mode, refold_billing, write_journey, write_moments};
 use dripmetric_store::{
     ConnectOptions, StoreError, connect, load, refuse_rls_bypass, with_project,
 };
@@ -77,7 +78,7 @@ fn clock_now() -> Micros {
 }
 
 /// A fingerprint of every result the run produced, in a fixed order.
-fn digest(facts: &Facts, steps: &[FunnelStep], map: &Journey) -> String {
+fn digest(facts: &Facts, steps: &[FunnelStep], map: &Journey, moments: &[Moment]) -> String {
     let mut d = Digest::new();
     let mut add = |value: &dyn erased::Json| d.write(value.json().as_bytes());
     for fold in &facts.billing {
@@ -96,6 +97,9 @@ fn digest(facts: &Facts, steps: &[FunnelStep], map: &Journey) -> String {
         add(place);
     }
     add(&map.summary);
+    for moment in moments {
+        add(moment);
+    }
     d.hex()
 }
 
@@ -135,7 +139,10 @@ fn run(args: &Args) -> Result<Value, StoreError> {
         let steps = funnel(&facts, now);
         let map = journey(&facts, now);
         write_journey(s, &map)?;
-        let digest = digest(&facts, &steps, &map);
+        let tracking = load::tracking_quiet(s, now)?;
+        let list = moments(&map, &facts, &tracking, now);
+        write_moments(s, &list)?;
+        let digest = digest(&facts, &steps, &map, &list);
         let summary = serde_json::to_string(&map.summary).ok();
         let duration_ms = started.elapsed().as_millis();
         let run_id = record(
@@ -162,7 +169,8 @@ fn run(args: &Args) -> Result<Value, StoreError> {
             "digest": digest,
             "durationMs": duration_ms,
             "nodes": map.nodes.len(),
-            "bad": map.nodes.iter().filter(|n| n.judgement.health == dripmetric_journey::journey::Health::Bad).count(),
+            "bad": map.nodes.iter().filter(|n| n.judgement.health == Health::Bad).count(),
+            "moments": list.len(),
         });
         if args.print_funnel {
             out["funnel"] = serde_json::to_value(&steps).unwrap_or(Value::Null);

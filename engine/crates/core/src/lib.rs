@@ -13,6 +13,7 @@ pub mod digest;
 pub mod facts;
 pub mod funnel;
 pub mod journey;
+pub mod moments;
 pub mod rules;
 pub mod stats;
 pub mod time;
@@ -21,6 +22,7 @@ pub use billing::{BillingEvent, BillingFold, BillingKind, fold};
 pub use facts::{Facts, FrozenThreshold, Importance, Step, StepState};
 pub use funnel::{FunnelStep, StepThresholds, funnel};
 pub use journey::{Journey, journey};
+pub use moments::{Moment, TrackingQuiet, moments};
 pub use time::Micros;
 
 /// The version written beside every result, so a stored number can say which engine

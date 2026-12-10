@@ -46,6 +46,7 @@ export async function adminClient(): Promise<pg.Client> {
  */
 const TABLES = [
   // The journey engine's own tables (M20 onwards): derived, so emptied first.
+  'journey_moments',
   'journey_people',
   'journey_edges',
   'journey_nodes',

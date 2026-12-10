@@ -7,6 +7,7 @@ use dripmetric_journey::billing::{BillingEvent, BillingFold, BillingKind};
 use dripmetric_journey::facts::{
     Facts, FrozenThreshold, Importance, Person, Source, Step, StepState, VisitorCount,
 };
+use dripmetric_journey::moments::TrackingQuiet;
 use dripmetric_journey::rules::{QUIET_DAYS, WINDOW_DAYS};
 use dripmetric_journey::time::Micros;
 
@@ -212,6 +213,32 @@ pub fn billing(s: &mut Scoped<'_>) -> Result<Vec<BillingFold>> {
             })
         })
         .collect()
+}
+
+/// Events that normally arrive and have stopped, from the tracking-health check
+/// (`tracking_findings`, kept by the worker): open at `now`, so a replay of an older
+/// `now` sees what was open then, as far as the table remembers.
+pub fn tracking_quiet(s: &mut Scoped<'_>, now: Micros) -> Result<Vec<TrackingQuiet>> {
+    let sql = format!(
+        "SELECT subject, {detected}, says, fix
+           FROM tracking_findings
+          WHERE project_id = $1 AND kind = 'missing-event'
+            AND detected_at <= {now}
+            AND (resolved_at IS NULL OR resolved_at > {now})
+          ORDER BY subject, detected_at",
+        detected = us("detected_at"),
+        now = ts(2),
+    );
+    let rows = s.query(&sql, &[&s.project_id(), &now])?;
+    Ok(rows
+        .iter()
+        .map(|row| TrackingQuiet {
+            subject: row.get(0),
+            detected_at: row.get(1),
+            says: row.get(2),
+            fix: row.get(3),
+        })
+        .collect())
 }
 
 /// Everything one run needs. Billing comes from the folds already refolded.

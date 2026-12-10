@@ -674,6 +674,43 @@ Before M20 the operator layer was removed (decisions, 2026-12-10): 62 files, 762
 - [x] on the simulator: every stalled person sits on the step they stalled at, every
       payer hangs off Paid, the founder's team is nowhere, and every count adds up
 
+### M22 · Monitoring: what needs the founder — `[x]`
+
+- [x] moments, computed by the engine on every run and rebuilt whole (migration 0023:
+      `journey_moments`): tracking quiet, card failed, disputed, step doing worse,
+      stuck now, cancelling, source weaker, quiet payers, and cancellations and refunds
+      from the last 7 days
+- [x] people are grouped: one moment per kind and place, pointing at the place on the
+      map where they are listed; `since` and `latest` say when it began and when it
+      last grew
+- [x] ranked tracking first, then how soon (today, this week, when you can), how sure
+      (a billing fact is sure, a pattern is likely), money in the main currency, people
+- [x] money carried as data, real or estimate; headlines have no money, dates or
+      identity, so a free project's moment reads the same as a paid one's
+- [x] on the simulator: ranks run 1..n, every moment points at a real place and its
+      people are the people there, payers who went quiet are a moment with real money,
+      and an event that stops arriving goes straight to the top
+
+### M23 · The map on screen, and one person — `[x]`
+
+- [x] `/projects/<id>/journey`: what needs you (the ranked moments, each with "see them
+      on the map" and how it was worked out), then the map, then step by step
+- [x] the map is a circuit: orthogonal traces, pads at the joins, sources on a bus into
+      the first step, stuck and gone under each step, outcomes off Paid; the layout
+      comes from the engine
+- [x] colour is never alone: good is green with a tick, bad is amber, orange or red with
+      a triangle and its severity number, too few to tell is grey, dashed, with "?";
+      every place and branch has its sentence in a `<title>`, and a table repeats the
+      steps for anyone who cannot read the picture
+- [x] pick a place to list its people (100 at most, most money first), each linking to a
+      person page: where they are, the steps they took, what they paid
+- [x] people come through the same serializer as every other list: a free project shows
+      tags and coarse times; `pnpm screens` scans the map, a place and a person page on a
+      free project for the seeded person and finds nothing, and finds them on paid
+- [x] the project's home is the map once one is drawn; before that, keys and snippet
+- [x] the engine runner moved to `@dripmetric/ingest/journey`, so the web app's bundler
+      no longer traces the whole repository looking for a binary
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

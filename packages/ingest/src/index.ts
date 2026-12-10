@@ -27,18 +27,8 @@ export { runSuggestions, promptInputFrom } from './suggest-run.js';
 export type { SuggestionRun } from './suggest-run.js';
 
 // --- M20: the journey engine (Rust, engine/) --------------------------------
-export {
-  runJourneyEngine,
-  engineBinary,
-  JourneyEngineError,
-  JOURNEY_RUN_TIMEOUT_MS,
-} from './journey/engine.js';
-export type {
-  JourneyMode,
-  JourneyRunOptions,
-  JourneyRunResult,
-  EngineFunnelStep,
-} from './journey/engine.js';
+// Not exported here: `@dripmetric/ingest/journey`. The runner finds a binary on disk,
+// and a bundler that sees it (the web app's) traces the whole repository for it.
 
 // --- M8: leaks (brief §8.3) -------------------------------------------------
 export {

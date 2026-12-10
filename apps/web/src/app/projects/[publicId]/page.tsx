@@ -7,6 +7,7 @@ import {
   currentProject,
   entitlements,
   limitOf,
+  readJourney,
 } from '@dripmetric/db';
 import { currentUser, userOwnsProject } from '@/lib/auth';
 import { webEnv } from '@/lib/env';
@@ -14,8 +15,9 @@ import { webEnv } from '@/lib/env';
 export const dynamic = 'force-dynamic';
 
 /**
- * The project page. At M0 it shows the keys and the snippet; the eight dashboard
- * modules arrive at M9.
+ * The project page. Once the journey engine has drawn a map (M23) the map is the
+ * home; until then this page shows the keys, the snippet and how to send a first
+ * event.
  */
 export default async function ProjectPage({ params }: { params: Promise<{ publicId: string }> }) {
   const user = await currentUser();
@@ -27,11 +29,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ public
     const project = await currentProject(db);
     const keys = await listKeys(db);
     const plan = await entitlements(db);
-    return { project, keys, plan };
+    const drawn = (await readJourney(db)) !== null;
+    return { project, keys, plan, drawn };
   });
 
   if (!view) notFound();
   if (!(await userOwnsProject(user.id, view.project.id))) notFound();
+  if (view.drawn) redirect(`/projects/${publicId}/journey`);
 
   const publishableLive = view.keys.find((k) => k.kind === 'publishable' && k.mode === 'live');
   const retentionDays = limitOf(view.plan, 'retention_days');
@@ -45,6 +49,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ public
       </p>
 
       <p>
+        <Link href={`/projects/${publicId}/journey`}>Journey</Link> ·{' '}
         <Link href={`/projects/${publicId}/dashboard`}>Dashboard</Link> ·{' '}
         <Link href={`/projects/${publicId}/setup`}>Set up your product</Link> ·{' '}
         <Link href={`/projects/${publicId}/inbox`}>Inbox</Link> ·{' '}

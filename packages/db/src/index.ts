@@ -37,6 +37,7 @@ export * from './funnel-reads.js';
 export * from './serialize.js';
 export * from './reveals.js';
 export * from './people.js';
+export * from './journey-reads.js';
 export * from './dashboard-reads.js';
 export * from './integrations.js';
 export * from './alerts.js';

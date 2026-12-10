@@ -2537,3 +2537,44 @@ step have paid: people × the share who went on to pay × the median first payme
 **Sources.** The top 6 by people, then Other, then None. A source's branch is judged on
 how many visitors sign up (grey when visitors are not tracked), its node on how many go
 on to pay. Both against the other sources, not a benchmark from outside the product.
+
+### 2026-12-10 · Moments: what needs the founder (M22)
+
+**Grouped, not per person.** "3 paying customers' cards failed" is one moment that
+points at the card-failed outcome, where the map lists the three. A moment per person
+would turn a bad week into a wall; the person is one click away either way.
+
+**Ranked by rules a founder can check, not a score.** Tracking first, because every
+other number depends on it. Then how soon (today: tracking, failed cards, disputes, a
+step much worse; this week: stuck people, cancellations booked; when you can: quiet
+payers, weaker sources, recent cancellations and refunds), how sure (a billing event
+is a fact, a pattern is likely), money in the main currency, and people. A weighted
+product of money × urgency × certainty was considered and dropped: nobody can say why
+one moment beat another.
+
+**Tracking gaps come from the health check.** The engine reads open `missing-event`
+findings from `tracking_findings` rather than re-deriving them, so the dashboard's
+tracking page and the messages cannot disagree.
+
+**No money, dates or identity in a headline.** Money stays data (real or estimate,
+with how it was worked out) and the screen or message formats it in the founder's
+currency and time zone. A headline is the same sentence on a free and a paid project.
+
+### 2026-12-10 · The map on screen (M23)
+
+**Server-rendered SVG, no chart library.** The engine already decides columns and rows;
+the page only draws boxes and right-angled lines. No client JavaScript, nothing to
+licence, and the same markup can later go into an email image.
+
+**Scroll, not shrink.** A product with eight steps is about 1,600 pixels wide. Scaling
+it to fit a laptop makes the numbers unreadable, so the map sits in a full-width panel
+that scrolls sideways, and the "step by step" table below says the same in rows.
+
+**A place lists 100 people at most**, most money first, then longest there. The count on
+the map is the full number.
+
+**Estimates per person are labelled with "~" and "(estimate)"**: on the map they add up
+to the branch's estimate; one person's share is never shown as if they pay it.
+
+**The person page uses the internal user key in its URL.** The reveal form already
+carries it; it is a number with no meaning outside this database, not an identity.

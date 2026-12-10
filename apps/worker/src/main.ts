@@ -27,9 +27,8 @@ import {
   writeLeakSummary,
   createStripeHttp,
   runStripeSync,
-  runJourneyEngine,
-  type JourneyMode,
 } from '@dripmetric/ingest';
+import { runJourneyEngine, type JourneyMode } from '@dripmetric/ingest/journey';
 import {
   activeProjects,
   projectsWithFunnels,

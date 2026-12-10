@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -40,6 +41,8 @@ export interface JourneyRunResult {
   /** Places on the map, and how many of them are judged bad (M21). */
   nodes: number;
   bad: number;
+  /** Things that need the founder, ranked (M22). */
+  moments: number;
   funnel?: EngineFunnelStep[];
 }
 
@@ -69,7 +72,9 @@ export const JOURNEY_RUN_TIMEOUT_MS = 10 * 60_000;
 export function engineBinary(): string {
   const configured = process.env['JOURNEY_ENGINE_BIN']?.trim();
   if (configured) return configured;
-  const root = fileURLToPath(new URL('../../../../', import.meta.url));
+  // packages/ingest/{src,dist}/journey/ -> the repository root. Not `new URL(…,
+  // import.meta.url)`: a bundler (the web app's) reads that as an asset to include.
+  const root = `${resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')}/`;
   for (const profile of ['release', 'debug']) {
     const candidate = `${root}engine/target/${profile}/dripmetric-engine`;
     if (existsSync(candidate)) return candidate;

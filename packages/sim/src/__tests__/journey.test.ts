@@ -1,6 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closePools, createProject, withProject } from '@dripmetric/db';
-import { currentFunnelReport, refreshLifecycle, runJourneyEngine } from '@dripmetric/ingest';
+import {
+  closePools,
+  createProject,
+  journeyPerson,
+  journeyPlacePeople,
+  serializeContext,
+  withProject,
+} from '@dripmetric/db';
+import { currentFunnelReport, refreshLifecycle } from '@dripmetric/ingest';
+import { runJourneyEngine } from '@dripmetric/ingest/journey';
 import { runSimulation } from '../run.js';
 import { configureProject } from '../setup.js';
 import { product } from '../products/index.js';
@@ -26,6 +34,12 @@ const SIM_LOAD_TIMEOUT_MS = 1_200_000;
  *  3. Everyone is where the simulator says they are. Each person who really stalled
  *     sits on the step they stalled at; each payer hangs off Paid; the founder's own
  *     team is nowhere on the map; and every count on the map adds up.
+ *
+ * M22 exit check, moments:
+ *
+ *  4. What needs the founder is ranked and points at the map: ranks run 1..n, every
+ *     moment's place exists, its people are the people at that place, and an event
+ *     that stopped arriving goes straight to the top.
  */
 async function loadedProject(name: string) {
   // The simulator's own team, so the `internal` persona is filtered as intended.
@@ -213,6 +227,113 @@ describe('the journey engine', () => {
         expect(keys.has(e.to_key), e.to_key).toBe(true);
       }
       expect(result.nodes).toBe(nodes.length);
+
+      // M23: a place lists its people through the masking gate. This project is on the
+      // free plan, so every one is a tag, and nothing in the rows names anyone.
+      const card =
+        nodes.find((n) => n.key === 'paid:quiet-payer') ?? nodes.find((n) => n.people > 0)!;
+      const listed = await withProject(created.live.id, async (db) =>
+        journeyPlacePeople(db, await serializeContext(db, now), card.key),
+      );
+      expect(listed.length).toBe(Math.min(card.people, 100));
+      expect(listed.every((p) => p.person.masked)).toBe(true);
+      const ids = (await withProject(created.live.id, (db) =>
+        db.query(`SELECT external_id FROM end_users WHERE project_id = $1 AND user_key = ANY($2)`, [
+          db.projectId,
+          listed.map((p) => p.userKey),
+        ]),
+      )) as { external_id: string }[];
+      const secrets = new Set(ids.map((r) => r.external_id));
+      for (const t of truth) if (secrets.has(t.userId)) secrets.add(t.email);
+      const text = JSON.stringify(listed);
+      for (const secret of secrets) expect(text).not.toContain(secret);
+      const one = await withProject(created.live.id, async (db) =>
+        journeyPerson(db, await serializeContext(db, now), listed[0]!.userKey),
+      );
+      expect(one?.row.person.masked).toBe(true);
+      expect(one?.steps.length).toBeGreaterThan(0);
+      for (const secret of secrets) expect(JSON.stringify(one)).not.toContain(secret);
+    },
+    SIM_LOAD_TIMEOUT_MS,
+  );
+
+  it(
+    'ranks what needs the founder and points every moment at the map',
+    async () => {
+      const { created, run, now } = await loadedProject('Moments');
+      await sendRun(run.messages, keysOf(created));
+      await withProject(created.live.id, refreshLifecycle);
+      const projectId = created.live.id;
+      await runJourneyEngine({ projectId, mode: 'full', now });
+
+      interface MomentRow {
+        key: string;
+        kind: string;
+        rank: number;
+        node_key: string | null;
+        people: number;
+        urgency: number;
+        headline: string;
+        money: { currency: string; minor: string | number; basis: string }[];
+      }
+      const read = () =>
+        withProject(projectId, async (db) => ({
+          moments: (await db.query(
+            `SELECT key, kind, rank, node_key, people, urgency, headline, money
+               FROM journey_moments ORDER BY rank`,
+          )) as MomentRow[],
+          nodes: (await db.query(`SELECT key, people FROM journey_nodes`)) as {
+            key: string;
+            people: number;
+          }[],
+        }));
+
+      const { moments, nodes } = await read();
+      expect(moments.length).toBeGreaterThan(0);
+      expect(moments.map((m) => m.rank)).toEqual(moments.map((_, i) => i + 1));
+      // Most urgent first: urgency never rises further down the list.
+      for (let i = 1; i < moments.length; i++) {
+        expect(moments[i]!.urgency).toBeLessThanOrEqual(moments[i - 1]!.urgency);
+      }
+      const people = new Map(nodes.map((n) => [n.key, n.people]));
+      for (const m of moments) {
+        expect(m.node_key, m.key).not.toBeNull();
+        expect(people.has(m.node_key!), `${m.key} points at ${m.node_key}`).toBe(true);
+        // A grouped moment is exactly the people at its place.
+        if (
+          ['card-failed', 'cancelling', 'quiet-payers'].includes(m.kind) ||
+          m.kind === 'stuck-now'
+        ) {
+          expect(m.people, m.key).toBe(people.get(m.node_key!));
+        }
+        // No identity in a headline, ever: it is the same on a free project.
+        expect(m.headline).not.toMatch(/@/);
+      }
+      // The simulator has payers who go quiet: they are a moment, with real money.
+      const quiet = moments.find((m) => m.kind === 'quiet-payers');
+      const quietTruth = run.truthFile.truth.filter((t) => t.persona === 'payer-gone-quiet');
+      expect(quietTruth.length).toBeGreaterThan(0);
+      expect(quiet?.people ?? 0).toBeGreaterThanOrEqual(quietTruth.length);
+      expect(quiet!.money.every((m) => m.basis === 'real')).toBe(true);
+
+      // An event that stopped arriving is the first thing said.
+      await withProject(projectId, (db) =>
+        db.query(
+          `INSERT INTO tracking_findings (project_id, kind, subject, episode_key, detected_at, says, fix)
+           VALUES ($1, 'missing-event', 'Signed Up', 'quiet:test', $2, $3, $4)`,
+          [
+            projectId,
+            new Date(now.getTime() - 30 * 3_600_000),
+            'No "Signed Up" has arrived for 30 hours, against a normal 6 a day.',
+            'Check that the code sending "Signed Up" still runs.',
+          ],
+        ),
+      );
+      await runJourneyEngine({ projectId, mode: 'incremental', now });
+      const after = await read();
+      expect(after.moments[0]!.kind).toBe('tracking-quiet');
+      expect(after.moments[0]!.key).toBe('tracking-quiet:Signed Up');
+      expect(after.moments).toHaveLength(moments.length + 1);
     },
     SIM_LOAD_TIMEOUT_MS,
   );

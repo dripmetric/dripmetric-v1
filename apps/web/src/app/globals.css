@@ -9,6 +9,13 @@
   --accent: #1f5fd8;
   --warn: #8a5300;
   --warn-bg: #fff7e6;
+  /* The journey map (M23): one good colour, a range of three for bad, grey for
+     "too few to tell". Never the only signal: marks and numbers go with them. */
+  --good: #17805a;
+  --bad-1: #a86b00;
+  --bad-2: #cf5317;
+  --bad-3: #c4242b;
+  --unknown: #8b93a1;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -20,6 +27,11 @@
     --accent: #7aa7ff;
     --warn: #ffcf7a;
     --warn-bg: #2e2516;
+    --good: #4fcf9c;
+    --bad-1: #f0b64a;
+    --bad-2: #ff8a50;
+    --bad-3: #ff6b6b;
+    --unknown: #7d8594;
   }
 }
 * {
@@ -204,4 +216,128 @@ th {
 .card pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* --- The journey map (M23) --------------------------------------------------- */
+.bleed {
+  position: relative;
+  left: 50%;
+  width: min(96vw, 84rem);
+  transform: translateX(-50%);
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.5rem;
+}
+.journey-map {
+  display: block;
+  margin: 0 auto;
+  font:
+    12px/1.2 ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+.journey-map .trace path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.journey-map .trace.h-unknown path {
+  stroke-dasharray: 5 4;
+}
+.journey-map .via {
+  fill: var(--card);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.journey-map .trace-label {
+  fill: currentColor;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 4px;
+}
+.journey-map .pad rect {
+  fill: var(--card);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.journey-map .pad.h-unknown rect {
+  stroke-dasharray: 5 4;
+}
+.journey-map .pad-paid rect {
+  stroke-width: 3.5;
+}
+.journey-map .pad-optional rect {
+  stroke-dasharray: 2 3;
+}
+.journey-map .pad-selected rect {
+  stroke-width: 4;
+  fill: var(--bg);
+}
+.journey-map a:focus-visible rect {
+  outline: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.journey-map .pad-empty,
+.journey-map .trace-empty {
+  opacity: 0.4;
+}
+.journey-map .pad-label {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.journey-map .pad-number {
+  fill: var(--muted);
+}
+.journey-map .pad-mark {
+  fill: currentColor;
+  font-weight: 700;
+}
+.h-good {
+  color: var(--good);
+}
+.h-bad-1 {
+  color: var(--bad-1);
+}
+.h-bad-2 {
+  color: var(--bad-2);
+}
+.h-bad-3 {
+  color: var(--bad-3);
+}
+.h-unknown {
+  color: var(--unknown);
+}
+.legend span {
+  font-weight: 600;
+}
+.moments {
+  padding-left: 1.25rem;
+}
+.moments li {
+  margin: 0.6rem 0;
+}
+.chip {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.moment.u-3 .chip:first-child {
+  color: var(--bad-3);
+}
+.moment.u-2 .chip:first-child {
+  color: var(--bad-2);
+}
+.chip-quiet {
+  color: var(--muted);
 }

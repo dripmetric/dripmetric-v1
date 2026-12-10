@@ -21,7 +21,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { loadRootEnv } from '@dripmetric/db/admin';
 import { closePools, createProject, encrypt, withProject, withoutProject } from '@dripmetric/db';
-import { handleBatch, runFunnelDaily, runIntentDaily, runLeakSweep } from '@dripmetric/ingest';
+import {
+  handleBatch,
+  refreshLifecycle,
+  runFunnelDaily,
+  runIntentDaily,
+  runLeakSweep,
+} from '@dripmetric/ingest';
+import { runJourneyEngine } from '@dripmetric/ingest/journey';
 import { runSimulation, product, configureProject } from '@dripmetric/sim';
 
 loadRootEnv();
@@ -122,8 +129,9 @@ async function buildProject(planCode) {
     const row = await db.one(
       `INSERT INTO end_users (
          project_id, external_id, email_ciphertext, email_key_id, email_type,
-         name_traits_ciphertext, name_traits_key_id, traits, country, signed_up_at, last_event_at
-       ) VALUES ($1, $2, $3, $4, 'work', $5, $6, '{"plan":"pro"}'::jsonb, 'GB', $7, $7)
+         name_traits_ciphertext, name_traits_key_id, traits, country, signed_up_at, last_event_at,
+         first_seen_at
+       ) VALUES ($1, $2, $3, $4, 'work', $5, $6, '{"plan":"pro"}'::jsonb, 'GB', $7, $7, $7)
        RETURNING user_key`,
       [db.projectId, SEEDED.externalId, email.bytes, email.keyId, names.bytes, names.keyId, now],
     );
@@ -146,6 +154,17 @@ async function buildProject(planCode) {
   await runFunnelDaily(created.live.id, now);
   await runIntentDaily(created.live.id, now);
   await runLeakSweep(created.live.id, now);
+  // M23: the journey map is the project's home; the Rust engine draws it.
+  await withProject(created.live.id, refreshLifecycle);
+  await runJourneyEngine({ projectId: created.live.id, mode: 'full', now });
+  const seeded = await withProject(created.live.id, (db) =>
+    db.one(
+      `SELECT p.user_key, p.node_key FROM journey_people p
+         JOIN end_users u ON u.project_id = p.project_id AND u.user_key = p.user_key
+        WHERE p.project_id = $1 AND u.external_id = $2`,
+      [db.projectId, SEEDED.externalId],
+    ),
+  );
 
   // The founder who will look at it.
   await withoutProject('admin-script', async (db) => {
@@ -162,7 +181,13 @@ async function buildProject(planCode) {
     );
   });
 
-  return { publicId: created.live.publicId, projectId: created.live.id, endedAt: now };
+  return {
+    publicId: created.live.publicId,
+    projectId: created.live.id,
+    endedAt: now,
+    seededKey: seeded.user_key,
+    seededPlace: seeded.node_key,
+  };
 }
 
 function startServer() {
@@ -346,6 +371,32 @@ async function main() {
       await page.screenshot({ path: join(screensDir, `${name}.png`), fullPage: true });
     }
 
+    // --- M23: the journey map, a place on it, and one person ----------------
+    for (const [name, path] of [
+      ['20-journey-free', 'journey'],
+      ['21-journey-place-free', `journey?at=${encodeURIComponent(free.seededPlace)}`],
+      ['22-journey-person-free', `journey/person/${free.seededKey}`],
+    ]) {
+      await page.goto(`${BASE}/projects/${free.publicId}/${path}`, { waitUntil: 'networkidle' });
+      const html = await page.content();
+      for (const secret of SECRETS) {
+        if (html.includes(secret)) findings.push(`FREE ${name} HTML LEAKED: ${secret}`);
+      }
+      if (!html.includes('Simulated data')) findings.push(`${name}: no "Simulated data" label`);
+      if (name === '20-journey-free' && !html.includes('journey-map')) {
+        findings.push('JOURNEY: no map on the page');
+      }
+      if (name !== '20-journey-free' && !/User [0-9A-F]{6}/.test(html)) {
+        findings.push(`${name}: no masked tag, so the scan proved nothing`);
+      }
+      await page.screenshot({ path: join(screensDir, `${name}.png`), fullPage: true });
+    }
+    // The project's home is the map once it is drawn.
+    await page.goto(`${BASE}/projects/${free.publicId}`, { waitUntil: 'networkidle' });
+    if (!page.url().endsWith(`/projects/${free.publicId}/journey`)) {
+      findings.push(`PROJECT HOME: expected the journey, landed on ${page.url()}`);
+    }
+
     // --- the paid project: the same person, with their name ------------------
     const paidUrl = `${BASE}/projects/${paid.publicId}/dashboard`;
     await page.goto(paidUrl, { waitUntil: 'networkidle' });
@@ -364,6 +415,15 @@ async function main() {
       if (!paidHtml.includes(secret)) findings.push(`PAID HTML DID NOT SHOW: ${secret}`);
     }
     await page.screenshot({ path: join(screensDir, '13-dashboard-paid.png'), fullPage: true });
+
+    await page.goto(`${BASE}/projects/${paid.publicId}/journey/person/${paid.seededKey}`, {
+      waitUntil: 'networkidle',
+    });
+    const paidPerson = await page.content();
+    for (const secret of [SEEDED.email, SEEDED.externalId]) {
+      if (!paidPerson.includes(secret)) findings.push(`PAID PERSON PAGE DID NOT SHOW: ${secret}`);
+    }
+    await page.screenshot({ path: join(screensDir, '23-journey-person-paid.png'), fullPage: true });
 
     await browser.close();
   } finally {

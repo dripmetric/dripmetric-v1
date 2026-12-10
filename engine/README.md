@@ -14,9 +14,9 @@ engine/
 
 ## Contract
 
-| Reads (kept by ingest)                                                                                                | Writes (nothing else writes these)                                             |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `funnel_steps`, `user_step_state`, `step_thresholds`, `end_users`, `sessions`, `anonymous_*`, `events`, `event_names` | `journey_runs`, `journey_billing`, and the journey tables later migrations add |
+| Reads (kept by ingest)                                                                                                | Writes (nothing else writes these)                                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `funnel_steps`, `user_step_state`, `step_thresholds`, `end_users`, `sessions`, `anonymous_*`, `events`, `event_names` | `journey_runs`, `journey_billing` (0021); `journey_nodes`, `journey_edges`, `journey_people` (0022) |
 
 Every query runs inside `with_project`, which opens a transaction and sets
 `app.project_id`, so row-level security applies. The engine refuses to run as a role

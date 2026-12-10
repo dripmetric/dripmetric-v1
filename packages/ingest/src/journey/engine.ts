@@ -37,6 +37,9 @@ export interface JourneyRunResult {
   /** A fingerprint of every result row; equal digests mean equal results. */
   digest: string;
   durationMs: number;
+  /** Places on the map, and how many of them are judged bad (M21). */
+  nodes: number;
+  bad: number;
   funnel?: EngineFunnelStep[];
 }
 

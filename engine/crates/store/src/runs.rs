@@ -51,14 +51,17 @@ pub struct RunRecord<'a> {
     pub watermark: Option<Micros>,
     pub digest: &'a str,
     pub duration_ms: u128,
+    /// The journey's headline numbers, as JSON.
+    pub summary: Option<&'a str>,
 }
 
 pub fn record(s: &mut Scoped<'_>, run: &RunRecord<'_>) -> Result<i64> {
     let sql = format!(
         "INSERT INTO journey_runs (project_id, mode, as_of, engine_version, finished_at, people,
-                                   refolded, billing_watermark, digest, duration_ms)
+                                   refolded, billing_watermark, digest, duration_ms, summary)
          VALUES ($1, $2, {as_of}, $4, now(), $5, $6,
-                 CASE WHEN $7::int8 IS NULL THEN NULL ELSE {watermark} END, $8, $9)
+                 CASE WHEN $7::int8 IS NULL THEN NULL ELSE {watermark} END, $8, $9,
+                 $10::text::jsonb)
          RETURNING id",
         as_of = ts(3),
         watermark = ts(7),
@@ -78,6 +81,7 @@ pub fn record(s: &mut Scoped<'_>, run: &RunRecord<'_>) -> Result<i64> {
             &run.watermark,
             &run.digest,
             &duration,
+            &run.summary,
         ],
     )?;
     Ok(rows[0].get(0))

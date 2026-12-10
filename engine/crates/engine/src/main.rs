@@ -11,9 +11,9 @@
 //! message never contains a connection string or a key.
 
 use dripmetric_journey::digest::Digest;
-use dripmetric_journey::{Facts, FunnelStep, Micros, funnel};
+use dripmetric_journey::{Facts, FunnelStep, Journey, Micros, funnel, journey};
 use dripmetric_store::runs::{RunRecord, last_watermark, lock_project, record, require_project};
-use dripmetric_store::write::{Mode, refold_billing};
+use dripmetric_store::write::{Mode, refold_billing, write_journey};
 use dripmetric_store::{
     ConnectOptions, StoreError, connect, load, refuse_rls_bypass, with_project,
 };
@@ -77,15 +77,38 @@ fn clock_now() -> Micros {
 }
 
 /// A fingerprint of every result the run produced, in a fixed order.
-fn digest(facts: &Facts, steps: &[FunnelStep]) -> String {
+fn digest(facts: &Facts, steps: &[FunnelStep], map: &Journey) -> String {
     let mut d = Digest::new();
+    let mut add = |value: &dyn erased::Json| d.write(value.json().as_bytes());
     for fold in &facts.billing {
-        d.write(serde_json::to_string(fold).unwrap_or_default().as_bytes());
+        add(fold);
     }
     for step in steps {
-        d.write(serde_json::to_string(step).unwrap_or_default().as_bytes());
+        add(step);
     }
+    for node in &map.nodes {
+        add(node);
+    }
+    for edge in &map.edges {
+        add(edge);
+    }
+    for place in &map.people {
+        add(place);
+    }
+    add(&map.summary);
     d.hex()
+}
+
+/// JSON for anything serializable, behind one object-safe trait.
+mod erased {
+    pub trait Json {
+        fn json(&self) -> String;
+    }
+    impl<T: serde::Serialize> Json for T {
+        fn json(&self) -> String {
+            serde_json::to_string(self).unwrap_or_default()
+        }
+    }
 }
 
 fn run(args: &Args) -> Result<Value, StoreError> {
@@ -110,7 +133,10 @@ fn run(args: &Args) -> Result<Value, StoreError> {
         let refold = refold_billing(s, args.mode, previous)?;
         let facts = load::facts(s, now)?;
         let steps = funnel(&facts, now);
-        let digest = digest(&facts, &steps);
+        let map = journey(&facts, now);
+        write_journey(s, &map)?;
+        let digest = digest(&facts, &steps, &map);
+        let summary = serde_json::to_string(&map.summary).ok();
         let duration_ms = started.elapsed().as_millis();
         let run_id = record(
             s,
@@ -122,6 +148,7 @@ fn run(args: &Args) -> Result<Value, StoreError> {
                 watermark: refold.watermark,
                 digest: &digest,
                 duration_ms,
+                summary: summary.as_deref(),
             },
         )?;
         let mut out = json!({
@@ -134,6 +161,8 @@ fn run(args: &Args) -> Result<Value, StoreError> {
             "refolded": refold.refolded,
             "digest": digest,
             "durationMs": duration_ms,
+            "nodes": map.nodes.len(),
+            "bad": map.nodes.iter().filter(|n| n.judgement.health == dripmetric_journey::journey::Health::Bad).count(),
         });
         if args.print_funnel {
             out["funnel"] = serde_json::to_value(&steps).unwrap_or(Value::Null);

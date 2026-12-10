@@ -652,6 +652,28 @@ Before M20 the operator layer was removed (decisions, 2026-12-10): 62 files, 762
 - [x] the worker image builds it in its own stage and carries only the binary
 - [x] the licence check covers the crates (15 licences, no GPL/AGPL); CI has an Engine job
 
+### M21 · The journey map — `[x]`
+
+- [x] one map per project (migration 0022: `journey_nodes`, `journey_edges`,
+      `journey_people`, the run's `summary`), rebuilt whole by every engine run
+- [x] the spine is the founder's own steps in order, then Paid; optional steps are on
+      the map but never where a person "is"
+- [x] every person in exactly one place: moving, stuck (past the step's stuck bar) or
+      gone (quiet 7+ days) before paying; after paying, the worst thing that is true of
+      them: refunded or disputed, cancelled, card failed, cancelling, quiet payer
+      (14+ days), upgraded, renewed, first period
+- [x] each step is judged good, bad or grey: its last 30 days against the 60 before;
+      without that history, against the product's other steps; under 20 people, grey
+      ("too few to tell"). Paid is only ever compared with its own history
+- [x] bad has a range (severity 1–3 by the size of the gap) and a sentence with the
+      numbers, so colour is never the only signal
+- [x] money: real amounts for payers; an estimate for stuck and gone people only when
+      5+ people have paid (people × share who went on to pay × median first payment)
+- [x] sources: the top 6, Other and None; a source's branch is judged on sign-ups, its
+      node on payments; untracked visits are never judged
+- [x] on the simulator: every stalled person sits on the step they stalled at, every
+      payer hangs off Paid, the founder's team is nowhere, and every count adds up
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

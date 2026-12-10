@@ -2507,3 +2507,33 @@ rebuild. Clippy's `disallowed-methods` fails the build on a clock read in `core`
 crate or one with no licence declared. The engine never ships to a customer, but one
 rule is easier to keep than two. CI's checks job installs Rust for it; a new `Engine` job
 runs rustfmt, clippy with warnings as errors, and cargo test against Postgres.
+
+### 2026-12-10 · The journey map (M21)
+
+**One place per person.** The map answers "where is everyone now", so a person is in
+exactly one place. Before paying it is the furthest required step they are on, and they
+are moving, stuck (idle past that step's stuck bar) or gone (quiet 7+ days, the same
+`QUIET_DAYS` as a comeback). After paying it is the single worst thing true of them, in
+this order: refunded or disputed after their last payment, cancelled, card failed,
+cancelling, quiet payer (14+ days), upgraded, renewed, first period. Worst first because
+the map exists to point at money at risk.
+
+**Who is on it.** First seen in the last 90 days, billed in them, or paying now. A payer
+from a year ago who still pays is on the map; a visitor from a year ago who left is not.
+
+**Judging a step.** Its own history first: the last 30 days against the 60 before, when
+both have 20+ people who either got through or stopped. Without that, the product's
+other steps, pooled. Bad needs both a significant difference (z ≤ −1.96) and a gap of
+5+ points, so a big product does not turn red over a hair. Severity 1–3 by the gap
+(under 10, under 20, 20+ points). Under 20 people: grey, "too few to tell", with the
+count. **Paid is only compared with its own history**: comparing paying with an
+onboarding step said "41% against 82%" on the simulator, which is true and means
+nothing.
+
+**Money on a branch.** Real amounts for payers, per currency, never converted. For stuck
+and gone people an estimate, labelled as one, and only when 5+ people who reached that
+step have paid: people × the share who went on to pay × the median first payment.
+
+**Sources.** The top 6 by people, then Other, then None. A source's branch is judged on
+how many visitors sign up (grey when visitors are not tracked), its node on how many go
+on to pay. Both against the other sources, not a benchmark from outside the product.

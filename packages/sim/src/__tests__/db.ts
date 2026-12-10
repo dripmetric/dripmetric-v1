@@ -45,6 +45,9 @@ export async function adminClient(): Promise<pg.Client> {
  * error message useful when a new table lands with a constraint nobody expected.
  */
 const TABLES = [
+  // The journey engine's own tables (M20 onwards): derived, so emptied first.
+  'journey_billing',
+  'journey_runs',
   'signup_attempts',
   'sources',
   'alert_deliveries',

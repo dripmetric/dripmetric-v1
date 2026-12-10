@@ -1,0 +1,31 @@
+# The journey engine (M20). See engine/README.md for what it reads and writes.
+[workspace]
+members = ["crates/core", "crates/store", "crates/engine"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[workspace.dependencies]
+dripmetric-journey = { path = "crates/core" }
+dripmetric-store = { path = "crates/store" }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
+postgres = "0.19.12"
+tokio-postgres-rustls = "0.14.0"
+rustls = { version = "0.23.35", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pki-types = { version = "1.13.0", features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4

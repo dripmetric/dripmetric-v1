@@ -623,6 +623,35 @@ Stripe history; it is gated on having data from that month.
       month most payment fixes would never have been judged), and the audit counts an
       unpaid trial as money only when the product was used
 
+## M20–M25 · The journey: one picture, no person in the loop — `[~]` in progress
+
+Started 10 December 2026, after the founder settled the concept: a left-to-right,
+circuit-style map of each product's real steps with stuck people marked on it, a
+monitoring engine, the Stripe–product join, and one simple dashboard from traffic
+source to a customer leaving. No operator; the "why" layer later. The founder asked for
+the milestones in one go, without stopping between them.
+
+Before M20 the operator layer was removed (decisions, 2026-12-10): 62 files, 762 tests.
+
+### M20 · The engine, separate and in Rust — `[x]`
+
+- [x] a Cargo workspace (`engine/`): `core` pure, `store` Postgres, `engine` the binary
+- [x] the contract is the database: reads ingest's tables, writes only `journey_*`
+      (migration 0021: `journey_runs`, `journey_billing`, a BRIN index on `received_at`)
+- [x] no clock in the core — clippy's `disallowed-methods` fails the build on one
+      (checked by adding a `SystemTime::now()` and watching clippy refuse it)
+- [x] row-level security holds for the engine: unscoped SQL sees nothing, a scoped run
+      sees only its project and cannot write into another (`crates/store/tests/scope.rs`,
+      against Postgres); a superuser connection is refused
+- [x] parity with the TypeScript funnel engine on the simulator: reached, finished,
+      dropped, stuck now, timed completions, the stuck bar and the median, every step
+      (`packages/sim/src/__tests__/journey.test.ts`)
+- [x] an incremental run equals a full rebuild: the product loaded in two halves, an
+      incremental run after each, the same digest as a full run
+- [x] the worker runs it: incremental every 5 minutes, full nightly and after a recompute
+- [x] the worker image builds it in its own stage and carries only the binary
+- [x] the licence check covers the crates (15 licences, no GPL/AGPL); CI has an Engine job
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

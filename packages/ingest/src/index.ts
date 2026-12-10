@@ -26,6 +26,20 @@ export type { DictionaryFactsResult } from './dictionary-facts.js';
 export { runSuggestions, promptInputFrom } from './suggest-run.js';
 export type { SuggestionRun } from './suggest-run.js';
 
+// --- M20: the journey engine (Rust, engine/) --------------------------------
+export {
+  runJourneyEngine,
+  engineBinary,
+  JourneyEngineError,
+  JOURNEY_RUN_TIMEOUT_MS,
+} from './journey/engine.js';
+export type {
+  JourneyMode,
+  JourneyRunOptions,
+  JourneyRunResult,
+  EngineFunnelStep,
+} from './journey/engine.js';
+
 // --- M8: leaks (brief §8.3) -------------------------------------------------
 export {
   loadUserLeakFacts,

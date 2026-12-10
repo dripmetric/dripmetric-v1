@@ -1,6 +1,6 @@
 name: CI
 
-# Five jobs, side by side, so a run takes as long as its slowest job rather than the
+# Six jobs, side by side, so a run takes as long as its slowest job rather than the
 # sum of all of them (it was one job of 12–22 minutes, 11 of them two simulator files
 # running one after the other). `pnpm verify` still runs the whole suite locally.
 #
@@ -9,6 +9,7 @@ name: CI
 #             landing page, docs or Markdown changed.
 #   checks    script names, key-shaped strings, licences, lint, format, types, the
 #             build (which enforces the SDK size budget) and the landing page.
+#   engine    the journey engine (Rust): format, clippy, its tests against Postgres.
 #   test      every test file outside packages/sim.
 #   sim       the simulator's tests: real ingest, engines scored against a truth file.
 #   browser   the SDK in a real browser, and the dashboard masking scan.
@@ -71,7 +72,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+      # Rust too: the licence check reads the engine's crates with `cargo metadata`.
       - uses: ./.github/actions/setup
+        with:
+          rust: 'true'
 
       # `pnpm licenses` is a pnpm BUILT-IN and silently won over a script of that
       # name, so this step used to run pnpm's own command and never our check.
@@ -108,6 +112,36 @@ jobs:
       - name: Landing page checks
         run: pnpm site:check --require-build
 
+  # The journey engine (M20, Rust): rustfmt, clippy with warnings as errors (which is
+  # also where the core's clock ban is enforced), and cargo test — including the
+  # store's row-level security test, which needs this job's Postgres.
+  engine:
+    name: Engine
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dripmetric
+          POSTGRES_PASSWORD: dripmetric
+          POSTGRES_DB: dripmetric
+        ports: ['54329:5432']
+        options: >-
+          --health-cmd "pg_isready -U dripmetric -d dripmetric"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+        with:
+          database: 'true'
+          rust: 'true'
+
+      - name: Engine checks
+        run: pnpm check:engine
+
   test:
     name: Tests
     needs: plan
@@ -138,6 +172,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           database: 'true'
+          engine: 'true'
 
       # Tests import the workspace packages through their built dist/ (package.json
       # "exports"), so a fresh checkout builds them first. The old single job got this
@@ -176,6 +211,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           database: 'true'
+          engine: 'true'
 
       # See the same step in `test`: tests load the packages from dist/.
       - name: Build the workspace packages
@@ -206,6 +242,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           database: 'true'
+          engine: 'true'
 
       # The e2e tests load the built SDK; the screens run the production web app.
       - name: Build

@@ -12,7 +12,14 @@ import globals from 'globals';
 export default tseslint.config(
   {
     // Build output: `out/` is the landing page's static export (`pnpm site:export`).
-    ignores: ['**/dist/**', '**/.next/**', '**/out/**', '**/coverage/**', '**/node_modules/**'],
+    ignores: [
+      '**/dist/**',
+      'engine/target/**',
+      '**/.next/**',
+      '**/out/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+    ],
   },
   js.configs.recommended,
   {

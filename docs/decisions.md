@@ -2439,3 +2439,71 @@ report part's wording changed, to match the report's own heading.
 
 **Restored in the merge.** PR #13's merge of `main` had dropped the whole 2026-11-25 entry
 from this file; it is back, above the M14–M19 section, word for word from PR #12.
+
+---
+
+## 2026-12-10 · The journey, with no person in the loop (M20 onwards)
+
+### 2026-12-10 · No person in the loop: the operator layer is removed
+
+**Product call, made by the founder:** "keep it all analytical only". The done-for-you
+service (M17's hours log and portfolio, M18's recommendations, M19's monthly report and
+share link) assumed an operator serving clients, so it is gone: code, tests, screens and,
+through migration 0020, its tables. Managed projects move to `starter`. Kept: members,
+invitations and handover (a founder still adds a cofounder or hands a project over), the
+Stripe connector (M15) and the money audit (M16), whose facts feed the journey's money.
+
+The "why" layer (exit questions, voice notes, interviews) is deferred by the founder
+until real products have been analysed and there is a research-backed hypothesis.
+
+### 2026-12-10 · The journey engine is a separate Rust program
+
+The founder asked for the engine to be separate, in Rust or another fast language, with
+the rest modular. `engine/` is a Cargo workspace: `core` (pure), `store` (Postgres),
+`engine` (the binary). Its contract is the database: it reads the tables ingest already
+keeps and writes only `journey_*` tables (migration 0021). The worker runs it per project
+as a child process and reads one JSON line, so nothing in TypeScript depends on how it
+works inside.
+
+**Ingest stays TypeScript.** The per-event hot path (validate, dedupe, store, step state)
+is bound by database round trips, not CPU, and is already proven by M1–M13's checks. The
+engine takes the work that is CPU-bound and grows with people: every person's place in
+the journey, thresholds, branches, money. Rewriting ingest would re-prove all of M1 for
+no measured gain.
+
+**What it reads.** Compact tables (`user_step_state`, `end_users`, sessions per person)
+every run; raw `events` only for billing, folded per person into `journey_billing`.
+**Incremental** refolds only people with billing events received since the last run's
+watermark, less a 15-minute overlap (a transaction that began before the watermark can
+commit after it; refolding twice is harmless). **Full** rebuilds every fold: nightly, and
+after every recompute, because a remapped event name can turn old events into payments.
+Runs for one project are serialised by a transaction-scoped advisory lock.
+
+**Proven:** the Rust per-step counts equal the TypeScript engine's on the simulator
+(reached, finished, dropped, stuck now, timed completions, the stuck bar, the median),
+and two incremental runs over a product loaded in halves give the same digest as a full
+rebuild. Clippy's `disallowed-methods` fails the build on a clock read in `core`.
+
+### 2026-12-10 · The engine's database connection
+
+- **Worker URL.** rust-postgres prepares statements, which Supabase's transaction pooler
+  does not support, so the engine uses `WORKER_DATABASE_URL` (direct or session pooler),
+  like pg-boss.
+- **Refuses to skip RLS.** It checks `rolsuper OR rolbypassrls` for its role and stops,
+  so a connection string pasted with the owner's credentials cannot step round the wall.
+- **TLS like tls.ts.** With `DATABASE_CA_CERT` the server is verified against that CA
+  only, hostname included; a remote database without it is refused rather than reached
+  in plaintext or unverified.
+- **The engine's TLS uses ring**, not aws-lc-rs: no C toolchain in the build and an
+  Apache-2.0/ISC licence. rustls marks ring's provider deprecated for lacking
+  post-quantum key exchange; classical TLS 1.3, which the TypeScript side uses too, is
+  the bar here.
+- **Errors** print the server's message and SQLSTATE, never its DETAIL line (which can
+  quote row values) and never the connection string.
+
+### 2026-12-10 · The licence check covers the engine's crates
+
+`pnpm check:licenses` also reads `cargo metadata` for `engine/` and fails on a GPL/AGPL
+crate or one with no licence declared. The engine never ships to a customer, but one
+rule is easier to keep than two. CI's checks job installs Rust for it; a new `Engine` job
+runs rustfmt, clippy with warnings as errors, and cargo test against Postgres.

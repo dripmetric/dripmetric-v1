@@ -27,6 +27,8 @@ import {
   writeLeakSummary,
   createStripeHttp,
   runStripeSync,
+  runJourneyEngine,
+  type JourneyMode,
 } from '@dripmetric/ingest';
 import {
   activeProjects,
@@ -457,6 +459,38 @@ async function main(): Promise<void> {
   });
   await queue.schedule(QUEUES.stripeSyncFanOut, '3-58/5 * * * *');
 
+  /*
+   * The journey engine (M20, Rust). Incremental every five minutes, one minute after
+   * the Stripe read so new payments are folded in the same cycle; a full rebuild
+   * nightly, and after every recompute (a remapped event name can change any fold).
+   * The engine serialises runs per project itself, with an advisory lock.
+   */
+  await queue.work(QUEUES.journeyFanOut, () => journeyFanOut(queue, 'incremental'));
+  await queue.work(QUEUES.journeyRebuildFanOut, () => journeyFanOut(queue, 'full'));
+  await queue.work<{ projectId: number; mode: JourneyMode }>(QUEUES.journeyFor, async (jobs) => {
+    for (const job of jobs) {
+      try {
+        const result = await runJourneyEngine({
+          projectId: job.data.projectId,
+          mode: job.data.mode,
+          now: new Date(),
+        });
+        log.info('journey', {
+          projectId: result.project,
+          mode: result.mode,
+          people: result.people,
+          refolded: result.refolded,
+          durationMs: result.durationMs,
+        });
+      } catch (error) {
+        // The engine's own message: it never contains a connection string or a key.
+        log.warn('journey failed', { projectId: job.data.projectId, err: String(error) });
+      }
+    }
+  });
+  await queue.schedule(QUEUES.journeyFanOut, '4-59/5 * * * *');
+  await queue.schedule(QUEUES.journeyRebuildFanOut, '37 2 * * *');
+
   const health = setInterval(() => {
     void reportHealth(queue);
   }, HEALTH_INTERVAL_SECONDS * 1000);
@@ -493,6 +527,17 @@ async function fanOutAll(queue: Queue, target: string, label: string): Promise<v
   log.debug('sweep', { pass: label, projects: projects.length });
 }
 
+/** One journey run per live project, in the given mode. */
+async function journeyFanOut(queue: Queue, mode: JourneyMode): Promise<void> {
+  for (const projectId of await activeProjects()) {
+    await queue.send(
+      QUEUES.journeyFor,
+      { projectId, mode },
+      { singletonKey: `journey:${mode}:${projectId}` },
+    );
+  }
+}
+
 /** Sends one job per project that has a funnel to aggregate. */
 async function fanOut(queue: Queue, target: string, label: string): Promise<void> {
   const projects = await projectsWithFunnels();
@@ -519,6 +564,12 @@ async function runRecompute(queue: Queue, projectId: number): Promise<void> {
     if (progress === null) return; // nothing queued any more
     if (progress.done) {
       log.info('recompute done', { projectId, runId: progress.runId, events: progress.eventsSeen });
+      // Mappings may have changed what counts as a payment: rebuild the journey.
+      await queue.send(
+        QUEUES.journeyFor,
+        { projectId, mode: 'full' },
+        { singletonKey: `journey:full:${projectId}` },
+      );
       return;
     }
   }

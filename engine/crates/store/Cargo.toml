@@ -1,0 +1,22 @@
+[package]
+name = "dripmetric-store"
+description = "The journey engine's database side: scoped reads of facts, scoped writes of results."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dripmetric-journey.workspace = true
+postgres.workspace = true
+tokio-postgres-rustls.workspace = true
+rustls.workspace = true
+rustls-pki-types.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+postgres.workspace = true
+
+[lints]
+workspace = true

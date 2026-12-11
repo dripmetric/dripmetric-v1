@@ -15,3 +15,6 @@ export {
   exportWaitlistCsv,
 } from './waitlist-admin.js';
 export type { ForwardResult } from './waitlist-admin.js';
+export * from './backup.js';
+export { restoreBackup, readBackupMeta, RestoreRefused } from './backup-restore.js';
+export type { BackupMeta, RestoreResult } from './backup-restore.js';

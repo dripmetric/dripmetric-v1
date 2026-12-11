@@ -41,13 +41,13 @@ apps/site/
 
 ## One page, one job
 
-The home page sells the done-for-you revenue-leak audit (`docs/build-plan.md`, M14–M19,
-and the founder's landing-page guide of 8 Dec 2026) and asks for one thing: a work email
-on the waitlist for a free money audit. It tells one story, in order: the most expensive
-leak a founder can name, sourced (failed payments, 22% of SaaS churn); where else money
-leaks, with outside research; the three steps of the service, with a simulated audit
-labelled as one; what arrives each month; why the Stripe key is safe; who it is for; the
-questions founders ask first; and the waitlist. Eight sections, and nothing else. Depth
+The home page says what Dripmetric is — a revenue-leak map for self-serve SaaS (M24) —
+and asks for one thing: a work email on the waitlist. It tells one story, in order: what
+it is; the most expensive leak a founder can name, sourced (failed payments, 22% of SaaS
+churn); how it works in three steps; what you get (the map, messages in time, one
+person, honest numbers, data health); why it is safe (masked by default, read-only
+Stripe); who it is for; the questions founders ask first; and the waitlist. Eight
+sections, and nothing else. Depth
 lives on the pages below, each of which owns one topic and is linked from the section that
 raises it.
 

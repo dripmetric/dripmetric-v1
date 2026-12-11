@@ -26,6 +26,10 @@ export type { DictionaryFactsResult } from './dictionary-facts.js';
 export { runSuggestions, promptInputFrom } from './suggest-run.js';
 export type { SuggestionRun } from './suggest-run.js';
 
+// --- M20: the journey engine (Rust, engine/) --------------------------------
+// Not exported here: `@dripmetric/ingest/journey`. The runner finds a binary on disk,
+// and a bundler that sees it (the web app's) traces the whole repository for it.
+
 // --- M8: leaks (brief §8.3) -------------------------------------------------
 export {
   loadUserLeakFacts,
@@ -126,12 +130,14 @@ export type { DeliveryResult, DispatchResult, PostWebhook } from './alerts/dispa
 export {
   runWeeklyReport,
   runDailyDigest,
-  weeklyReportFacts,
+  buildWeeklyMessage,
+  buildDailyMessage,
   changeComparisons,
   compareOneChange,
   REPORT_WEEKDAY,
   REPORT_HOUR,
   DIGEST_HOUR,
+  DIGEST_LAST_HOUR,
 } from './alerts/reports.js';
 export type { OutgoingEmail, ReportRunResult, SendEmail } from './alerts/reports.js';
 
@@ -157,9 +163,6 @@ export {
   verifyBodyHmac,
 } from './adapters/signatures.js';
 export type { SignatureAlgorithm, SignatureCheck } from './adapters/signatures.js';
-
-export { copyBatchToShadow } from './shadow-writes.js';
-export type { ShadowWriteBatch, ShadowWriteResult } from './shadow-writes.js';
 
 // Stripe, read-only (M15).
 export {
@@ -193,6 +196,17 @@ export { runStripeSync, STRIPE_BACKFILL_DAYS, STRIPE_EVENTS_WINDOW_DAYS } from '
 export type { StripeSyncDeps, StripeSyncResult } from './stripe/sync.js';
 // A simulator-grade Stripe for tests, the simulator and the local stack. Not for production.
 export { fakeStripe } from './stripe/fake.js';
+export {
+  createDataFastHttp,
+  dataFastKeyProblem,
+  DataFastRequestError,
+  DATAFAST_API_BASE,
+  isDataFastVisitorId,
+  parseVisitor as parseDataFastVisitor,
+} from './datafast/client.js';
+export type { DataFastHttp, DataFastVisitor } from './datafast/client.js';
+export { syncDataFast } from './datafast/sync.js';
+export type { DataFastSyncOptions, DataFastSyncResult } from './datafast/sync.js';
 export type { FakeStripe } from './stripe/fake.js';
 
 // The money audit (M16).
@@ -204,31 +218,3 @@ export {
   loadMoneyAuditFacts,
 } from './audit/money-facts.js';
 export type { AuditReadiness, ReadinessCheck } from './audit/money-facts.js';
-
-// The operator's portfolio (M17).
-export { loadPortfolio } from './portfolio.js';
-export type { PortfolioRow } from './portfolio.js';
-
-// Recommendations and proof (M18).
-export {
-  CAUSE_FOLLOW_MS,
-  causeWindow,
-  compareRecommendation,
-  isAuditCause,
-  measurableFrom,
-  nextJudgementAt,
-  measureShippedRecommendation,
-  runRecommendationMeasure,
-} from './recommendations/measure.js';
-export { auditEvidence, EVIDENCE_WINDOW_DAYS } from './recommendations/evidence.js';
-export type { RecommendationEvidence } from './recommendations/evidence.js';
-
-// The monthly client report (M19).
-export {
-  draftMonthlyReport,
-  ledgerFacts,
-  monthlyReportFacts,
-  runMonthlyDraft,
-  sendMonthlyReport,
-} from './reports/monthly.js';
-export type { MonthlyDraftResult } from './reports/monthly.js';

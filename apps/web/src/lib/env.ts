@@ -41,7 +41,15 @@ let cached: z.infer<typeof WebEnvSchema> | undefined;
 
 export function webEnv() {
   if (cached) return cached;
-  const parsed = WebEnvSchema.safeParse(process.env);
+  /*
+   * An empty line in `.env` (`SLACK_OAUTH_BASE=`, as `.env.example` ships) means
+   * "not set". Without this the empty string skipped every default: the chat install
+   * built its link from "" and threw on `new URL('/authorize')`.
+   */
+  const set = Object.fromEntries(
+    Object.entries(process.env).filter(([, value]) => value !== undefined && value.trim() !== ''),
+  );
+  const parsed = WebEnvSchema.safeParse(set);
   if (!parsed.success) {
     throw new Error(
       'Environment is not usable:\n' +
@@ -58,9 +66,9 @@ export function isProduction(): boolean {
 }
 
 /**
- * Settled decision 1: Supabase Free has no backups, so no real founder data until the
- * shadow copy or Supabase Pro backups exist. In production, creating a live project
- * needs the founder's explicit confirmation.
+ * Settled decision 1: Supabase Free has no backups of its own, so no real founder data
+ * until ours exist (two backup databases written in turn, `pnpm backup:status`). In
+ * production, creating a live project needs the founder's explicit confirmation.
  */
 export function liveProjectsAllowed(): boolean {
   return !isProduction() || webEnv().BACKUPS_CONFIRMED === 'true';

@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./journey": {
+      "types": "./dist/journey/engine.d.ts",
+      "default": "./dist/journey/engine.js"
     }
   },
   "main": "./dist/index.js",

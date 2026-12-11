@@ -1,0 +1,10 @@
+# CLAUDE.md rule 9: time is a parameter. The core never reads a clock; `now` is passed
+# in by the caller. These are the ways a Rust program can read one.
+disallowed-methods = [
+  { path = "std::time::SystemTime::now", reason = "time is a parameter (CLAUDE.md rule 9): take `now`" },
+  { path = "std::time::Instant::now", reason = "time is a parameter (CLAUDE.md rule 9): take `now`" },
+]
+disallowed-types = [
+  { path = "std::time::SystemTime", reason = "the core counts time in microseconds it is given (CLAUDE.md rule 9)" },
+  { path = "std::time::Instant", reason = "the core counts time in microseconds it is given (CLAUDE.md rule 9)" },
+]

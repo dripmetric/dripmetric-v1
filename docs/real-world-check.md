@@ -24,7 +24,7 @@ was used instead is stronger than a hand-written fake, and weaker than a real ac
 | A revoked key, a missing permission, rate limiting, a network failure                                                        | Simulated responses                                                                                                    | Each recorded in our words; the key never appears                       |
 
 **What this cannot show, and you should check once on your own account**
-(`docs/founder-actions.md` §6): Stripe's test mode with a restricted key you create;
+(`docs/setup.md`, steps 13–14): Stripe's test mode with a restricted key you create;
 a payment made through Stripe Checkout with `client_reference_id` set, then seeing it
 tied to the right person; and a card that fails (Stripe's test card `4000 0000 0000 0341`
 attaches and then fails on the first charge).
@@ -84,8 +84,9 @@ cannot explain" is not "it did not work". At the $10k tier, lead each monthly re
 with money — what was paid in, what was lost by cause, what arrived after we flagged it
 — and treat a fix's verdict as a bonus when it is large enough to see. At the $50k tier
 there are five times as many people and most of these become measurable. The monthly
-report already leads with money (M19); `docs/founder-actions.md` §4 now says this in
-plain words for sales calls.
+report led with money (M19). The recommendations and the monthly report were removed
+with the operator layer on 2026-12-10; the lesson stands for any before-and-after a
+small product is shown.
 
 ## 4. Found: the audit's biggest line would have been mostly air
 
@@ -130,7 +131,7 @@ who used their trial and did not pay". (`trialsLine` in
 - **A real client's data.** The first real audit is the real test. Read it line by
   line with the client; the formula is beside every number for exactly that.
 - **Real email delivery, Slack, Supabase and backups** — your accounts
-  (`docs/founder-actions.md` §6).
+  (`docs/setup.md`, steps 13–14).
 - **Load at many clients.** The ingest load test (M13, `docs/load-test.json`) covers
   events; the Stripe poll is one request per client every five minutes, far under
   Stripe's read limits, but has not been run against twenty real accounts.

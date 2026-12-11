@@ -21,7 +21,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { loadRootEnv } from '@dripmetric/db/admin';
 import { closePools, createProject, encrypt, withProject, withoutProject } from '@dripmetric/db';
-import { handleBatch, runFunnelDaily, runIntentDaily, runLeakSweep } from '@dripmetric/ingest';
+import {
+  handleBatch,
+  refreshLifecycle,
+  runFunnelDaily,
+  runIntentDaily,
+  runLeakSweep,
+} from '@dripmetric/ingest';
+import { runJourneyEngine } from '@dripmetric/ingest/journey';
 import { runSimulation, product, configureProject } from '@dripmetric/sim';
 
 loadRootEnv();
@@ -81,6 +88,10 @@ async function send(messages, keys) {
   await flush();
 }
 
+/** The other-tool link both projects carry (M25). */
+const PERSON_LINK = 'https://us.posthog.com/project/1/person/{id}';
+const PERSON_LINK_PREFIX = PERSON_LINK.replace('{id}', '');
+
 /** A project with simulated data, the engines run, and one seeded person in it. */
 async function buildProject(planCode) {
   const definition = product('selfserve');
@@ -95,6 +106,10 @@ async function buildProject(planCode) {
       productKind: 'self-serve',
       // The money audit (M16) labels this "simulated data" and dates it to the run.
       simulatedData: true,
+      // M25: a link to the person in another tool. It carries their id, so the free
+      // project's person page must not have it, and the paid one must.
+      personLinkTemplate: PERSON_LINK,
+      personLinkLabel: 'PostHog',
     },
   });
 
@@ -122,8 +137,9 @@ async function buildProject(planCode) {
     const row = await db.one(
       `INSERT INTO end_users (
          project_id, external_id, email_ciphertext, email_key_id, email_type,
-         name_traits_ciphertext, name_traits_key_id, traits, country, signed_up_at, last_event_at
-       ) VALUES ($1, $2, $3, $4, 'work', $5, $6, '{"plan":"pro"}'::jsonb, 'GB', $7, $7)
+         name_traits_ciphertext, name_traits_key_id, traits, country, signed_up_at, last_event_at,
+         first_seen_at
+       ) VALUES ($1, $2, $3, $4, 'work', $5, $6, '{"plan":"pro"}'::jsonb, 'GB', $7, $7, $7)
        RETURNING user_key`,
       [db.projectId, SEEDED.externalId, email.bytes, email.keyId, names.bytes, names.keyId, now],
     );
@@ -146,6 +162,17 @@ async function buildProject(planCode) {
   await runFunnelDaily(created.live.id, now);
   await runIntentDaily(created.live.id, now);
   await runLeakSweep(created.live.id, now);
+  // M23: the journey map is the project's home; the Rust engine draws it.
+  await withProject(created.live.id, refreshLifecycle);
+  await runJourneyEngine({ projectId: created.live.id, mode: 'full', now });
+  const seeded = await withProject(created.live.id, (db) =>
+    db.one(
+      `SELECT p.user_key, p.node_key FROM journey_people p
+         JOIN end_users u ON u.project_id = p.project_id AND u.user_key = p.user_key
+        WHERE p.project_id = $1 AND u.external_id = $2`,
+      [db.projectId, SEEDED.externalId],
+    ),
+  );
 
   // The founder who will look at it.
   await withoutProject('admin-script', async (db) => {
@@ -162,7 +189,13 @@ async function buildProject(planCode) {
     );
   });
 
-  return { publicId: created.live.publicId, projectId: created.live.id, endedAt: now };
+  return {
+    publicId: created.live.publicId,
+    projectId: created.live.id,
+    endedAt: now,
+    seededKey: seeded.user_key,
+    seededPlace: seeded.node_key,
+  };
 }
 
 function startServer() {
@@ -171,7 +204,11 @@ function startServer() {
     ['--filter', '@dripmetric/web', 'exec', 'next', 'start', '--port', String(PORT)],
     {
       cwd: root,
-      env: { ...process.env, PORT: String(PORT) },
+      /*
+       * APP_URL follows this server's own port: chat installs redirect to the mock
+       * OAuth pages and back to the callback through it, so it must point here.
+       */
+      env: { ...process.env, PORT: String(PORT), APP_URL: BASE },
       stdio: ['ignore', 'pipe', 'pipe'],
     },
   );
@@ -238,8 +275,7 @@ async function main() {
 
   console.log('building the projects…');
   const free = await buildProject('free');
-  // M19: the paid project is a client of the done-for-you service.
-  const paid = await buildProject('managed');
+  const paid = await buildProject('starter');
   console.log(`  free  ${free.publicId}`);
   console.log(`  paid  ${paid.publicId}`);
 
@@ -327,19 +363,16 @@ async function main() {
       // the same identity scan proves it on the free project's rendered HTML.
       ['14-money-audit', 'money-audit'],
       ['15-stripe', 'stripe'],
-      // M17: who is on the project, and the time spent on it.
+      // M25: DataFast, the same promise as Stripe — the key never comes back.
+      ['16-datafast', 'datafast'],
+      // M17: who is on the project.
       ['17-people', 'people'],
-      // M18: on a free project, the page says it is a paid feature and shows no form.
-      ['18-recommendations-free', 'recommendations'],
     ]) {
       await page.goto(`${BASE}/projects/${free.publicId}/${path}`, { waitUntil: 'networkidle' });
       const html = await page.content();
       for (const secret of SECRETS) {
         if (html.includes(secret))
           findings.push(`FREE ${path.toUpperCase()} HTML LEAKED: ${secret}`);
-      }
-      if (path === 'recommendations' && html.includes('Propose it to the owner')) {
-        findings.push('RECOMMENDATIONS: the proposal form shows on a free project');
       }
       if (path === 'money-audit') {
         if (!html.includes('Money audit')) findings.push('MODULE MISSING: Money audit');
@@ -352,15 +385,47 @@ async function main() {
       await page.screenshot({ path: join(screensDir, `${name}.png`), fullPage: true });
     }
 
-    // M17: the operator's portfolio lists both projects; it is aggregate, so the
-    // seeded person must not appear on it either.
-    await page.goto(`${BASE}/portfolio`, { waitUntil: 'networkidle' });
-    const portfolioHtml = await page.content();
-    for (const secret of SECRETS) {
-      if (portfolioHtml.includes(secret)) findings.push(`PORTFOLIO HTML LEAKED: ${secret}`);
+    // --- M23: the journey map, a place on it, and one person ----------------
+    for (const [name, path] of [
+      ['20-journey-free', 'journey'],
+      ['21-journey-place-free', `journey?at=${encodeURIComponent(free.seededPlace)}`],
+      ['22-journey-person-free', `journey/person/${free.seededKey}`],
+    ]) {
+      await page.goto(`${BASE}/projects/${free.publicId}/${path}`, { waitUntil: 'networkidle' });
+      const html = await page.content();
+      for (const secret of SECRETS) {
+        if (html.includes(secret)) findings.push(`FREE ${name} HTML LEAKED: ${secret}`);
+      }
+      if (!html.includes('Simulated data')) findings.push(`${name}: no "Simulated data" label`);
+      if (name === '20-journey-free' && !html.includes('journey-map')) {
+        findings.push('JOURNEY: no map on the page');
+      }
+      if (name !== '20-journey-free' && !/User [0-9A-F]{6}/.test(html)) {
+        findings.push(`${name}: no masked tag, so the scan proved nothing`);
+      }
+      if (html.includes(PERSON_LINK_PREFIX)) {
+        findings.push(`${name}: the other-tool link (it carries the user id) is on a free page`);
+      }
+      await page.screenshot({ path: join(screensDir, `${name}.png`), fullPage: true });
     }
-    if (!portfolioHtml.includes('Portfolio')) findings.push('MODULE MISSING: Portfolio');
-    await page.screenshot({ path: join(screensDir, '16-portfolio.png'), fullPage: true });
+    // The project's home is the map once it is drawn.
+    await page.goto(`${BASE}/projects/${free.publicId}`, { waitUntil: 'networkidle' });
+    if (!page.url().endsWith(`/projects/${free.publicId}/journey`)) {
+      findings.push(`PROJECT HOME: expected the journey, landed on ${page.url()}`);
+    }
+
+    // A chat install through the in-app mock, end to end: out to the provider, back to
+    // the ONE callback address every project shares, and connected on settings.
+    await page.goto(`${BASE}/projects/${free.publicId}/integrations/slack/install`, {
+      waitUntil: 'networkidle',
+    });
+    const installed = new URL(page.url());
+    if (
+      installed.pathname !== `/projects/${free.publicId}/settings` ||
+      !installed.searchParams.get('integration')?.startsWith('connected:')
+    ) {
+      findings.push(`SLACK INSTALL: expected connected on settings, landed on ${page.url()}`);
+    }
 
     // --- the paid project: the same person, with their name ------------------
     const paidUrl = `${BASE}/projects/${paid.publicId}/dashboard`;
@@ -381,106 +446,17 @@ async function main() {
     }
     await page.screenshot({ path: join(screensDir, '13-dashboard-paid.png'), fullPage: true });
 
-    // M18: on the paid project, start a recommendation from the audit, propose it,
-    // and approve it as the owner. The page must say what was found, with the formula.
-    await page.goto(`${BASE}/projects/${paid.publicId}/recommendations`, {
+    await page.goto(`${BASE}/projects/${paid.publicId}/journey/person/${paid.seededKey}`, {
       waitUntil: 'networkidle',
     });
-    const startLink = page.locator('a[href*="recommendations?cause="]').first();
-    if ((await startLink.count()) === 0) {
-      findings.push('RECOMMENDATIONS: no audit cause to start from on the paid project');
-    } else {
-      // goto, not click: a Next <Link> navigates client-side, and clicking "Propose"
-      // before it lands submits the blank form, which the browser refuses.
-      await page.goto(new URL(await startLink.getAttribute('href'), BASE).toString(), {
-        waitUntil: 'networkidle',
-      });
-      await page.getByRole('button', { name: 'Propose it to the owner' }).click();
-      await page.waitForURL(/(proposed|refused)=/);
-      if (!page.url().includes('proposed=1')) {
-        findings.push(`RECOMMENDATIONS: proposing was refused (${new URL(page.url()).search})`);
-      } else {
-        await page.getByRole('button', { name: 'Approve this change' }).first().click();
-        await page.waitForURL(/(approved|refused)=/);
-        if (!page.url().includes('approved=1')) {
-          findings.push(`RECOMMENDATIONS: approving was refused (${new URL(page.url()).search})`);
-        }
-      }
-      const recHtml = await page.content();
-      if (!recHtml.includes('Found:')) findings.push('RECOMMENDATIONS: evidence missing');
-      if (!recHtml.includes('(simulated data)')) {
-        findings.push('RECOMMENDATIONS: evidence from simulated data is not labelled');
-      }
-      await page.screenshot({ path: join(screensDir, '18-recommendations.png'), fullPage: true });
+    const paidPerson = await page.content();
+    for (const secret of [SEEDED.email, SEEDED.externalId]) {
+      if (!paidPerson.includes(secret)) findings.push(`PAID PERSON PAGE DID NOT SHOW: ${secret}`);
     }
-
-    // M19: draft the last full month of the simulated data, add a note, send it, and
-    // open the share link signed out. The report is aggregate on every plan, so the
-    // seeded person must not appear even on this paid project — or on the shared copy.
-    const ended = paid.endedAt;
-    const lastFull = new Date(Date.UTC(ended.getUTCFullYear(), ended.getUTCMonth() - 1, 1));
-    const monthKey = lastFull.toISOString().slice(0, 7);
-    await page.goto(`${BASE}/projects/${paid.publicId}/monthly`, { waitUntil: 'networkidle' });
-    await page.fill('#month', monthKey);
-    await page.getByRole('button', { name: 'Draft it' }).click();
-    await page.waitForURL(/(drafted|refused)=/);
-    if (!page.url().includes('drafted=1')) {
-      findings.push(`MONTHLY: drafting ${monthKey} was refused (${new URL(page.url()).search})`);
-    } else {
-      await page.fill(
-        '#note',
-        'We shipped the trial reminder on the 3rd; it is measured next month.',
-      );
-      await page.getByRole('button', { name: 'Save the note' }).click();
-      await page.waitForURL(/(noted|refused)=/);
-      const draftHtml = await page.content();
-      for (const secret of SECRETS) {
-        if (draftHtml.includes(secret)) findings.push(`MONTHLY DRAFT HTML LEAKED: ${secret}`);
-      }
-      for (const heading of [
-        'Money',
-        'What we changed and what happened',
-        'Money that arrived after we flagged it',
-      ]) {
-        if (!draftHtml.includes(heading)) findings.push(`MONTHLY: section missing: ${heading}`);
-      }
-      if (!draftHtml.includes('Simulated data')) findings.push('MONTHLY: no simulated-data label');
-      await page.screenshot({ path: join(screensDir, '19-monthly-draft.png'), fullPage: true });
-
-      await page.getByRole('button', { name: 'Send it' }).click();
-      await page.waitForURL(/(sent|refused)=/);
-      if (!page.url().includes('sent=1')) {
-        findings.push(`MONTHLY: sending was refused (${new URL(page.url()).search})`);
-      }
-      await page.goto(`${BASE}/dev/mailbox`, { waitUntil: 'networkidle' });
-      const share = /\/r\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{43}/.exec(await page.content());
-      if (!share) {
-        findings.push('MONTHLY: the sent email has no share link');
-      } else {
-        const stranger = await browser.newContext({ deviceScaleFactor: 1, userAgent: BROWSER_UA });
-        const shared = await stranger.newPage();
-        await shared.goto(`${BASE}${share[0]}`, { waitUntil: 'networkidle' });
-        const sharedHtml = await shared.content();
-        for (const secret of SECRETS) {
-          if (sharedHtml.includes(secret)) findings.push(`SHARED REPORT HTML LEAKED: ${secret}`);
-        }
-        if (sharedHtml.includes('trial reminder on the 3rd')) {
-          findings.push('SHARED REPORT: shows the operator note written to the client');
-        }
-        if (!sharedHtml.includes('Simulated data'))
-          findings.push('SHARED REPORT: no simulated-data label');
-        await shared.screenshot({
-          path: join(screensDir, '20-monthly-shared.png'),
-          fullPage: true,
-        });
-        // A token one character off opens nothing.
-        const wrong = share[0].slice(0, -1) + (share[0].endsWith('A') ? 'B' : 'A');
-        const miss = await shared.goto(`${BASE}${wrong}`);
-        if (miss?.status() !== 404)
-          findings.push(`SHARED REPORT: a wrong token returned ${miss?.status()}`);
-        await stranger.close();
-      }
+    if (!paidPerson.includes(`${PERSON_LINK_PREFIX}${encodeURIComponent(SEEDED.externalId)}`)) {
+      findings.push('PAID PERSON PAGE: no link to the person in the other tool');
     }
+    await page.screenshot({ path: join(screensDir, '23-journey-person-paid.png'), fullPage: true });
 
     await browser.close();
   } finally {

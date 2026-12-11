@@ -46,11 +46,20 @@ export interface MigrateResult {
   skipped: string[];
 }
 
+export interface MigrateOptions {
+  /** Stop after this migration. A restore migrates an empty database to exactly the
+   *  version its backup came from, copies the rows, then runs the rest. */
+  until?: string;
+}
+
 export async function runMigrations(
   client: pg.PoolClient | pg.Client,
   dir: string = MIGRATIONS_DIR,
+  { until }: MigrateOptions = {},
 ): Promise<MigrateResult> {
-  const migrations = await loadMigrations(dir);
+  const migrations = (await loadMigrations(dir)).filter(
+    (m) => until === undefined || m.name <= until,
+  );
   const already = await appliedMigrations(client);
   const result: MigrateResult = { applied: [], skipped: [] };
 

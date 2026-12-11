@@ -83,6 +83,12 @@ function firstLine(sql: string): string {
 export interface ScopeOptions {
   /** Use the worker's direct connection rather than the request pool. */
   worker?: boolean;
+  /**
+   * One consistent, read-only view of the whole database for the length of `fn`
+   * (REPEATABLE READ, READ ONLY). The backup reads every table inside one of these, so
+   * a copy never holds an event without its person or a person without their project.
+   */
+  snapshot?: boolean;
 }
 
 /**
@@ -127,6 +133,7 @@ export const CROSS_PROJECT_REASONS = [
   'migrations',
   'admin-script',
   'test-fixture',
+  'backup',
 ] as const;
 export type CrossProjectReason = (typeof CROSS_PROJECT_REASONS)[number];
 
@@ -142,7 +149,9 @@ export async function withoutProject<T>(
 ): Promise<T> {
   const client = await (options.worker ? workerDbPool() : pool()).connect();
   try {
-    await client.query('BEGIN');
+    await client.query(
+      options.snapshot ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN',
+    );
     await client.query('SELECT set_config($1, $2, true)', ['app.bypass_rls', 'on']);
     const result = await fn(wrap(client));
     await client.query('COMMIT');

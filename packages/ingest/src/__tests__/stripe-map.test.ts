@@ -221,6 +221,53 @@ describe('checkout, trials, cancellations, seats, refunds and disputes', () => {
     ).toEqual([]);
   });
 
+  it('carries DataFast’s visitor id from checkout metadata, and only a real one (M25)', () => {
+    const checkout = (metadata: StripeObject) =>
+      mapStripeEvent(
+        event('checkout.session.completed', {
+          id: `cs_df_${seq}`,
+          customer: 'cus_d',
+          amount_total: 900,
+          currency: 'usd',
+          metadata,
+        }),
+        newMappingState(),
+        NOW,
+      )[0];
+    expect(
+      checkout({ datafast_visitor_id: 'A3AB2331-989F-4CFA-91C6-2461C9E3C6BD' })?.properties,
+    ).toMatchObject({ datafastVisitorId: 'a3ab2331-989f-4cfa-91c6-2461c9e3c6bd' });
+    expect(checkout({ datafast_visitor_id: '<script>' })?.properties).not.toHaveProperty(
+      'datafastVisitorId',
+    );
+    expect(checkout({})?.properties).not.toHaveProperty('datafastVisitorId');
+  });
+
+  it('keeps the reason picked in Stripe’s cancellation flow, never the comment (M25)', () => {
+    const cancelled = (details: StripeObject) =>
+      mapStripeEvent(
+        event('customer.subscription.deleted', {
+          id: `sub_c_${seq}`,
+          customer: 'cus_c',
+          metadata: { userId: 'user-c' },
+          cancellation_details: details,
+        }),
+        newMappingState(),
+        NOW,
+      )[0];
+    const fact = cancelled({
+      reason: 'cancellation_requested',
+      feedback: 'too_expensive',
+      comment: 'I am Jane Doe, jane@example.com',
+    });
+    expect(fact?.properties).toEqual({
+      reason: 'cancellation_requested',
+      feedback: 'too_expensive',
+    });
+    expect(JSON.stringify(fact)).not.toContain('jane');
+    expect(cancelled({ feedback: 'made_up' })?.properties).not.toHaveProperty('feedback');
+  });
+
   const subscription = (overrides: StripeObject = {}): StripeObject => ({
     id: 'sub_t',
     customer: 'cus_t',

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dailyMessage,
   paybackLine,
-  REPORT_PARTS,
   STARTER_PRICE_MINOR,
-  weeklyReport,
-  type WeeklyReportFacts,
-} from '../reports/weekly.js';
+  weeklyMessage,
+  type MessageMoment,
+  type WeeklyInput,
+} from '../reports/messages.js';
 import {
   compareChange,
   equalWindows,
@@ -13,168 +14,145 @@ import {
   MIN_USERS_PER_WINDOW,
   type ChangeWindow,
 } from '../reports/changes.js';
-import { digest, type DigestFacts } from '../reports/digest.js';
 
 const MONDAY = new Date('2026-11-02T08:00:00Z');
 const DAY = 86_400_000;
 
-function facts(over: Partial<WeeklyReportFacts> = {}): WeeklyReportFacts {
+function moment(over: Partial<MessageMoment> = {}): MessageMoment {
   return {
-    projectName: 'Ledgerly',
-    dashboardUrl: 'https://app.example.test/projects/abc/dashboard',
-    unsubscribeUrl: 'https://app.example.test/unsubscribe/tok',
-    listPriceAmount: 4_900,
-    listPriceCurrency: 'usd',
-    highIntentDidntPayThisWeek: 7,
-    highIntentUsers: 23,
-    didntPayPastWindow: 9,
-    didntPayRevenue: {
-      amountMinor: 44_100,
-      currency: 'usd',
-      users: 9,
-      pricePerUserMinor: 4_900,
-      formula: '9 users × $49.00',
-    },
-    didntPayNote: null,
-    worstStep: {
-      label: 'Connect a data source',
-      position: 2,
-      entered: 410,
-      dropped: 266,
-      dropRate: 0.649,
-      previousDropRate: 0.58,
-      because: 'More people drop here than at any other step.',
-    },
-    lastMomentDrops: 4,
-    payersGoingQuiet: 2,
-    onboardingStalls: 31,
-    trackingProblems: [],
-    sharedSignal: { label: 'read the pricing page twice', users: 5 },
-    insightLocked: true,
-    lastChange: null,
+    key: 'card-failed',
+    nodeKey: 'paid:card-failed',
+    latest: new Date(MONDAY.getTime() - DAY),
+    urgency: 3,
+    certainty: 'sure',
+    headline: "2 paying customers' cards failed and nothing has been paid since.",
+    money: [{ currency: 'usd', minor: 5_800, basis: 'real' }],
     ...over,
   };
 }
 
-describe('the weekly leak report', () => {
-  it('uses the brief’s own subject line', () => {
-    expect(weeklyReport(facts()).subject).toBe("7 users with buying intent didn't pay last week");
-    expect(weeklyReport(facts({ highIntentDidntPayThisWeek: 1 })).subject).toBe(
-      "1 user with buying intent didn't pay last week",
+const QUIET = moment({
+  key: 'quiet-payers',
+  nodeKey: 'paid:quiet-payer',
+  urgency: 1,
+  certainty: 'likely',
+  headline: '4 paying customers have not used the product for 14 days or more.',
+  money: [{ currency: 'usd', minor: 11_600, basis: 'real' }],
+});
+
+const STUCK = moment({
+  key: 'stuck-now:step:3',
+  nodeKey: 'step:3:stuck',
+  urgency: 2,
+  certainty: 'likely',
+  headline: '3 people are stuck at \u201cConnect a bank\u201d right now.',
+  money: [{ currency: 'usd', minor: 1_843, basis: 'estimate' }],
+});
+
+describe('the daily message', () => {
+  const base = {
+    projectName: 'Ledgerly',
+    dayLabel: '2026-11-02',
+    mapUrl: 'https://app.example.test/projects/p1/journey',
+    unsubscribeUrl: 'https://app.example.test/u',
+  };
+
+  it('says nothing when nothing needs the founder today or this week', () => {
+    expect(dailyMessage({ ...base, moments: [QUIET], lastSent: null })).toBeNull();
+    expect(dailyMessage({ ...base, moments: [], lastSent: null })).toBeNull();
+  });
+
+  it('leads with what is new, links to the place on the map, and shows estimates as such', () => {
+    const message = dailyMessage({ ...base, moments: [moment(), STUCK, QUIET], lastSent: null });
+    expect(message).not.toBeNull();
+    expect(message!.subject).toBe(
+      "Ledgerly: 2 paying customers' cards failed and nothing has been paid since",
     );
+    expect(message!.text).toContain('2 new since yesterday');
+    expect(message!.text).toContain('[Today, sure]');
+    expect(message!.text).toContain('$58.00');
+    expect(message!.text).toContain('~$18.43 (estimate)');
+    expect(message!.text).toContain('journey?at=paid%3Acard-failed#place');
+    // "When you can" waits for Monday.
+    expect(message!.text).not.toContain('quiet');
+    expect(message!.momentKeys).toEqual(['card-failed', 'stuck-now:step:3']);
+    expect(message!.text).toContain('https://app.example.test/u');
   });
 
-  it('builds the eight parts in the brief’s order', () => {
-    const report = weeklyReport(
-      facts({
-        trackingProblems: ['No Signed Up for 26 hours.'],
-        lastChange: {
-          note: 'shortened the step 2 form',
-          comparison: compareChange({
-            stepLabel: 'Connect a data source',
-            before: { from: new Date(), to: new Date(), entered: 300, completed: 120 },
-            after: { from: new Date(), to: new Date(), entered: 300, completed: 180 },
-            windows: equalWindows(
-              new Date(MONDAY.getTime() - 20 * DAY),
-              MONDAY,
-              FREE_WINDOW_DAYS_MAX,
-            ),
-          }),
-        },
-      }),
+  it('does not repeat itself, but speaks again when a moment grows', () => {
+    const lastSent = { at: MONDAY, keys: ['card-failed', 'stuck-now:step:3'] };
+    expect(dailyMessage({ ...base, moments: [moment(), STUCK], lastSent })).toBeNull();
+
+    const grown = moment({ latest: new Date(MONDAY.getTime() + 3_600_000) });
+    const again = dailyMessage({ ...base, moments: [grown, STUCK], lastSent });
+    expect(again!.text).toContain('New since yesterday');
+    expect(again!.text).toContain('Still open');
+  });
+
+  it('escapes the founder\u2019s own words in the HTML', () => {
+    const message = dailyMessage({
+      ...base,
+      moments: [moment({ headline: '1 person is stuck at \u201c<script>\u201d right now.' })],
+      lastSent: null,
+    });
+    expect(message!.html).not.toContain('<script>');
+    expect(message!.html).toContain('&lt;script&gt;');
+  });
+});
+
+describe('the weekly message', () => {
+  const input: WeeklyInput = {
+    projectName: 'Ledgerly',
+    weekLabel: '2026-11-02',
+    summary: {
+      windowDays: 90,
+      paying: 34,
+      payingMoney: [{ currency: 'usd', minor: 64_600, basis: 'real' }],
+      atRiskMoney: [{ currency: 'usd', minor: 17_400, basis: 'real' }],
+      lostMoney: [],
+    },
+    moments: [moment(), STUCK, QUIET],
+    steps: [
+      { label: 'Verify email', health: 'good', severity: 0, reason: '81% got through.' },
+      {
+        label: 'Connect a bank',
+        health: 'bad',
+        severity: 2,
+        reason: '69% got through in the last 30 days, against 86% in the 60 days before.',
+      },
+      { label: 'Paid', health: 'unknown', severity: 0, reason: 'Nothing to compare it with yet.' },
+    ],
+    change: { note: 'shortened the form', says: 'went from 40.0% to 60.0%.' },
+    payback: paybackLine(900, 'usd', 3),
+    mapUrl: 'https://app.example.test/projects/p1/journey',
+    unsubscribeUrl: 'https://app.example.test/u',
+  };
+
+  it('is the week in one place: money, what needs you, the steps, the last change', () => {
+    const message = weeklyMessage(input);
+    expect(message.subject).toBe(
+      "Ledgerly: 2 paying customers' cards failed and nothing has been paid since",
     );
-
-    expect(report.parts.map((part) => part.key)).toEqual([...REPORT_PARTS]);
+    expect(message.text).toContain('34 customers paying now, $646.00 each period.');
+    expect(message.text).toContain('At risk: $174.00');
+    expect(message.text).toContain('Connect a bank (severity 2 of 3)');
+    expect(message.text).toContain('1 step with too few people to tell yet.');
+    expect(message.text).toContain('shortened the form');
+    expect(message.text).toContain('Starter is $24.99');
+    // All moments go in the weekly, "when you can" included.
+    expect(message.text).toContain('[When you can, likely] 4 paying customers');
   });
 
-  it('leaves out tracking health unless something is actually broken', () => {
-    // Brief §9 part 5: "only when something is broken".
-    expect(weeklyReport(facts()).parts.some((p) => p.key === 'tracking')).toBe(false);
-    const broken = weeklyReport(facts({ trackingProblems: ['No Signed Up for 26 hours.'] }));
-    expect(broken.parts.find((p) => p.key === 'tracking')?.lines).toEqual([
-      'No Signed Up for 26 hours.',
-    ]);
-  });
-
-  it('teases the locked insight on free and states it plainly on paid', () => {
-    const free = weeklyReport(facts()).parts.find((p) => p.key === 'insight');
-    expect(free?.locked).toBe(true);
-    expect(free?.lines.at(-1)).toBe('See who on Starter.');
-
-    const paid = weeklyReport(facts({ insightLocked: false })).parts.find(
-      (p) => p.key === 'insight',
-    );
-    expect(paid?.locked).toBe(false);
-    expect(paid?.lines).toHaveLength(1);
-  });
-
-  it('says the week-on-week move on the worst step, in points', () => {
-    const lines = weeklyReport(facts()).parts.find((p) => p.key === 'biggest-leak')?.lines ?? [];
-    expect(lines[0]).toContain('64.9%');
-    expect(lines.at(-1)).toBe('6.9 points worse than the week before (58.0%).');
-  });
-
-  it('says so when there is no week to compare against', () => {
-    const step = { ...facts().worstStep!, previousDropRate: null };
-    const lines =
-      weeklyReport(facts({ worstStep: step })).parts.find((p) => p.key === 'biggest-leak')?.lines ??
-      [];
-    expect(lines.at(-1)).toContain('first week with enough traffic');
-  });
-
-  it('falls back to the plain note when the revenue figure is off', () => {
-    const report = weeklyReport(
-      facts({
-        didntPayRevenue: null,
-        didntPayNote: 'No paid event yet, so there is no money figure.',
-      }),
-    );
-    expect(report.parts.find((p) => p.key === 'intent')?.lines.at(-1)).toBe(
-      'No paid event yet, so there is no money figure.',
-    );
-  });
-
-  it('carries the one-click unsubscribe in both renderings', () => {
-    const report = weeklyReport(facts());
-    expect(report.text).toContain('https://app.example.test/unsubscribe/tok');
-    expect(report.html).toContain('https://app.example.test/unsubscribe/tok');
-    expect(report.html).toContain('Unsubscribe in one click');
-  });
-
-  it('escapes the founder’s own words in the HTML', () => {
-    const report = weeklyReport(
-      facts({
-        lastChange: {
-          note: '<script>alert(1)</script>',
-          comparison: compareChange({
-            stepLabel: null,
-            before: { from: new Date(), to: new Date(), entered: 0, completed: 0 },
-            after: { from: new Date(), to: new Date(), entered: 0, completed: 0 },
-            windows: equalWindows(new Date(MONDAY.getTime() - DAY), MONDAY, FREE_WINDOW_DAYS_MAX),
-          }),
-        },
-      }),
-    );
-    expect(report.html).not.toContain('<script>');
-    expect(report.html).toContain('&lt;script&gt;');
-  });
-
-  it('knows when there is nothing worth sending', () => {
-    const quiet = weeklyReport(
-      facts({
-        highIntentDidntPayThisWeek: 0,
-        highIntentUsers: 0,
-        didntPayPastWindow: 0,
-        didntPayRevenue: null,
-        worstStep: null,
-        lastMomentDrops: 0,
-        payersGoingQuiet: 0,
-        onboardingStalls: 0,
-        sharedSignal: null,
-      }),
-    );
-    expect(quiet.empty).toBe(true);
-    expect(weeklyReport(facts()).empty).toBe(false);
+  it('still goes out in a quiet week, and says so plainly', () => {
+    const message = weeklyMessage({
+      ...input,
+      moments: [],
+      steps: [],
+      change: null,
+      payback: null,
+    });
+    expect(message.subject).toBe('Ledgerly: 34 customers paying, nothing needs you this week');
+    expect(message.text).toContain('Nothing. Every step is doing as well as before');
   });
 });
 
@@ -310,44 +288,5 @@ describe('the before-and-after comparison', () => {
     const beforeSpan = capped.before.to.getTime() - capped.before.from.getTime();
     const afterSpan = capped.after.to.getTime() - capped.after.from.getTime();
     expect(beforeSpan).toBe(afterSpan);
-  });
-});
-
-function digestFacts(over: Partial<DigestFacts> = {}): DigestFacts {
-  return {
-    projectName: 'Ledgerly',
-    dayLabel: '2 November',
-    items: [
-      { leakType: 'last-moment-drop', says: 'Checkout started, no payment.', when: 'today' },
-      { leakType: 'last-moment-drop', says: 'Checkout started, no payment.', when: 'today' },
-      { leakType: 'high-intent-quiet', says: 'Reached 72 and went quiet.', when: 'today' },
-    ],
-    overCap: 0,
-    dashboardUrl: 'https://app.example.test/d',
-    unsubscribeUrl: 'https://app.example.test/u',
-    ...over,
-  };
-}
-
-describe('the daily digest', () => {
-  it('sends nothing on a day with no alerts', () => {
-    // Brief §9: "only on days with alerts".
-    expect(digest(digestFacts({ items: [] }))).toBeNull();
-  });
-
-  it('groups by leak rather than repeating the same sentence', () => {
-    const result = digest(digestFacts());
-    expect(result?.text).toContain('Someone started checkout and did not pay — 2 times');
-    expect(result?.text).toContain('Someone with buying intent went quiet — 1 time');
-    expect(result?.subject).toBe('3 leaks on Ledgerly — 2 November');
-  });
-
-  it('says how many went to the feed only because of the cap', () => {
-    const result = digest(digestFacts({ overCap: 4 }));
-    expect(result?.text).toContain('4 alerts went to your feed only');
-  });
-
-  it('carries the one-click unsubscribe', () => {
-    expect(digest(digestFacts())?.text).toContain('https://app.example.test/u');
   });
 });

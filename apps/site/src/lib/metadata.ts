@@ -6,12 +6,12 @@ import { SITE } from '@/content/site';
  * description"): the brand, then the category in the words a founder searches for
  * ("revenue leak", "audit", "Stripe"), then the offer that is true today (the audit is
  * free). The description opens with the sourced figure the hero is built on and says
- * what is read, what is found and that we do the work. Under 160 characters. The JSON-LD
+ * what is read and what is shown. Under 160 characters. The JSON-LD
  * WebPage node uses the same two strings.
  */
 export const HOME_TITLE = 'Dripmetric — Free revenue-leak audit for SaaS on Stripe';
 export const HOME_DESCRIPTION =
-  'Failed cards are 22% of SaaS churn. Dripmetric reads your Stripe, read-only, and your product events, prices every leak and works with you monthly to stop it.';
+  'Failed cards are 22% of SaaS churn. Dripmetric reads your Stripe, read-only, and your product events, maps your journey and puts a price on every leak.';
 
 /** What a shared link shows: the hook, not the category. */
 export const SHARE_TITLE = '22% of SaaS churn isn’t customers leaving. It’s cards failing.';

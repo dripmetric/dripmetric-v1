@@ -60,18 +60,46 @@ export function endpointsFor(kind: IntegrationKind): OAuthEndpoints {
   };
 }
 
-export function redirectUri(kind: IntegrationKind, publicId: string): string {
-  return `${webEnv().APP_URL}/projects/${publicId}/integrations/${kind}/callback`;
+/**
+ * One callback address per provider, for every project.
+ *
+ * Discord accepts a redirect only if it matches one registered with the app exactly,
+ * so an address per project could never be registered in advance. The project
+ * travels in the state instead (`installState`).
+ */
+export function redirectUri(kind: IntegrationKind): string {
+  return `${webEnv().APP_URL}/integrations/${kind}/callback`;
+}
+
+const PUBLIC_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** The nonce `startInstall` mints: 32 random bytes as base64url, which has no dot. */
+const NONCE = /^[A-Za-z0-9_-]{43}$/;
+
+/** `<project public id>.<nonce>`. The project is routing only: the callback still
+ *  needs the nonce to be one that project issued, and its owner signed in. */
+export function installState(publicId: string, nonce: string): string {
+  return `${publicId}.${nonce}`;
+}
+
+export function parseInstallState(
+  state: string | null,
+): { publicId: string; nonce: string } | null {
+  if (!state) return null;
+  const dot = state.indexOf('.');
+  const publicId = state.slice(0, dot);
+  const nonce = state.slice(dot + 1);
+  if (dot < 0 || !PUBLIC_ID.test(publicId) || !NONCE.test(nonce)) return null;
+  return { publicId: publicId.toLowerCase(), nonce };
 }
 
 /** The URL the founder is sent to. One click, as the brief asks. */
-export function authorizeRedirect(kind: IntegrationKind, publicId: string, state: string): string {
+export function authorizeRedirect(kind: IntegrationKind, publicId: string, nonce: string): string {
   const endpoints = endpointsFor(kind);
   const url = new URL(endpoints.authorizeUrl);
   url.searchParams.set('client_id', endpoints.clientId);
   url.searchParams.set('scope', endpoints.scope);
-  url.searchParams.set('state', state);
-  url.searchParams.set('redirect_uri', redirectUri(kind, publicId));
+  url.searchParams.set('state', installState(publicId, nonce));
+  url.searchParams.set('redirect_uri', redirectUri(kind));
   return url.toString();
 }
 
@@ -90,11 +118,7 @@ export interface ExchangedWebhook {
  * shape we did not expect must fail loudly here rather than store an empty string as
  * a credential.
  */
-export async function exchangeCode(
-  kind: IntegrationKind,
-  publicId: string,
-  code: string,
-): Promise<ExchangedWebhook> {
+export async function exchangeCode(kind: IntegrationKind, code: string): Promise<ExchangedWebhook> {
   const endpoints = endpointsFor(kind);
 
   const response = await fetch(endpoints.tokenUrl, {
@@ -105,7 +129,7 @@ export async function exchangeCode(
       client_secret: endpoints.clientSecret,
       code,
       grant_type: 'authorization_code',
-      redirect_uri: redirectUri(kind, publicId),
+      redirect_uri: redirectUri(kind),
     }),
   });
 

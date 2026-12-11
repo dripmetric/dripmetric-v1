@@ -10,25 +10,25 @@ engineering log: every choice I make, with date, choice, reason, in 2–5 lines.
 
 Numbers in brackets are decision numbers in the Observe spec.
 
-| Topic                  | Settled answer                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Repo                   | `harshit110927/dripmetric-v1`, branch `v2-observe`. Held only a README on 28 Oct 2026, so build fresh unless v1 code appears.                                                                                                                                                                                                                                                                                                                                      |
-| Free and paid          | The table in brief §2 (the "latest plan": segment splits are free).                                                                                                                                                                                                                                                                                                                                                                                                |
-| Database [1]           | Supabase Free now, plain Postgres features only, so leaving is a dump and a restore. Plus a parallel self-managed **shadow copy** (M13): dual writes through the worker, shadow reads that log differences and latency, daily reconciliation, monthly drills. Switch triggers: storage > 400 MB of 500 MB, p95 dashboard query > 1 s, or real data needing backups we control. **Gate: no real founder data until the shadow copy or Supabase Pro backups exist.** |
-| Event table [3]        | The compact design (brief §4): dictionary-encoded event names, integer user keys, context stored once per session, ~215 bytes per event.                                                                                                                                                                                                                                                                                                                           |
-| Retention [4]          | Free keeps 90 days of raw events, paid keeps 13 months, daily summaries kept forever.                                                                                                                                                                                                                                                                                                                                                                              |
-| Alert channels [5]     | Instant masked alerts to Slack **or** Discord (founder's choice) plus an always-on in-app feed. Founders with neither get one email digest a day, only on days with alerts.                                                                                                                                                                                                                                                                                        |
-| Masking [6]            | A 6-character tag from an HMAC of the user id under a per-project secret; coarse times.                                                                                                                                                                                                                                                                                                                                                                            |
-| Intent score [7]       | Defaults in brief §8.2. The "didn't pay" window is a **manual per-project setting, default 14 days**. Leave `TODO(decision-7)` where the window is read. Do not build trial-aware logic.                                                                                                                                                                                                                                                                           |
-| Leaks [8]              | Defaults in brief §8.3: 24-hour stalls (adaptive per step once data exists), a 2-hour checkout window, 7 days quiet.                                                                                                                                                                                                                                                                                                                                               |
-| Paid event [9]         | **Required to finish setup**: `Subscription Started`, or a Stripe connection later. The dashboard works before it arrives; "intent but didn't pay" and potential revenue stay off, with a plain note, until it does.                                                                                                                                                                                                                                               |
-| Event matching [10]    | Built from day one: an event dictionary, an Inbox for unmapped events, AI-suggested mappings the founder confirms. Founders map to ~a dozen fixed meanings only.                                                                                                                                                                                                                                                                                                   |
-| Libraries [11]         | We build the **browser and Node libraries only**. We accept Segment's message format, so Segment's own open-source libraries (Python, Ruby, PHP, Go) work pointed at our host. Any other language uses plain HTTP.                                                                                                                                                                                                                                                 |
-| No-code feeds [12]     | Adapters for Segment, RudderStack and PostHog.                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Consent [13]           | Where consent is required, the browser SDK stores nothing on the device and sends nothing — not even a config fetch — until `consent(true)`. Events wait in memory and go out only if consent arrives. Server events are unaffected.                                                                                                                                                                                                                               |
-| Potential revenue [14] | Always shown, with its formula on screen.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Event catalog [16]     | Settled. Brief Appendix A is the list.                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Deferred               | Database choice at relaunch [2] and the tier-plan update [15]. Ignored.                                                                                                                                                                                                                                                                                                                                                                                            |
+| Topic                  | Settled answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repo                   | `harshit110927/dripmetric-v1`, branch `v2-observe`. Held only a README on 28 Oct 2026, so build fresh unless v1 code appears.                                                                                                                                                                                                                                                                                                                                                    |
+| Free and paid          | The table in brief §2 (the "latest plan": segment splits are free).                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Database [1]           | Supabase Free now, plain Postgres features only, so leaving is a dump and a restore. **Backups: two more Supabase Free projects, each on its own account, written in turn by the worker at a fixed interval** (changed by the founder on 2026-12-11; replaces the M13 shadow copy). Switch triggers: storage > 400 MB of 500 MB, p95 dashboard query > 1 s, or a copy too big for a free backup project. **Gate: no real founder data until both backups hold a complete copy.** |
+| Event table [3]        | The compact design (brief §4): dictionary-encoded event names, integer user keys, context stored once per session, ~215 bytes per event.                                                                                                                                                                                                                                                                                                                                         |
+| Retention [4]          | Free keeps 90 days of raw events, paid keeps 13 months, daily summaries kept forever.                                                                                                                                                                                                                                                                                                                                                                                            |
+| Alert channels [5]     | Instant masked alerts to Slack **or** Discord (founder's choice) plus an always-on in-app feed. Founders with neither get one email digest a day, only on days with alerts.                                                                                                                                                                                                                                                                                                      |
+| Masking [6]            | A 6-character tag from an HMAC of the user id under a per-project secret; coarse times.                                                                                                                                                                                                                                                                                                                                                                                          |
+| Intent score [7]       | Defaults in brief §8.2. The "didn't pay" window is a **manual per-project setting, default 14 days**. Leave `TODO(decision-7)` where the window is read. Do not build trial-aware logic.                                                                                                                                                                                                                                                                                         |
+| Leaks [8]              | Defaults in brief §8.3: 24-hour stalls (adaptive per step once data exists), a 2-hour checkout window, 7 days quiet.                                                                                                                                                                                                                                                                                                                                                             |
+| Paid event [9]         | **Required to finish setup**: `Subscription Started`, or a Stripe connection later. The dashboard works before it arrives; "intent but didn't pay" and potential revenue stay off, with a plain note, until it does.                                                                                                                                                                                                                                                             |
+| Event matching [10]    | Built from day one: an event dictionary, an Inbox for unmapped events, AI-suggested mappings the founder confirms. Founders map to ~a dozen fixed meanings only.                                                                                                                                                                                                                                                                                                                 |
+| Libraries [11]         | We build the **browser and Node libraries only**. We accept Segment's message format, so Segment's own open-source libraries (Python, Ruby, PHP, Go) work pointed at our host. Any other language uses plain HTTP.                                                                                                                                                                                                                                                               |
+| No-code feeds [12]     | Adapters for Segment, RudderStack and PostHog.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Consent [13]           | Where consent is required, the browser SDK stores nothing on the device and sends nothing — not even a config fetch — until `consent(true)`. Events wait in memory and go out only if consent arrives. Server events are unaffected.                                                                                                                                                                                                                                             |
+| Potential revenue [14] | Always shown, with its formula on screen.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Event catalog [16]     | Settled. Brief Appendix A is the list.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Deferred               | Database choice at relaunch [2] and the tier-plan update [15]. Ignored.                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ### Settled stack (technical design D1–D6)
 
@@ -2439,3 +2439,265 @@ report part's wording changed, to match the report's own heading.
 
 **Restored in the merge.** PR #13's merge of `main` had dropped the whole 2026-11-25 entry
 from this file; it is back, above the M14–M19 section, word for word from PR #12.
+
+---
+
+## 2026-12-10 · The journey, with no person in the loop (M20 onwards)
+
+### 2026-12-10 · No person in the loop: the operator layer is removed
+
+**Product call, made by the founder:** "keep it all analytical only". The done-for-you
+service (M17's hours log and portfolio, M18's recommendations, M19's monthly report and
+share link) assumed an operator serving clients, so it is gone: code, tests, screens and,
+through migration 0020, its tables. Managed projects move to `starter`. Kept: members,
+invitations and handover (a founder still adds a cofounder or hands a project over), the
+Stripe connector (M15) and the money audit (M16), whose facts feed the journey's money.
+
+The "why" layer (exit questions, voice notes, interviews) is deferred by the founder
+until real products have been analysed and there is a research-backed hypothesis.
+
+### 2026-12-10 · The journey engine is a separate Rust program
+
+The founder asked for the engine to be separate, in Rust or another fast language, with
+the rest modular. `engine/` is a Cargo workspace: `core` (pure), `store` (Postgres),
+`engine` (the binary). Its contract is the database: it reads the tables ingest already
+keeps and writes only `journey_*` tables (migration 0021). The worker runs it per project
+as a child process and reads one JSON line, so nothing in TypeScript depends on how it
+works inside.
+
+**Ingest stays TypeScript.** The per-event hot path (validate, dedupe, store, step state)
+is bound by database round trips, not CPU, and is already proven by M1–M13's checks. The
+engine takes the work that is CPU-bound and grows with people: every person's place in
+the journey, thresholds, branches, money. Rewriting ingest would re-prove all of M1 for
+no measured gain.
+
+**What it reads.** Compact tables (`user_step_state`, `end_users`, sessions per person)
+every run; raw `events` only for billing, folded per person into `journey_billing`.
+**Incremental** refolds only people with billing events received since the last run's
+watermark, less a 15-minute overlap (a transaction that began before the watermark can
+commit after it; refolding twice is harmless). **Full** rebuilds every fold: nightly, and
+after every recompute, because a remapped event name can turn old events into payments.
+Runs for one project are serialised by a transaction-scoped advisory lock.
+
+**Proven:** the Rust per-step counts equal the TypeScript engine's on the simulator
+(reached, finished, dropped, stuck now, timed completions, the stuck bar, the median),
+and two incremental runs over a product loaded in halves give the same digest as a full
+rebuild. Clippy's `disallowed-methods` fails the build on a clock read in `core`.
+
+### 2026-12-10 · The engine's database connection
+
+- **Worker URL.** rust-postgres prepares statements, which Supabase's transaction pooler
+  does not support, so the engine uses `WORKER_DATABASE_URL` (direct or session pooler),
+  like pg-boss.
+- **Refuses to skip RLS.** It checks `rolsuper OR rolbypassrls` for its role and stops,
+  so a connection string pasted with the owner's credentials cannot step round the wall.
+- **TLS like tls.ts.** With `DATABASE_CA_CERT` the server is verified against that CA
+  only, hostname included; a remote database without it is refused rather than reached
+  in plaintext or unverified.
+- **The engine's TLS uses ring**, not aws-lc-rs: no C toolchain in the build and an
+  Apache-2.0/ISC licence. rustls marks ring's provider deprecated for lacking
+  post-quantum key exchange; classical TLS 1.3, which the TypeScript side uses too, is
+  the bar here.
+- **Errors** print the server's message and SQLSTATE, never its DETAIL line (which can
+  quote row values) and never the connection string.
+
+### 2026-12-10 · The licence check covers the engine's crates
+
+`pnpm check:licenses` also reads `cargo metadata` for `engine/` and fails on a GPL/AGPL
+crate or one with no licence declared. The engine never ships to a customer, but one
+rule is easier to keep than two. CI's checks job installs Rust for it; a new `Engine` job
+runs rustfmt, clippy with warnings as errors, and cargo test against Postgres.
+
+### 2026-12-10 · The journey map (M21)
+
+**One place per person.** The map answers "where is everyone now", so a person is in
+exactly one place. Before paying it is the furthest required step they are on, and they
+are moving, stuck (idle past that step's stuck bar) or gone (quiet 7+ days, the same
+`QUIET_DAYS` as a comeback). After paying it is the single worst thing true of them, in
+this order: refunded or disputed after their last payment, cancelled, card failed,
+cancelling, quiet payer (14+ days), upgraded, renewed, first period. Worst first because
+the map exists to point at money at risk.
+
+**Who is on it.** First seen in the last 90 days, billed in them, or paying now. A payer
+from a year ago who still pays is on the map; a visitor from a year ago who left is not.
+
+**Judging a step.** Its own history first: the last 30 days against the 60 before, when
+both have 20+ people who either got through or stopped. Without that, the product's
+other steps, pooled. Bad needs both a significant difference (z ≤ −1.96) and a gap of
+5+ points, so a big product does not turn red over a hair. Severity 1–3 by the gap
+(under 10, under 20, 20+ points). Under 20 people: grey, "too few to tell", with the
+count. **Paid is only compared with its own history**: comparing paying with an
+onboarding step said "41% against 82%" on the simulator, which is true and means
+nothing.
+
+**Money on a branch.** Real amounts for payers, per currency, never converted. For stuck
+and gone people an estimate, labelled as one, and only when 5+ people who reached that
+step have paid: people × the share who went on to pay × the median first payment.
+
+**Sources.** The top 6 by people, then Other, then None. A source's branch is judged on
+how many visitors sign up (grey when visitors are not tracked), its node on how many go
+on to pay. Both against the other sources, not a benchmark from outside the product.
+
+### 2026-12-10 · Moments: what needs the founder (M22)
+
+**Grouped, not per person.** "3 paying customers' cards failed" is one moment that
+points at the card-failed outcome, where the map lists the three. A moment per person
+would turn a bad week into a wall; the person is one click away either way.
+
+**Ranked by rules a founder can check, not a score.** Tracking first, because every
+other number depends on it. Then how soon (today: tracking, failed cards, disputes, a
+step much worse; this week: stuck people, cancellations booked; when you can: quiet
+payers, weaker sources, recent cancellations and refunds), how sure (a billing event
+is a fact, a pattern is likely), money in the main currency, and people. A weighted
+product of money × urgency × certainty was considered and dropped: nobody can say why
+one moment beat another.
+
+**Tracking gaps come from the health check.** The engine reads open `missing-event`
+findings from `tracking_findings` rather than re-deriving them, so the dashboard's
+tracking page and the messages cannot disagree.
+
+**No money, dates or identity in a headline.** Money stays data (real or estimate,
+with how it was worked out) and the screen or message formats it in the founder's
+currency and time zone. A headline is the same sentence on a free and a paid project.
+
+### 2026-12-10 · The map on screen (M23)
+
+**Server-rendered SVG, no chart library.** The engine already decides columns and rows;
+the page only draws boxes and right-angled lines. No client JavaScript, nothing to
+licence, and the same markup can later go into an email image.
+
+**Scroll, not shrink.** A product with eight steps is about 1,600 pixels wide. Scaling
+it to fit a laptop makes the numbers unreadable, so the map sits in a full-width panel
+that scrolls sideways, and the "step by step" table below says the same in rows.
+
+**A place lists 100 people at most**, most money first, then longest there. The count on
+the map is the full number.
+
+**Estimates per person are labelled with "~" and "(estimate)"**: on the map they add up
+to the branch's estimate; one person's share is never shown as if they pay it.
+
+**The person page uses the internal user key in its URL.** The reveal form already
+carries it; it is a number with no meaning outside this database, not an identity.
+
+### 2026-12-10 · Messages from the map (M24)
+
+**The daily message is news, not a digest.** It goes only when a moment of "this week"
+or "today" is new since the last message (a key it did not carry, or a later `latest`).
+A long-running problem is listed under "still open" when there is news, never on its
+own. Settled decision [5] holds: one email a day, only on days with something to say,
+for founders without Slack or Discord.
+
+**A check with nothing new is not recorded.** The digest runs on every sweep from 18:00
+to 22:59 local. Recording an empty check would end the evening at 18:00, and a card
+that fails at 19:00 would wait a day. Only a sent message is recorded, with the moment
+keys it carried (migration 0024).
+
+**The weekly message always goes once a map exists.** "Nothing needs you this week"
+is information, and a weekly email that sometimes does not come reads as broken. Before
+the first map there is nothing to summarise, so nothing is sent and nothing recorded.
+
+**Messages carry no identity on any plan.** Headlines are the engine's (no names,
+emails, dates or money); people are counts. Names are behind the founder's sign-in,
+where the plan decides whether they show.
+
+**The landing page sells what is built, with no person in it** (founder's direction,
+10 December 2026). This replaces "The landing page sells the done-for-you audit"
+(2026-12-08) for everything about the service: the definition is now "a revenue-leak
+map for self-serve SaaS"; the steps are connect, see your journey, hear about it in
+time; "Remove us in one click" became "Masked by default", because no one from
+Dripmetric is a member of a project. The sourced hero, the research figures, the
+money-audit sample and the waitlist are unchanged.
+
+### 2026-12-10 · They collect, we connect (M25)
+
+**DataFast is asked, not copied.** We store only what DataFast says about a visitor we
+already know (source, campaign, country, first visit), once per visitor id, as a raw
+fact like a Stripe event. Nothing is sent to DataFast. A website key only: an account
+token (`dft_`) can be given write access to every website on the account.
+
+**DataFast's source comes first.** It runs on the marketing site, where the first visit
+happens; our SDK often starts at signup inside the app, where the referrer is the
+founder's own site. When DataFast saw the visit as direct, our own source stays.
+
+**The answer's shape is read defensively.** DataFast documents `identity` loosely on the
+single-visitor endpoint and names `acquisition.referrer` and `acquisition.utm_*` on the
+list endpoint; both places are read, and an unknown shape gives "no source", never an
+error. First real key: check one person's source on the map against DataFast's
+dashboard (docs/founder-actions.md).
+
+**PostHog is a link, not an integration.** PostHog does not document its person-page
+address, so the founder pastes one person's address with `{id}` in it. The same field
+works for any tool that knows people by the founder's user id. The link carries the
+id, so it is built only where identity is revealed.
+
+**Stripe's cancellation reason, not the comment.** `cancellation_details.feedback` is one
+of eight fixed values and is kept; `comment` is free text that can name a person and is
+never read.
+
+### 2026-12-11 · Backups: two Supabase Free projects, written in turn
+
+**The founder changed settled decision [1].** The M13 shadow copy (dual writes, daily
+reconciliation, drills) is removed: code, queues, Compose service, scripts and the
+drill log's commands. In its place, two Supabase Free projects on separate accounts
+are backup databases A and B, and the worker copies everything every
+`BACKUP_INTERVAL_HOURS` (default 6) into the one attempted longest ago.
+
+**A copy is whole or absent.** The primary is read in one REPEATABLE READ, READ ONLY
+transaction. On the backup database the rows go into a staging schema, and the same
+transaction drops the old `dripmetric_backup` schema and renames the new one, so a run
+that dies leaves the previous copy as it was. Strict turns mean a failing database
+never stops the other from being refreshed; regular writes also keep a free project
+from pausing after a week of no activity.
+
+**Plain tables, read back as JSON.** Columns only, no constraints or indexes (half the
+size, and nothing to go wrong on restore). Rows travel as `row_to_json` text through
+`json_populate_recordset`, which carries bytea, jsonb, numeric and timestamps exactly.
+Six tables are left out, each with a reason in `BACKUP_SKIPPED_TABLES`; a test fails on
+any table in neither list.
+
+**200 MB is the ceiling.** Supabase Free allows a 500 MB database, and during the swap
+the old and new copies both exist. A bigger copy is refused before anything is written,
+with a message to move the backups to a paid plan.
+
+**Restore is one command into an empty database.** `pnpm backup:restore --from a --yes`
+migrates the new database to the copy's version, copies every row in one transaction
+with the foreign keys set aside and put back, moves the id counters on, checks every
+count, then runs newer migrations. Secrets stay encrypted in the copy, so the same
+ENCRYPTION_KEYS are needed: the setup guide says to keep them outside the backups.
+
+### 2026-12-11 · One chat callback address per provider
+
+Discord accepts an OAuth redirect only if it matches one registered with the app
+exactly, and the install sent a different address for every project
+(`/projects/<id>/integrations/discord/callback`), so a Discord install could never have
+worked in production. Now each provider has one address, `/integrations/<kind>/callback`,
+and the project travels in the `state` beside the one-time nonce. The project in the
+state is routing only: the nonce must be one that project issued and the signed-in
+founder must own it, exactly as before. Found while writing the setup guide.
+The callback sends the founder back to `APP_URL`, never to the request's own host,
+which comes from a header the client controls. `pnpm screens` now runs an install end
+to end on the mock, which is how both were caught.
+
+### 2026-12-11 · An empty line in `.env` means "not set"
+
+`.env.example` ships `SLACK_OAUTH_BASE=` empty, and an empty string skipped the
+default, so a fresh copy built the install link from "" and every chat install threw.
+The web app now drops blank values before validating, the same rule
+`pnpm check:prod-env` already used. A test pins it.
+
+### 2026-12-11 · One setup guide
+
+`docs/setup.md` replaces `docs/publishing.md` and `docs/founder-actions.md`, which had
+drifted: both described the shadow copy, and the second the operator service. The
+build plan for that service (`docs/build-plan.md`) is removed with it; its history is
+in this file and in `docs/progress.md`. Old migrations still name those files in their
+comments, and stay as they are: a migration is never edited after it has run.
+
+### 2026-12-11 · The founder app builds its packages first on Vercel
+
+The shared packages are consumed from their built `dist`, which a fresh clone does not
+have, so the old instruction (build command `pnpm build` in `apps/web`) ran a bare
+`next build` that could not resolve them. `apps/web/vercel.json` now sets
+`pnpm --filter @dripmetric/web... run build`, the same shape as the landing page's, and
+the clean build was run from an empty `dist` to prove it. Found while auditing the
+setup guide.

@@ -8,8 +8,8 @@
  *   pnpm waitlist:forward --send          # send them to the automation, oldest first
  *
  * Runs as the database OWNER (ADMIN_DATABASE_URL), the only role that can read the
- * list. The export is also the backup while the database is on Supabase Free, which
- * has none (docs/runbook.md). The CSV holds personal data: it is written readable by
+ * list. The automatic backups cannot read it either (backup.ts), so this export is the
+ * waitlist's backup. The CSV holds personal data: it is written readable by
  * you alone and `waitlist-export-*.csv` is gitignored.
  */
 import { writeFileSync } from 'node:fs';

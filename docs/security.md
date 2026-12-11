@@ -1,9 +1,10 @@
 # Security: what we protect, how, and what the review found
 
-Dripmetric holds other businesses' customer data and reads their Stripe accounts. This
-file is the threat model, the controls that answer it, what the security review after
-M19 found and fixed, and what is left for you to decide. The list of Stripe
-permissions in §4 is written to be pasted into a client's data processing agreement.
+Dripmetric holds other businesses' customer data, reads their Stripe and DataFast
+accounts, and copies all of it to two backup databases. This file is the threat model,
+the controls that answer it, what the security reviews found and fixed, and what is
+left for you to do. The list of Stripe permissions in §4 is written to be pasted into a
+data processing agreement.
 
 Every control below is in the code and tested. A line ending in a test file name
 means that test fails if the control is removed.
@@ -15,17 +16,17 @@ means that test fails if the control is removed.
 | What                                        | Where it lives                                  | Why someone wants it                                   |
 | ------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------ |
 | A client's end users: emails, names, traits | `end_users`, encrypted columns                  | A customer list to sell, phish or poach                |
-| A client's Stripe restricted key            | `sources.secret_ciphertext`, encrypted          | Read a business's whole payment history                |
-| A client's revenue and leak numbers         | events, leaks, audits, monthly reports          | Competitive intelligence                               |
+| A client's Stripe or DataFast key           | `sources.secret_ciphertext`, encrypted          | Read a business's payment history or traffic           |
+| A client's revenue, leaks and journey       | events, leaks, audits, `journey_*`              | Competitive intelligence                               |
+| A whole copy of the database                | the two backup databases                        | All of the above at once                               |
 | A founder's session or sign-in link         | `founder_sessions`, `magic_link_tokens`, hashed | Everything that founder can see                        |
 | Ownership of a client project               | `project_members`, `project_invites`            | Lock the client out of their own data                  |
 | Our email sending                           | Resend, through `requestMagicLink`              | Flood an inbox, phish from our domain, burn our domain |
 | An ingest key                               | `api_keys`, hashed                              | Write fake events into someone's numbers               |
 
 Who might try: a stranger on the internet; a signed-in user of another project; a
-client's former team member; **the operator** (you, or whoever you hire), because the
-service's promise is that the client owns their data and can remove us; and someone who
-gets a copy of the database.
+client's former team member; and someone who gets a copy of the database, from the
+main project or from a backup.
 
 ## 2. Controls that were already in place before M14
 
@@ -37,32 +38,47 @@ gets a copy of the database.
 - **Masking on the server.** A free project's API responses and HTML never contain an
   email, name, user id or trait: `can(project, 'reveal_identity')` decides before
   rendering, and `pnpm screens` scans every rendered page for planted identities.
-- **Encryption at rest** for end-user identity fields and Stripe keys: envelope
+- **Encryption at rest** for end-user identity fields and connected keys: envelope
   encryption with `ENCRYPTION_KEYS`, versioned so a key can be rotated.
-- **Nothing replayable is stored.** Sign-in links, sessions, ingest keys and report
-  share links are 32 random bytes; only their SHA-256 is stored.
+- **Nothing replayable is stored.** Sign-in links, sessions and ingest keys are 32
+  random bytes; only their SHA-256 is stored.
 - **Browser hardening:** a nonce-based Content-Security-Policy, `frame-ancestors
 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy`; the session cookie is
   `httpOnly`, `SameSite=Lax` and `Secure` in production.
 - **Licences and supply chain:** `pnpm check:licenses` in CI; `pnpm audit` clean (§5).
 
-## 3. Controls added with the service (M15–M19)
+## 3. Controls added since (M15 onwards)
 
 - **Stripe is read-only by construction.** Only restricted keys (`rk_`) are accepted;
   a full secret key (`sk_`) is refused before it is stored, because it can move money.
   Our Stripe client sends `GET` only, to `api.stripe.com` only outside development,
   on paths matching `^/v1/[A-Za-z0-9_/]+$`, with a pinned API version. Errors are in
   our words; neither the key nor Stripe's own error text is ever logged, stored or
-  shown (`stripe-client.test.ts`, 11 tests). Connecting is limited to five attempts per
-  project per hour, so the connect form cannot be used to test stolen keys.
-- **The client owns the project.** Only an owner invites, removes or hands over; an
-  operator is a member and can never remove the client (`members.test.ts`).
-- **Recommendations carry aggregates only.** Evidence is built on the server; any key
-  that would identify a person is refused (`recommendations.test.ts`).
-- **The monthly report's share link** is 90 days, hashed, opens only a SENT report,
-  only for the project in the link, never shows the operator's note, and answers
-  "not found" the same way for every failure. The page is `noindex` and sends no
-  referrer (`scripts/screens.mjs` opens it signed out and scans it).
+  shown (`stripe-client.test.ts`). Connecting is limited to five attempts per project
+  per hour, so the connect form cannot be used to test stolen keys. The customer's
+  free-text cancellation comment is never read, because it can name a person; only the
+  reason picked from Stripe's fixed list is (`stripe-map.test.ts`).
+- **DataFast is read-only and narrow.** Only a website key (`df_`) is accepted; an
+  account token (`dft_`) is refused because it can reach every website on the account.
+  The key is stored encrypted, never shown back, never logged; our client sends `GET`
+  to `datafa.st` only, and nothing about a founder's customers is ever sent to
+  DataFast. Five connection attempts an hour (`datafast-client.test.ts`).
+- **The link to another tool carries a user id, so it follows masking.** The PostHog
+  (or similar) link is built only where identity is revealed; `pnpm screens` checks it
+  is absent from every free page and present on a paid one. The template must be
+  `https`, name `{id}` exactly once and carry no user name or password
+  (`person-link.test.ts`).
+- **The journey engine cannot skip row-level security.** The Rust engine connects as
+  the application role, sets the project scope itself and refuses a role that would
+  bypass RLS; its errors never contain the connection string (`engine/README.md`).
+- **Backups travel encrypted and stay encrypted.** Each backup database is reached over
+  TLS verified against its own CA certificate, or not at all. The copy holds secrets
+  still encrypted, so it is useless without `ENCRYPTION_KEYS`, which is never in it.
+  On the backup database the copy lives outside `public` (Supabase's Data API never
+  serves it), its tables have RLS on with no policies, and Supabase's API roles are
+  refused. Errors name the database (A or B), never a host, user, password or row.
+  `pnpm check:prod-env` refuses a backup that is the main database itself, on this
+  machine, or unverified (`backup.test.ts`, `production-readiness.test.ts`).
 
 ## 4. Stripe: exactly what we read (for the DPA)
 
@@ -89,7 +105,9 @@ Stripe at any time; the next poll records it and stops.
 
 Run over everything from M14 to M19 (the branch diff), plus a dependency audit and a
 check of every table's row-level security. Each finding below was reproduced with a
-test that failed before the fix and passes after.
+test that failed before the fix and passes after. The operator console it reviewed was
+removed on 2026-12-10 (`docs/decisions.md`); findings 1 and 4 are kept as history, and
+their fixes still protect how owners and invitations work.
 
 ### Fixed
 
@@ -145,7 +163,6 @@ input in commands).
 | Risk                                                                                             | Why accepted                                                                                                                                       | What would change it                                            |
 | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Signing in accepts an invitation without a separate "accept" click                               | The client should not need two steps to own their own project; the email now names who sent it, and the owner can remove anyone on the People page | Any report of an unwanted invitation: then add an accept screen |
-| The operator stays a member after handover and sees what the client connects                     | It is the service: the client hires us to do the work; the People page says so and removing us takes one click                                     | Nothing; it is the promise                                      |
 | The per-network limit trusts `x-forwarded-for`                                                   | On Vercel the platform sets it, so a visitor cannot choose it; the per-address limit stands beside it either way                                   | Hosting behind a proxy that passes the visitor's header through |
 | Network hashes are plain SHA-256, which can be reversed for IPv4 by trying every address         | They are counted for one hour and deleted after 7 days; the 0012 guard does the same                                                               | Keeping them longer: then use a keyed hash                      |
 | A project's name, chosen by whoever creates it, appears in invitation emails                     | Names are capped at 100–120 characters and emails are plain text; the email names the sender                                                       | Seeing it used for phishing: then refuse link-like names        |
@@ -153,14 +170,18 @@ input in commands).
 
 ## 7. What only you can do
 
-- **Make both repositories private** (founder decision 6). The code holds no secrets
-  (CI's `check:fixtures` refuses key-shaped strings), but it is a map of exactly how
-  client payment data is read and stored.
-- **Keep `ENCRYPTION_KEYS` and `AUTH_SECRET` in a password manager**, outside Vercel.
-  Losing `ENCRYPTION_KEYS` makes every stored Stripe key and email unreadable, by
-  design.
-- **Turn on two-factor sign-in** on GitHub, Vercel, Supabase, Resend, Stripe and your
-  domain registrar. Any one of them is a way into every client.
-- **Have the DPA list §4** and the sub-processors in `docs/founder-actions.md` §3.
-- **Re-run the review** before each new milestone that touches sign-in, membership,
-  Stripe or anything public: `/security-review` in Claude Code on the branch.
+`docs/setup.md` has these in order, with the commands.
+
+- **Make both repositories private.** The code holds no secrets (CI's `check:fixtures`
+  refuses key-shaped strings), but it is a map of exactly how payment data is read and
+  stored.
+- **Keep `ENCRYPTION_KEYS` and `AUTH_SECRET` in a password manager**, outside Vercel and
+  the worker host. Losing `ENCRYPTION_KEYS` makes every stored key and email
+  unreadable, in the main database and in every backup, by design.
+- **Turn on two-factor sign-in** on GitHub, Vercel, all three Supabase accounts, the
+  worker host, Resend, npm and your domain registrar. Any one of them is a way into
+  every founder's data.
+- **Have the data processing agreement list §4** and the sub-processors in
+  `docs/setup.md`, step 15.
+- **Re-run the review** before each change that touches sign-in, membership, Stripe,
+  DataFast, backups or anything public: `/security-review` in Claude Code on the branch.

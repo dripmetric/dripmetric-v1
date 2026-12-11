@@ -31,8 +31,8 @@ describe('the gate on real founder data (settled decision 1)', () => {
 
   it('refuses live projects in production until backups are confirmed', async () => {
     /*
-     * The whole point of settled decision 1: "no real founder data until the shadow
-     * copy or Supabase Pro backups exist. Supabase Free has no backups."
+     * The whole point of settled decision 1: no real founder data until backups
+     * exist, because Supabase Free has none of its own.
      *
      * The variable is a STATEMENT that backups exist. It does not create them, and
      * nothing here can check that they do — which is why the runbook says so in

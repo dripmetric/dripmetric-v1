@@ -22,33 +22,15 @@ loadRootEnv();
 
 const reset = process.argv.includes('--reset');
 
-/*
- * `--shadow` migrates the shadow copy instead (settled decision 1, M13).
- *
- * The SAME migrations, because the shadow's whole purpose is being restorable: a
- * schema that had drifted from the primary would be a copy you could not switch to,
- * which is the one thing it must be. So there is no separate migration set and no
- * way to apply one.
- */
-const shadow = process.argv.includes('--shadow');
-const url = shadow
-  ? process.env['SHADOW_DATABASE_URL']
-  : process.env['ADMIN_DATABASE_URL'] || process.env['DATABASE_URL'];
+const url = process.env['ADMIN_DATABASE_URL'] || process.env['DATABASE_URL'];
 
 if (!url) {
-  console.error(
-    shadow
-      ? 'SHADOW_DATABASE_URL is not set. `pnpm shadow:up` starts one locally; see docs/runbook.md.'
-      : 'ADMIN_DATABASE_URL is not set. Copy .env.example to .env.',
-  );
+  console.error('ADMIN_DATABASE_URL is not set. Copy .env.example to .env.');
   process.exit(1);
 }
-if (shadow) console.log('Migrating the SHADOW copy.');
 
-// The shadow is self-managed and may be a box on a private network, so only the
-// primary insists on TLS; both use the CA when one is given.
 const client = new pg.Client(
-  connectionOptions(url, { caCert: process.env['DATABASE_CA_CERT'], requireTls: !shadow }),
+  connectionOptions(url, { caCert: process.env['DATABASE_CA_CERT'], requireTls: true }),
 );
 await client.connect();
 
@@ -73,10 +55,10 @@ try {
     await client.query(`ALTER ROLE dripmetric_app LOGIN PASSWORD 'dripmetric_app'`);
     await client.query(`ALTER ROLE dripmetric_site LOGIN PASSWORD 'dripmetric_site'`);
     console.log('Roles dripmetric_app and dripmetric_site are ready (development passwords).');
-  } else if (!shadow) {
+  } else {
     console.log(
       'Roles dripmetric_app and dripmetric_site exist without a password. Set each one yourself ' +
-        'before anything connects as it (docs/publishing.md).',
+        'before anything connects as it (docs/setup.md, step 3.4).',
     );
   }
 } finally {

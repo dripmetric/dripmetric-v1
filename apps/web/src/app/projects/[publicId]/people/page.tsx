@@ -1,18 +1,12 @@
 import Link from 'next/link';
-import {
-  listMembers,
-  MANAGED_HOURS_CAP_MINUTES,
-  minutesThisMonth,
-  pendingInvites,
-  roleOf,
-} from '@dripmetric/db';
+import { listMembers, pendingInvites, roleOf } from '@dripmetric/db';
 import { withOwnedProject } from '@/lib/project-access';
-import { cancelInviteAction, inviteAction, logTimeAction, removeAction } from './actions';
+import { cancelInviteAction, inviteAction, removeAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * People and hours (M17). The owner sees the invite and remove controls; a member
+ * People on this project. The owner sees the invite and remove controls; a member
  * does not — and could not use them anyway, because the rule is enforced below the
  * page, in `members.ts`.
  */
@@ -21,13 +15,11 @@ const NOTICES: Record<string, string> = {
   invited: 'Invitation sent. It waits a week; signing in with that address accepts it.',
   removed: 'Removed. Their access ended immediately, and invitations they sent were cancelled.',
   cancelled: 'Invitation cancelled. Signing in with that address no longer adds anyone.',
-  logged: 'Time logged.',
 };
 const REFUSALS: Record<string, string> = {
   invite: 'Only an owner can invite people, and it needs a real email address.',
   remove: 'Only an owner can remove people, and a project always keeps at least one owner.',
   cancel: 'Only an owner can cancel an invitation, and only one that is still open.',
-  time: 'Time is logged in whole minutes, between 1 and 600 at a time.',
 };
 
 export default async function PeoplePage({
@@ -46,7 +38,6 @@ export default async function PeoplePage({
     myRole: await roleOf(db, user.id),
     members: await listMembers(db),
     invites: await pendingInvites(db, now),
-    minutes: await minutesThisMonth(db, now),
   }));
   const isOwner = view.myRole === 'owner';
   const notice = Object.keys(NOTICES).find((key) => query[key] === '1');
@@ -123,22 +114,6 @@ export default async function PeoplePage({
           </form>
         </div>
       )}
-
-      <div className="card">
-        <h2>Time spent this month</h2>
-        <p>
-          {view.minutes} of {MANAGED_HOURS_CAP_MINUTES} minutes
-          {view.minutes > MANAGED_HOURS_CAP_MINUTES && <strong> — over the monthly cap</strong>}
-        </p>
-        <form action={logTimeAction}>
-          <input type="hidden" name="publicId" value={publicId} />
-          <label htmlFor="minutes">Minutes</label>
-          <input id="minutes" name="minutes" type="text" inputMode="numeric" required />
-          <label htmlFor="note">What for</label>
-          <input id="note" name="note" type="text" maxLength={500} placeholder="Audit call" />
-          <button type="submit">Log it</button>
-        </form>
-      </div>
     </>
   );
 }

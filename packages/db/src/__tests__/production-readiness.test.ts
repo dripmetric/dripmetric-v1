@@ -19,6 +19,10 @@ const GOOD: Record<string, string> = {
   DATABASE_CA_CERT: '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----',
   RESEND_API_KEY: 're_live_placeholder',
   BACKUPS_CONFIRMED: 'true',
+  BACKUP_A_DATABASE_URL:
+    'postgresql://postgres.backupa:s3cret@aws-0-eu.pooler.supabase.com:5432/postgres',
+  BACKUP_B_DATABASE_URL:
+    'postgresql://postgres.backupb:s3cret@aws-0-us.pooler.supabase.com:5432/postgres',
   SENTRY_DSN: 'https://example.ingest.sentry.io/1',
 };
 
@@ -82,6 +86,35 @@ describe('checkProductionEnv', () => {
     const report = withEnv({ BACKUPS_CONFIRMED: undefined });
     expect(report.ok).toBe(true);
     expect(report.warnings.join('\n')).toMatch(/only test projects can be created/);
+  });
+
+  it('refuses a backup that is not somewhere else, or would travel unverified', () => {
+    const report = withEnv({
+      // The primary's own project, reached as another user: still the same database.
+      BACKUP_A_DATABASE_URL:
+        'postgresql://postgres.ref:s3cret@aws-0-eu.pooler.supabase.com:5432/postgres',
+      BACKUP_B_DATABASE_URL: 'postgres://dripmetric:dripmetric@localhost:54329/dripmetric_backup_b',
+      BACKUP_INTERVAL_HOURS: '5',
+    });
+    const said = report.problems.join('\n');
+    expect(said).toMatch(/BACKUP_A_DATABASE_URL is the primary database itself/);
+    expect(said).toMatch(/BACKUP_B_DATABASE_URL points at a local database/);
+    expect(said).toMatch(/BACKUP_INTERVAL_HOURS must be one of/);
+
+    const unverified = withEnv({ DATABASE_CA_CERT: undefined, BACKUP_A_CA_CERT: undefined });
+    expect(unverified.problems.join('\n')).toMatch(/BACKUP_A_CA_CERT is not set/);
+
+    const twice = withEnv({ BACKUP_B_DATABASE_URL: GOOD['BACKUP_A_DATABASE_URL'] });
+    expect(twice.problems.join('\n')).toMatch(/are the same database/);
+  });
+
+  it('warns about one backup database, or a confirmation with none', () => {
+    const one = withEnv({ BACKUP_B_DATABASE_URL: undefined });
+    expect(one.ok).toBe(true);
+    expect(one.warnings.join('\n')).toMatch(/Only one backup database is set/);
+
+    const none = withEnv({ BACKUP_A_DATABASE_URL: undefined, BACKUP_B_DATABASE_URL: undefined });
+    expect(none.warnings.join('\n')).toMatch(/no backup database is set/);
   });
 
   it('warns when the worker would inherit the transaction pooler', () => {

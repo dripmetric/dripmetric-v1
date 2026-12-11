@@ -1,0 +1,17 @@
+[package]
+name = "dripmetric-journey"
+description = "The journey engine's pure core: facts and `now` in, journey out. No I/O, no clock."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

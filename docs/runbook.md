@@ -1,24 +1,23 @@
 # Runbook
 
-What to do when something breaks, and the drills that prove we can.
+What to do when something breaks. `docs/setup.md` covers setting everything up.
 
-Everything here is **dev-only** as written: there are no production credentials in
-this repository (CLAUDE.md rule 3). `docs/publishing.md` covers going live.
+Commands that touch production run from your machine with the production variables
+loaded (`docs/setup.md`, step 8). Nothing in this repository holds a production
+credential (CLAUDE.md rule 3).
 
 ---
 
 ## The one gate that matters
 
-**Settled decision 1: no real founder data until the shadow copy or Supabase Pro
-backups exist.** Supabase Free has no backups.
+**Settled decision 1: no real founder data until backups exist.** Supabase Free has
+none of its own, so Dripmetric makes them: two backup databases, written in turn by the
+worker (`docs/setup.md`, step 4).
 
-The code enforces this. In production, creating a live project is refused unless
-`BACKUPS_CONFIRMED=true` is set — see `liveProjectsAllowed()` in
-`apps/web/src/lib/env.ts`. Setting that variable is a statement that backups exist; it
-does not create them.
-
-The worker also says so at startup when no shadow is configured, so a deployment
-without either is never silent about it.
+The code enforces the gate. In production, creating a live project is refused unless
+`BACKUPS_CONFIRMED=true` is set (`liveProjectsAllowed()` in `apps/web/src/lib/env.ts`).
+Setting it is a statement that backups exist and were checked; it does not create
+them. The worker says at startup when no backup database is set.
 
 ---
 
@@ -26,15 +25,75 @@ without either is never silent about it.
 
 ```
 pnpm install
-pnpm db:up            # primary Postgres on 54329
-pnpm db:migrate
-pnpm shadow:up        # shadow Postgres on 54330 (optional)
-pnpm shadow:migrate   # the SAME migrations — a drifted schema is not restorable
-pnpm dev              # web on :3000 and the worker
+pnpm dev              # Postgres in Docker, migrations, web on :3000 and the worker
 ```
 
-`SHADOW_DATABASE_URL` is what turns the shadow on. Without it everything works and
-the shadow paths do nothing, which is a supported state.
+To run the backups locally too:
+
+```
+pnpm backup:local     # creates two local backup databases and prints two lines
+```
+
+Put the two lines in `.env`, restart `pnpm dev`, then `pnpm backup:now` and
+`pnpm backup:status`.
+
+---
+
+## When a backup fails or is late
+
+The worker logs `backup failed` with the database (A or B) and a reason in plain words,
+and `backups are late` when a database's newest complete copy is more than two of its
+turns old (24 hours at the default interval). `pnpm backup:status` shows both databases:
+what each actually holds, read from the database itself, and its last run.
+
+A failed run never damages the copy already there: the new copy is written beside it
+and swapped in by one transaction. The next run goes to the other database.
+
+| What it says                         | What it means, and what to do                                                                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| did not answer or refused the login  | Usually a paused Supabase Free project. Open that account's dashboard, press **Resume project**, then `pnpm backup:now a` (or `b`). Otherwise the password or pooler string changed. |
+| certificate did not verify           | `BACKUP_A_CA_CERT` (or `_B_`) is not that project's CA certificate. Download it again (Database Settings → SSL Configuration).                                                       |
+| would be about N MB, over the 200 MB | The data has outgrown a free backup project. Nothing was written. Move the backups to paid projects (any Postgres works: they only need a connection string and a certificate).      |
+| is full or read-only                 | The backup project's disk is nearly full. Supabase makes it read-only. Check its usage page; delete anything else stored there, or move to a paid project.                           |
+| The worker stopped during this run   | The worker restarted mid-copy. Nothing to do: the next run starts fresh.                                                                                                             |
+| failed (Postgres error …)            | Anything else. The previous copy on that database is intact. Look up the code; run `pnpm backup:now` to retry.                                                                       |
+
+---
+
+## Restoring from a backup
+
+When the main database is lost or damaged beyond repair.
+
+1. **Stop the worker**, so nothing writes while you restore.
+2. **Pick the copy.** `pnpm backup:status` shows when each was taken. Use the newer
+   complete one; if it is suspect (the damage was copied), use the other.
+3. **Create a new, empty database**: a new Supabase project, set up as in
+   `docs/setup.md` steps 3.1 and 3.2 (no migrations: the restore runs them).
+4. **Restore**, with the production variables loaded and `ADMIN_DATABASE_URL` pointing
+   at the new project's owner connection (session pooler):
+
+   ```
+   pnpm backup:restore --from a
+   pnpm backup:restore --from a --yes
+   ```
+
+   The first only says what it would restore. The second migrates the new database to
+   the copy's version, copies every row in one transaction, puts every foreign key back
+   (which checks every row), moves the id counters on, compares every table's count,
+   then applies any newer migrations. If anything is wrong it rolls back and the new
+   database is as empty as it was.
+
+5. **Give the roles their passwords** (`docs/setup.md`, step 3.4) and write the new
+   connection strings into Vercel (`DATABASE_URL`) and the worker (`DATABASE_URL`,
+   `WORKER_DATABASE_URL`), with the new project's `DATABASE_CA_CERT`.
+6. **Keep the same `ENCRYPTION_KEYS`.** Founders' connected keys and their customers'
+   emails are in the copy, still encrypted with them.
+7. **Start the worker** and open one founder's map.
+8. **What the copy does not hold:** signed-in sessions (founders sign in again),
+   sign-in links, rate counters, and the waitlist (restore it from your last
+   `pnpm waitlist:export` if you need it).
+
+Practise this once before you need it (`docs/setup.md`, step 9.3).
 
 ---
 
@@ -55,7 +114,8 @@ the shadow paths do nothing, which is a supported state.
   lost: `pnpm waitlist:forward` shows how many are waiting, and `--send` sends them.
 - **Someone asks to be removed** (the privacy page promises it): in the Supabase SQL editor,
   `DELETE FROM waitlist WHERE lower(email) = lower('them@example.com');`
-- **Backups.** On Supabase Free there are none: `pnpm waitlist:export` weekly is the copy.
+- **Backups.** The waitlist is not in the automatic backups (the worker cannot read
+  it, on purpose): `pnpm waitlist:export` weekly is its copy.
 
 ---
 
@@ -67,33 +127,11 @@ Check these in order, because the cheap answers are also the common ones.
    `pnpm load` reports them separately for this reason, and the per-project ceiling
    measured on one laptop is in `docs/load-test.json`.
 2. **Queue depth.** The worker logs `queue health` every minute when anything is
-   pending. A growing `recompute` or `shadow-copy` queue means the worker is behind,
-   not that ingest is.
-3. **Is it the shadow?** It cannot be. Ingest never opens a connection to the shadow —
-   it queues message hashes and returns. If the shadow were somehow in the request
-   path, `shadow.test.ts` would fail. Check the worker's `shadow health` lines instead.
-4. **Round trips.** A batch is about 38 SQL statements and 5 transactions, so ingest is
+   pending. A growing `recompute` queue means the worker is behind, not that ingest is.
+3. **Round trips.** A batch is about 38 SQL statements and 5 transactions, so ingest is
    round-trip bound rather than CPU bound. A slower network between app and database
    shows up as a proportional slowdown. This is the known shape; see
    `docs/decisions.md`, "the simulator's tiny batches are deliberate".
-
----
-
-## When the shadow is behind
-
-`pnpm shadow:reconcile` names the tables and the sizes of the gaps, and exits
-non-zero.
-
-A gap is usually one of three things:
-
-- **Jobs queued and not drained.** Check the worker is running and the `shadow-copy`
-  queue depth. The jobs are durable, so starting the worker fixes it.
-- **The shadow was down when a batch was copied.** The copy is skipped and logged, not
-  retried forever. The nightly reconciliation is what notices; re-copying a specific
-  window is a manual step today, which is a known limitation and written down as one.
-- **Retention ran on one and not the other.** The primary deletes events past the
-  window; the shadow currently does not. A negative `missing` (shadow AHEAD) after a
-  retention run is this, and it is expected rather than a fault.
 
 ---
 
@@ -138,74 +176,18 @@ working, by design — see `liveSourceSecret`, which refuses a feed whose key is
 
 ---
 
-## The monthly drills
+## When the journey map is not drawn
 
-```
-node scripts/drill.mjs list
-node scripts/drill.mjs reconcile
-node scripts/drill.mjs kill-shadow
-node scripts/drill.mjs restore
-```
+The worker runs the Rust engine for every project every 5 minutes, and rebuilds each
+in full at 02:37 UTC and after a recompute. A run logs `journey` with the project, the
+people and how long it took; a failure logs `journey failed` with the engine's own
+message, which never contains a connection string or a key.
 
-Each one appends a dated result below. Append, never rewrite: the history is the
-value, because a restore that took 40 seconds last quarter and 400 this one is the
-finding.
-
-### What a real restore looks like
-
-The local `restore` drill proves the shadow has the schema and the rows. A production
-restore is:
-
-1. Stop the worker, so nothing is writing.
-2. Point `DATABASE_URL` at the shadow.
-3. Run `pnpm db:migrate` against it — it should be a no-op, and if it is not, the
-   schemas had drifted and that is the real finding.
-4. Start the web app and check one founder's dashboard renders.
-5. Start the worker.
-
-Settled decision 1 is satisfied by this being possible, not by it being easy.
-
-## Drill log
-
-Appended by `node scripts/drill.mjs`.
-
-### 2026-10-29 · drill: reconcile — FAILED
-
-```
-/home/user/dripmetric-v1/apps/worker:
- ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dripmetric/worker@2.0.0 reconcile: `tsx src/cli/reconcile.ts`
-Exit status 1
- ELIFECYCLE  Command failed with exit code 1.
-SHADOW_DATABASE_URL is not set, so there is nothing to reconcile.
-Locally: `pnpm shadow:up && pnpm shadow:migrate`, then set it in .env.
-Settled decision 1: no real founder data until the shadow copy or Supabase Pro
-backups exist.
-```
-
-### 2026-10-29 · drill: reconcile — passed
-
-```
-events              0         0         0
-  end_users           0         0         0
-  accounts            0         0         0
-  sessions            0         0         0
-
-  took 453ms
-
-Clean.
-```
-
-### 2026-10-29 · drill: restore — passed
-
-```
-events=0 end_users=0 projects=0 tables=50
-(a restorable shadow needs the full schema, not just rows)
-```
-
-### 2026-10-29 · drill: kill-shadow — passed
-
-```
-ok: stop the shadow (184ms)
-  ok: ingest with no shadow (6159ms)
-  ok: start the shadow (202ms)
-```
+- **"The journey engine is not built."** The worker cannot find the binary. The
+  container sets `JOURNEY_ENGINE_BIN`; without the container, run `pnpm engine:build`
+  and start the worker from the repository.
+- **"…skips row-level security. Check WORKER_DATABASE_URL."** The engine will not run
+  as a superuser or a role that bypasses RLS. `WORKER_DATABASE_URL` must be
+  `dripmetric_app`, never the owner.
+- **A map that looks wrong** is rebuilt from raw events by the next full run; nothing
+  in `journey_*` is ever the only copy of anything.

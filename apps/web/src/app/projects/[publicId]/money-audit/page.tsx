@@ -15,8 +15,8 @@ import { webEnv } from '@/lib/env';
 export const dynamic = 'force-dynamic';
 
 /**
- * The money audit (M16): what is shown on the 30-minute call, and the first section
- * of every monthly report after it.
+ * The money audit (M16): what was lost or put at risk in the last 30 and 90 days,
+ * by cause, read from Stripe and the founder's own events.
  *
  * Aggregate by construction — counts and money, never a person — so it reads the
  * same on a free project as on a paid one, and cannot show a name it should not.
@@ -147,8 +147,7 @@ export default async function MoneyAuditPage({
       <p className="lede">
         Where money was lost between someone deciding to pay and the payment landing, with how every
         figure is counted. As of {view.readiness.asOf.toISOString().slice(0, 10)}.{' '}
-        <Link href={`/projects/${publicId}/dashboard`}>Back to the dashboard</Link> ·{' '}
-        <Link href={`/projects/${publicId}/recommendations`}>What to change, and did it work</Link>
+        <Link href={`/projects/${publicId}/dashboard`}>Back to the dashboard</Link>
       </p>
 
       <h2>Is there enough to go on?</h2>

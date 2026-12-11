@@ -39,6 +39,44 @@ for (const [license, packages] of Object.entries(byLicense)) {
   }
 }
 
+/*
+ * The journey engine's Rust crates (M20). It runs on our servers and never ships to a
+ * customer, but the rule is the same and so is the check: no GPL/AGPL, and every
+ * crate must declare a licence at all.
+ */
+let rustLicences;
+{
+  let metadata;
+  try {
+    metadata = JSON.parse(
+      execFileSync(
+        'cargo',
+        ['metadata', '--format-version', '1', '--locked', '--manifest-path', 'engine/Cargo.toml'],
+        { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] },
+      ),
+    );
+  } catch (error) {
+    console.error(
+      error.code === 'ENOENT'
+        ? 'cargo was not found. Install Rust (https://rustup.rs): the engine needs it.'
+        : 'Could not read the engine crates’ licences (cargo metadata failed).',
+    );
+    process.exit(1);
+  }
+  const members = new Set(metadata.workspace_members);
+  const seen = new Set();
+  for (const pkg of metadata.packages) {
+    if (members.has(pkg.id)) continue;
+    const license = pkg.license ?? '';
+    seen.add(license);
+    if (!license) offenders.push(`${pkg.name}@${pkg.version} (Rust) — no licence declared`);
+    else if (FORBIDDEN.test(license) && !ALLOWED_COPYLEFT_EXCEPTIONS.has(pkg.name)) {
+      offenders.push(`${pkg.name}@${pkg.version} (Rust) — ${license}`);
+    }
+  }
+  rustLicences = seen.size;
+}
+
 if (offenders.length > 0) {
   console.error('GPL/AGPL dependencies found. They cannot ship to customers:\n');
   for (const o of offenders) console.error(`  ${o}`);
@@ -47,5 +85,5 @@ if (offenders.length > 0) {
 }
 
 console.log(
-  `Licence check passed: ${Object.keys(byLicense).length} distinct licences, no GPL/AGPL.`,
+  `Licence check passed: ${Object.keys(byLicense).length} distinct licences in the workspace and ${rustLicences} in the engine's crates, no GPL/AGPL.`,
 );

@@ -29,7 +29,7 @@ Dripmetric does not read or store card numbers, bank details, or your customers'
 ## You stay in control {#control}
 
 - **Revoke the key at any time.** Revoke it in Stripe and Dripmetric's next read records that it was revoked, and stops. Your project page says so in plain words.
-- **You own the project.** You are its owner, and we join as a member you can remove in one click. A member can never remove the owner.
+- **You own the project.** You decide who else is on it: only an owner can add or remove people, and a member can never remove the owner. No one from Dripmetric is on it.
 - **Delete a customer's data.** Deleting one of your customers removes every row about them.
 - **Your customers are never contacted.** No part of Dripmetric sends anything to the people who use your product.
 
@@ -38,8 +38,7 @@ Dripmetric does not read or store card numbers, bank details, or your customers'
 - **Encrypted at rest.** Stripe keys, and the email addresses your app sends with its events, are stored encrypted.
 - **Walled off.** Each client's data is separated in the database itself, not only in the app.
 - **Hidden identities on the free level.** Its pages never show a person's email, name or user id.
-- **Counts, not people, in recommendations.** The evidence behind a recommendation is built from totals; anything that would identify a person is refused.
-- **A report link that shows only the report.** The monthly report's share link opens that one report, expires after 90 days and is hidden from search engines.
+- **No names in messages.** The daily and weekly messages say what happened and how many people, never who; the names are behind your sign-in.
 
 ## Frequently asked questions {#faq}
 
@@ -49,7 +48,7 @@ No. Dripmetric accepts only a restricted, read-only key and refuses full secret 
 
 ### Who owns the data?
 
-You do. You own the project and Dripmetric joins it as a member. Remove us in one click, at any time.
+You do. You own the project and decide who else is on it. No one from Dripmetric is a member of it.
 
 ### Is my data safe?
 

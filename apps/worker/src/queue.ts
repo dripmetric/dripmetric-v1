@@ -192,20 +192,22 @@ export const QUEUES = {
   retentionFanOut: 'retention-fan-out',
   /** Nightly: stop ingesting for unclaimed projects at 14 days, delete at 30 (M11). */
   unclaimedSweep: 'unclaimed-sweep',
-  /** After ingest: copy a batch to the shadow copy (settled decision 1, M13). */
-  shadowCopy: 'shadow-copy',
-  /** Daily: compare the shadow against the primary (M13). */
-  reconcileShadow: 'reconcile-shadow',
+  /** Every few hours: copy everything to the next backup database in turn (backup.ts). */
+  backup: 'backup',
   /** Every 5 minutes, fanning out: which projects have Stripe connected (M15). */
   stripeSyncFanOut: 'stripe-sync-fan-out',
   /** One project's Stripe read: the history import once, then new events (M15). */
   stripeSync: 'stripe-sync',
-  /** Nightly: measure shipped recommendations whose before-and-after is over (M18). */
-  recommendationMeasure: 'recommendation-measure',
-  /** Daily, fanning out: draft last month's client report where it is due (M19). */
-  monthlyDraftFanOut: 'monthly-draft-fan-out',
-  /** One project's monthly draft. Never sends: the operator reviews and sends. */
-  monthlyDraft: 'monthly-draft',
+  /** Every 15 minutes, fanning out: which projects have DataFast connected (M25). */
+  dataFastFanOut: 'datafast-fan-out',
+  /** One project's DataFast run: find visitor ids, ask where they came from (M25). */
+  dataFastSync: 'datafast-sync',
+  /** Every 5 minutes, fanning out: an incremental journey run per live project (M20). */
+  journeyFanOut: 'journey-fan-out',
+  /** Nightly, fanning out: a full journey rebuild per live project (M20). */
+  journeyRebuildFanOut: 'journey-rebuild-fan-out',
+  /** One project's journey run: the Rust engine, `{ projectId, mode }`. */
+  journeyFor: 'journey-for',
 } as const;
 
 /**
@@ -254,16 +256,8 @@ export const QUEUE_POLICIES: Partial<Record<string, QueuePolicy>> = {
   [QUEUES.retention]: 'short',
   [QUEUES.retentionFanOut]: 'short',
   [QUEUES.unclaimedSweep]: 'short',
-  /*
-   * `standard`, not `short` — the one queue where collapsing jobs would lose data.
-   *
-   * Every other queue recomputes something, so two jobs for one project reach the
-   * same answer and dropping one is free. A shadow-copy job carries a specific list
-   * of message hashes, and collapsing two means one batch is never copied, which the
-   * nightly reconciliation would then report as a gap. Correctly.
-   */
-  [QUEUES.shadowCopy]: 'standard',
-  [QUEUES.reconcileShadow]: 'short',
+  // One backup at a time: two would write the same database, or both of them.
+  [QUEUES.backup]: 'short',
   /*
    * `short`: two reads of one project's Stripe at once would fetch the same events
    * and both advance the cursor. Message ids make the duplicate harmless; `short`
@@ -271,10 +265,9 @@ export const QUEUE_POLICIES: Partial<Record<string, QueuePolicy>> = {
    */
   [QUEUES.stripeSyncFanOut]: 'short',
   [QUEUES.stripeSync]: 'short',
-  // Measuring twice at once would race to freeze the same result; the status check
-  // makes the second a refusal, `short` makes it not happen.
-  [QUEUES.recommendationMeasure]: 'short',
-  // The unique month key makes a second draft a no-op; `short` makes it not happen.
-  [QUEUES.monthlyDraftFanOut]: 'short',
-  [QUEUES.monthlyDraft]: 'short',
+  // Two runs at once would ask DataFast about the same visitors twice.
+  [QUEUES.dataFastFanOut]: 'short',
+  [QUEUES.dataFastSync]: 'short',
+  // One waiting run per project and mode: a queued run already covers anything newer.
+  [QUEUES.journeyFor]: 'short',
 };

@@ -355,6 +355,8 @@ same-person-same-second-two-sources check — which is why that check exists.
 
 ## M13 · Hardening, shadow copy and load test — `[x]`
 
+_The shadow copy was replaced by backups to two databases in M26 (decisions, 2026-12-11)._
+
 **Build:** dual writes to a shadow Postgres through the worker queue; shadow reads that log
 differences and latency; a daily reconciliation job; scripts for the monthly drills; a load
 test; Sentry; structured logs; queue-health metrics; security headers; the licence check in
@@ -395,7 +397,7 @@ app-to-database latency is the biggest deployment decision.
 
 **One deliberate scope call:** error reporting is a seam (`reportError` /
 `setErrorReporter`) writing structured JSON, not the Sentry SDK. Attaching Sentry is
-three lines at startup and `docs/publishing.md` has them; this way a deployment with no
+three lines at startup and `docs/setup.md` has them; this way a deployment with no
 error service still has an error record, and forty files do not import a vendor.
 
 ---
@@ -449,9 +451,9 @@ arriving.
 
 Started 6 December 2026. The founder asked for the milestones to run as one loop
 (build → test in containers → compare with real-world use → harden), not one stop per
-milestone; the eight product decisions run on the defaults listed in
-`docs/founder-actions.md`, which also holds every step only the founder can do. Each
-milestone's reasons and full exit checks are in `docs/build-plan.md`.
+milestone. The service itself (operator console, recommendations, monthly report) was
+removed on 2026-12-10, when the founder chose no person in the loop; what is left of it
+is Stripe and the money audit. Every step only the founder can do is in `docs/setup.md`.
 
 ### M14 · Go live, safely — `[~]` code done; founder steps open
 
@@ -468,7 +470,7 @@ milestone's reasons and full exit checks are in `docs/build-plan.md`.
       failure (below)
 - [x] `stripe-mock`, Stripe's official API mock, runs from `pnpm stripe:mock`
 - [ ] founder: database, backups, Vercel, worker host, Resend, npm publish, legal —
-      `docs/founder-actions.md` §2–3
+      `docs/setup.md`
 
 ### M15 · Stripe, read-only — `[x]`
 
@@ -623,15 +625,155 @@ Stripe history; it is gated on having data from that month.
       month most payment fixes would never have been judged), and the audit counts an
       unpaid trial as money only when the product was used
 
-## Planned · M14–M19 — see `docs/build-plan.md`
+## M20–M26 · The journey: one picture, no person in the loop — `[x]`
 
-Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions
-at the end of `docs/build-plan.md`, which holds each milestone's reasons, build list and
-exit checks.
+Started 10 December 2026, after the founder settled the concept: a left-to-right,
+circuit-style map of each product's real steps with stuck people marked on it, a
+monitoring engine, the Stripe–product join, and one simple dashboard from traffic
+source to a customer leaving. No operator; the "why" layer later. The founder asked for
+the milestones in one go, without stopping between them.
 
-- M14 · Go live, safely: deploy, backups, SDK 3.0.0, legal
-- M15 · Stripe, read-only: restricted key, 90-day backfill, polling, real amounts
-- M16 · The audit: a printable money-at-stake report per project
-- M17 · The operator console: client owns, operator is a member, portfolio, hours cap
-- M18 · Recommendations and proof: cause → fix → shipped as a change → measured
-- M19 · The monthly client report: effects first, with an honest money ledger
+Before M20 the operator layer was removed (decisions, 2026-12-10): 62 files, 762 tests.
+
+### M20 · The engine, separate and in Rust — `[x]`
+
+- [x] a Cargo workspace (`engine/`): `core` pure, `store` Postgres, `engine` the binary
+- [x] the contract is the database: reads ingest's tables, writes only `journey_*`
+      (migration 0021: `journey_runs`, `journey_billing`, a BRIN index on `received_at`)
+- [x] no clock in the core — clippy's `disallowed-methods` fails the build on one
+      (checked by adding a `SystemTime::now()` and watching clippy refuse it)
+- [x] row-level security holds for the engine: unscoped SQL sees nothing, a scoped run
+      sees only its project and cannot write into another (`crates/store/tests/scope.rs`,
+      against Postgres); a superuser connection is refused
+- [x] parity with the TypeScript funnel engine on the simulator: reached, finished,
+      dropped, stuck now, timed completions, the stuck bar and the median, every step
+      (`packages/sim/src/__tests__/journey.test.ts`)
+- [x] an incremental run equals a full rebuild: the product loaded in two halves, an
+      incremental run after each, the same digest as a full run
+- [x] the worker runs it: incremental every 5 minutes, full nightly and after a recompute
+- [x] the worker image builds it in its own stage and carries only the binary
+- [x] the licence check covers the crates (15 licences, no GPL/AGPL); CI has an Engine job
+
+### M21 · The journey map — `[x]`
+
+- [x] one map per project (migration 0022: `journey_nodes`, `journey_edges`,
+      `journey_people`, the run's `summary`), rebuilt whole by every engine run
+- [x] the spine is the founder's own steps in order, then Paid; optional steps are on
+      the map but never where a person "is"
+- [x] every person in exactly one place: moving, stuck (past the step's stuck bar) or
+      gone (quiet 7+ days) before paying; after paying, the worst thing that is true of
+      them: refunded or disputed, cancelled, card failed, cancelling, quiet payer
+      (14+ days), upgraded, renewed, first period
+- [x] each step is judged good, bad or grey: its last 30 days against the 60 before;
+      without that history, against the product's other steps; under 20 people, grey
+      ("too few to tell"). Paid is only ever compared with its own history
+- [x] bad has a range (severity 1–3 by the size of the gap) and a sentence with the
+      numbers, so colour is never the only signal
+- [x] money: real amounts for payers; an estimate for stuck and gone people only when
+      5+ people have paid (people × share who went on to pay × median first payment)
+- [x] sources: the top 6, Other and None; a source's branch is judged on sign-ups, its
+      node on payments; untracked visits are never judged
+- [x] on the simulator: every stalled person sits on the step they stalled at, every
+      payer hangs off Paid, the founder's team is nowhere, and every count adds up
+
+### M22 · Monitoring: what needs the founder — `[x]`
+
+- [x] moments, computed by the engine on every run and rebuilt whole (migration 0023:
+      `journey_moments`): tracking quiet, card failed, disputed, step doing worse,
+      stuck now, cancelling, source weaker, quiet payers, and cancellations and refunds
+      from the last 7 days
+- [x] people are grouped: one moment per kind and place, pointing at the place on the
+      map where they are listed; `since` and `latest` say when it began and when it
+      last grew
+- [x] ranked tracking first, then how soon (today, this week, when you can), how sure
+      (a billing fact is sure, a pattern is likely), money in the main currency, people
+- [x] money carried as data, real or estimate; headlines have no money, dates or
+      identity, so a free project's moment reads the same as a paid one's
+- [x] on the simulator: ranks run 1..n, every moment points at a real place and its
+      people are the people there, payers who went quiet are a moment with real money,
+      and an event that stops arriving goes straight to the top
+
+### M23 · The map on screen, and one person — `[x]`
+
+- [x] `/projects/<id>/journey`: what needs you (the ranked moments, each with "see them
+      on the map" and how it was worked out), then the map, then step by step
+- [x] the map is a circuit: orthogonal traces, pads at the joins, sources on a bus into
+      the first step, stuck and gone under each step, outcomes off Paid; the layout
+      comes from the engine
+- [x] colour is never alone: good is green with a tick, bad is amber, orange or red with
+      a triangle and its severity number, too few to tell is grey, dashed, with "?";
+      every place and branch has its sentence in a `<title>`, and a table repeats the
+      steps for anyone who cannot read the picture
+- [x] pick a place to list its people (100 at most, most money first), each linking to a
+      person page: where they are, the steps they took, what they paid
+- [x] people come through the same serializer as every other list: a free project shows
+      tags and coarse times; `pnpm screens` scans the map, a place and a person page on a
+      free project for the seeded person and finds nothing, and finds them on paid
+- [x] the project's home is the map once one is drawn; before that, keys and snippet
+- [x] the engine runner moved to `@dripmetric/ingest/journey`, so the web app's bundler
+      no longer traces the whole repository looking for a binary
+
+### M24 · Messages from the map, and a site that says what it does — `[x]`
+
+- [x] the daily message: an email in the evening (18:00–22:59, the project's own time
+      zone) only when something new needs the founder — a moment of "this week" or
+      "today" that was not in the last message, or has new people since. Nothing new,
+      nothing sent, and a quiet check is not recorded, so a card that fails at 19:00 is
+      in that evening's message. Projects with Slack or Discord keep their instant
+      alerts instead (settled decision [5])
+- [x] the weekly message, Monday from 08:00: money, what needs you (top five), each
+      step with its severity in words, "too few to tell" counted, did the last change
+      work, and the Starter payback line on the free plan. Sent every week once a map
+      exists; a quiet week says so in the subject
+- [x] every item links to its place on the map (`?at=<place>#place`); the messages
+      carry headlines and counts only, never a name, email or user id
+- [x] which moments a message told is stored (`report_runs.moment_keys`, migration
+      0024), so tomorrow's message does not repeat today's news
+- [x] the old weekly report and digest builders are gone; both messages are built from
+      the engine's moments and summary (`packages/engine/src/reports/messages.ts`)
+- [x] the site no longer promises a person: no "done-for-you", no monthly report, no
+      "we work with you". It sells the map, the messages, the person view and honest
+      numbers; `pnpm site:check` passes on the built site
+
+### M25 · They collect, we connect — `[x]`
+
+- [x] DataFast, read-only: the founder pastes a website key (`df_` only; an account
+      token is refused), checked with one lookup of a made-up visitor, stored
+      encrypted (migration 0025), never shown back, never logged; 5 tries an hour
+- [x] visitor ids come from the founder's own events (`datafastVisitorId` on Signed Up)
+      and from Stripe Checkout metadata (`datafast_visitor_id`, which DataFast's own
+      Stripe guide already asks for); every 15 minutes the worker asks DataFast about
+      at most 50 new ones, once each, and stores the answer as a raw fact
+- [x] the engine takes a person's source from DataFast first, because it sees the
+      first visit on the marketing site; a visit DataFast saw as direct keeps our own
+      source. On the simulator, 30 people given a DataFast source move to it on the map,
+      and the one DataFast saw as direct does not
+- [x] a refusal (bad key, slow down, offline) stops the run in our words and the next
+      run carries on; erasing a person erases what DataFast said about them
+- [x] "Open them in PostHog": a link template with `{id}` in settings, for any tool
+      that knows people by the founder's user id. It carries the id, so it shows only
+      where names show; `pnpm screens` checks it is absent on free and present on paid
+- [x] Stripe's cancellation reason (`too_expensive`, …) is read and shown on the person
+      and as counts on the cancelled place; the customer's free-text comment is never
+      read, because it can name a person
+
+### M26 · Backups to two databases, in turn — `[x]`
+
+The founder's choice (decisions, 2026-12-11): two Supabase Free projects on separate
+accounts, written by the worker at a fixed interval. The M13 shadow copy is removed.
+
+- [x] every `BACKUP_INTERVAL_HOURS` (default 6) the worker copies the whole primary into
+      the backup database attempted longest ago, A and B in strict turns
+- [x] one consistent read; on the backup database a staging schema swapped in by the
+      same transaction, so a run that dies leaves the previous copy intact (tested with
+      a refused login: the old copy is unchanged and the next run writes B)
+- [x] verified TLS to each backup database (`BACKUP_A_CA_CERT`, `BACKUP_B_CA_CERT`);
+      errors in our own words, never a host, a password or a row
+- [x] a copy over 200 MB is refused before anything is written; one run at a time is
+      enforced by the database; `backup_runs` (migration 0026) logs every run
+- [x] `pnpm backup:now`, `pnpm backup:status` (reads each database's own record of its
+      copy), `pnpm backup:restore --from a|b --yes`, `pnpm backup:local`
+- [x] restore into an empty database: every row, every foreign key checked, id
+      counters moved on, every count compared, then newer migrations (tested)
+- [x] `pnpm check:prod-env` refuses a backup on the primary itself, on this machine,
+      unverified, or A and B being the same database

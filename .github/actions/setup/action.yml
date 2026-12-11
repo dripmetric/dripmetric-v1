@@ -7,6 +7,12 @@ inputs:
   database:
     description: 'Prepare the Postgres service the job declares ("true" or "false").'
     default: 'false'
+  rust:
+    description: 'Install the Rust toolchain the journey engine needs ("true" or "false").'
+    default: 'false'
+  engine:
+    description: 'Also build the journey engine binary in release mode ("true" or "false").'
+    default: 'false'
 
 runs:
   using: composite
@@ -23,6 +29,25 @@ runs:
     - name: Install
       shell: bash
       run: pnpm install --frozen-lockfile
+
+    # The journey engine (M20) is Rust. Stable, with the two components its checks use;
+    # the cache keeps a run from compiling every crate from scratch.
+    - name: Rust toolchain
+      if: inputs.rust == 'true' || inputs.engine == 'true'
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        components: clippy, rustfmt
+
+    - name: Rust cache
+      if: inputs.rust == 'true' || inputs.engine == 'true'
+      uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: engine
+
+    - name: Build the journey engine
+      if: inputs.engine == 'true'
+      shell: bash
+      run: pnpm engine:build
 
     # This database is thrown away when the job ends, so durability buys nothing
     # and costs a WAL flush on every commit. The sim tests commit ~8,900 times

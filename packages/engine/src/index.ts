@@ -304,17 +304,25 @@ export type {
   SlackPayload,
 } from './alerts/payload.js';
 
-export { weeklyReport, paybackLine, REPORT_PARTS, STARTER_PRICE_MINOR } from './reports/weekly.js';
+// --- M24: the daily and weekly messages, from the journey's moments ----------
+export {
+  dailyMessage,
+  weeklyMessage,
+  paybackLine,
+  moneyText,
+  STARTER_PRICE_MINOR,
+  DAILY_MIN_URGENCY,
+  WEEKLY_MOMENTS_SHOWN,
+} from './reports/messages.js';
 export type {
-  ReportPart,
-  ReportPartKey,
-  WeeklyReport,
-  WeeklyReportFacts,
-  WorstStepFact,
-} from './reports/weekly.js';
-
-export { digest, DIGEST_ITEM_LIMIT } from './reports/digest.js';
-export type { Digest, DigestFacts, DigestItem } from './reports/digest.js';
+  DailyInput,
+  Message,
+  MessageMoment,
+  MessageMoney,
+  MessageStep,
+  MessageSummary,
+  WeeklyInput,
+} from './reports/messages.js';
 
 export {
   compareChange,
@@ -392,38 +400,3 @@ export type {
 } from './audit/money.js';
 export { CHECKOUT_CODE, generateBuilderKit, SECRET_KEY_ENV } from './snippets/builder.js';
 export type { BuilderKit, BuilderKitInput } from './snippets/builder.js';
-
-// The fix library (M18).
-export { FIX_LIBRARY, fixFor } from './recommendations/library.js';
-export type { Deliverable, FixTemplate } from './recommendations/library.js';
-export {
-  CAUSE_MEASURE_MAX_DAYS,
-  CAUSE_MEASURE_MIN_PER_WINDOW,
-  CAUSE_MEASURE_WIDENINGS,
-  CAUSE_MEASURE_Z,
-  CAUSE_METRIC,
-  causeMeasureWindows,
-  compareCause,
-} from './recommendations/measure.js';
-export type { CauseComparison, CauseVerdict, CauseWindow } from './recommendations/measure.js';
-
-// The monthly client report (M19).
-export {
-  buildMonthlyReport,
-  LEDGER_CAVEAT,
-  LEDGER_HEADING,
-  LEDGER_WINDOW_DAYS,
-  moneyWords,
-  monthPeriod,
-  previousMonthKey,
-  renderMonthlyReport,
-} from './reports/monthly.js';
-export type {
-  LedgerFact,
-  MonthlyRecommendationFact,
-  MonthlyReport,
-  MonthlyReportFacts,
-  MonthlyReportSection,
-  MonthPeriod,
-  RenderOptions,
-} from './reports/monthly.js';

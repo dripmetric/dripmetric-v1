@@ -3,26 +3,17 @@ import type { ScopedDb, UnscopedDb } from './scope.js';
 import { withoutProject } from './scope.js';
 
 /**
- * Members, invitations and the operator's hours (M17).
+ * Members and invitations.
  *
- * The rule the service runs on: the CLIENT owns a project and the operator is a
- * member. A member can do the work — read everything, connect Stripe, mark changes,
- * write recommendations. Only an owner can decide who is in the room: invite, remove,
- * or hand over ownership. So a client can always remove the operator, and an operator
- * can never remove the client.
+ * A member can do the work: read everything, connect Stripe, mark changes. Only an
+ * owner decides who is in the room: invite, remove, or hand over ownership. So the
+ * person who owns the data can always remove anyone else, and nobody can remove them.
  */
 
 export type ProjectRole = 'owner' | 'member';
 
 /** How long an invitation waits to be accepted. */
 export const INVITE_DAYS = 7;
-
-/**
- * The operator's minutes per client per month before the portfolio warns (founder
- * decision 5, default 3 hours). A warning, never a block: the cap is there to show
- * where the service stops scaling, not to stop a client being helped.
- */
-export const MANAGED_HOURS_CAP_MINUTES = 180;
 
 export class MembershipRefused extends Error {}
 
@@ -72,8 +63,8 @@ export interface Invite {
  * Invites an email address. Owner only.
  *
  * Inviting someone as `owner` means handing the project over: when they accept, every
- * other owner becomes a member. That is the operator's last step in setting up a
- * client.
+ * other owner becomes a member (for example, a founder handing a project to a
+ * cofounder or a buyer).
  */
 export async function createInvite(
   db: ScopedDb,
@@ -143,9 +134,8 @@ export async function pendingInvites(db: ScopedDb, now: Date): Promise<Invite[]>
  * magic link proved.
  *
  * Found in the security review after M19: an invitation used to outlive its sender's
- * authority. An operator who, while still owner during setup, invited a second
- * address of their own as owner could sign in with it after the handover and take the
- * project back from the client. So, each in this one transaction:
+ * authority. A former owner who, before a handover, invited a second address of
+ * their own as owner could sign in with it afterwards and take the project back. So, each in this one transaction:
  *   - an invitation counts only while the person who sent it is still an OWNER;
  *     otherwise it is cancelled, not accepted;
  *   - accepting an owner invitation (a handover) cancels every other open invitation
@@ -301,42 +291,6 @@ export async function removeMember(
      VALUES ($1, $2, 'member.removed', $3, $4)`,
     [db.projectId, actorUserId, targetUserId, now],
   );
-}
-
-// ---------------------------------------------------------------------------
-// The hours log
-// ---------------------------------------------------------------------------
-
-export async function logOperatorTime(
-  db: ScopedDb,
-  userId: string,
-  workedOn: Date,
-  minutes: number,
-  note: string,
-): Promise<void> {
-  if (!Number.isInteger(minutes) || minutes <= 0 || minutes > 600) {
-    throw new MembershipRefused('Minutes must be a whole number between 1 and 600.');
-  }
-  if ((await roleOf(db, userId)) === null) {
-    throw new MembershipRefused('Only someone on this project can log time to it.');
-  }
-  await db.exec(
-    `INSERT INTO operator_time (project_id, user_id, worked_on, minutes, note)
-     VALUES ($1, $2, $3::date, $4, $5)`,
-    [db.projectId, userId, workedOn.toISOString().slice(0, 10), minutes, note.slice(0, 500)],
-  );
-}
-
-/** Minutes logged on this project in the calendar month (UTC) containing `now`. */
-export async function minutesThisMonth(db: ScopedDb, now: Date): Promise<number> {
-  const row = await db.one<{ minutes: string | null }>(
-    `SELECT sum(minutes) AS minutes FROM operator_time
-      WHERE project_id = $1
-        AND worked_on >= date_trunc('month', $2::timestamptz AT TIME ZONE 'UTC')::date
-        AND worked_on <= ($2::timestamptz AT TIME ZONE 'UTC')::date`,
-    [db.projectId, now],
-  );
-  return Number(row.minutes ?? 0);
 }
 
 /** Every live project this person is on, with their role there. */

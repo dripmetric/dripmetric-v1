@@ -18,7 +18,7 @@ export function FinalCta() {
         </h2>
         <p className="lede">
           A free money audit, from your own Stripe and your own events. If there is nothing to find,
-          we will tell you that too.
+          it says that too.
         </p>
         <SignupForm
           source="final"
@@ -29,8 +29,8 @@ export function FinalCta() {
           noteId="waitlist-note"
         >
           <p className="signup__fine" id="waitlist-note">
-            This puts you on the waitlist. We invite founders in small groups and email you to set
-            up your audit.{' '}
+            This puts you on the waitlist. We invite founders in small groups and email you when
+            yours is ready.{' '}
             <Link prefetch={false} href="/privacy">
               Privacy
             </Link>

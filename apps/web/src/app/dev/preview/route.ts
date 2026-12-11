@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withProjectByPublicId } from '@dripmetric/db';
-import { weeklyReportFacts } from '@dripmetric/ingest';
-import {
-  alertContent,
-  toDiscord,
-  toSlack,
-  weeklyReport,
-  type AlertFacts,
-} from '@dripmetric/engine';
+import { buildDailyMessage, buildWeeklyMessage } from '@dripmetric/ingest';
+import { alertContent, toDiscord, toSlack, type AlertFacts } from '@dripmetric/engine';
 import { isProduction, webEnv } from '@/lib/env';
 
 /**
@@ -20,8 +14,9 @@ import { isProduction, webEnv } from '@/lib/env';
  * byte-identical to what would be emailed or posted. A preview rendered by its own
  * template would be a preview of the template.
  *
- *   /dev/preview?project=<publicId>            the weekly report, as HTML
+ *   /dev/preview?project=<publicId>            the weekly message, as HTML
  *   /dev/preview?project=<publicId>&as=text    the same, as the plain-text part
+ *   /dev/preview?project=<publicId>&as=daily   today's message, if there is one
  *   /dev/preview?project=<publicId>&as=slack   the example alert's Slack payload
  *   /dev/preview?project=<publicId>&as=discord the same, as Discord's
  *
@@ -49,15 +44,29 @@ export async function GET(request: Request): Promise<Response> {
     return NextResponse.json(as === 'slack' ? toSlack(content) : toDiscord(content));
   }
 
-  const built = await withProjectByPublicId(publicId, async (db, project) => {
-    const facts = await weeklyReportFacts(db, now, {
-      dashboardUrl: `${webEnv().APP_URL}/projects/${project.publicId}/dashboard`,
+  const daily = as === 'daily';
+  const found = await withProjectByPublicId(publicId, async (db, project) => {
+    const options = {
+      appUrl: webEnv().APP_URL,
       unsubscribeUrl: `${webEnv().APP_URL}/projects/${project.publicId}/reports/unsubscribe?token=preview`,
-    });
-    return weeklyReport(facts);
+    };
+    return {
+      message: daily
+        ? await buildDailyMessage(db, now, options)
+        : await buildWeeklyMessage(db, now, options),
+    };
   });
 
-  if (built === null) return new NextResponse('No such project.', { status: 404 });
+  if (found === null) return new NextResponse('No such project.', { status: 404 });
+  const built = found.message;
+  if (built === null) {
+    return new NextResponse(
+      daily
+        ? 'Nothing new needs this founder today, so no daily message would go out.'
+        : 'This project has no map yet, so there is no weekly message.',
+      { headers: { 'content-type': 'text/plain; charset=utf-8' } },
+    );
+  }
 
   if (as === 'text') {
     return new NextResponse(`Subject: ${built.subject}\n\n${built.text}`, {
@@ -75,10 +84,11 @@ export async function GET(request: Request): Promise<Response> {
   const banner =
     `<div style="max-width:560px;margin:0 auto 12px;padding:10px 14px;border-radius:8px;` +
     `background:#1f2430;color:#fff;font:13px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif">` +
-    `<strong>Preview</strong> — this is the weekly report for <code>${escapeHtml(publicId)}</code>, ` +
-    `built by the same engine the Monday job uses. Nothing was emailed. ` +
+    `<strong>Preview</strong> — this is the ${daily ? 'daily' : 'weekly'} message for <code>${escapeHtml(publicId)}</code>, ` +
+    `built by the same code the job uses. Nothing was emailed. ` +
     `Subject: <em>${escapeHtml(built.subject)}</em>. ` +
     `Also: <a style="color:#9ec1ff" href="?project=${encodeURIComponent(publicId)}&as=text">text</a>, ` +
+    `<a style="color:#9ec1ff" href="?project=${encodeURIComponent(publicId)}&as=daily">daily</a>, ` +
     `<a style="color:#9ec1ff" href="?project=${encodeURIComponent(publicId)}&as=slack">slack</a>, ` +
     `<a style="color:#9ec1ff" href="?project=${encodeURIComponent(publicId)}&as=discord">discord</a>.` +
     `</div>`;
@@ -108,7 +118,7 @@ function exampleAlert(publicId: string): AlertFacts {
     atStakeCurrency: 'usd',
     when: 'this week',
     episode: 2,
-    dashboardUrl: `${webEnv().APP_URL}/projects/${publicId}/dashboard`,
+    dashboardUrl: `${webEnv().APP_URL}/projects/${publicId}/journey`,
   };
 }
 

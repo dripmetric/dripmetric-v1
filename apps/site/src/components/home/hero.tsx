@@ -32,9 +32,9 @@ export function Hero() {
         </p>
         <p className="lede">
           That’s the leak you can name. The rest goes quietly, somewhere between a visitor’s first
-          visit and their renewal. Dripmetric reads your product’s events and your Stripe, finds
-          where buyers and payments slip away, and puts a number on each leak. Then we work on it
-          with you, every month.
+          visit and their renewal. Dripmetric reads your product’s events and your Stripe, draws
+          your journey as one map, marks where buyers and payments slip away, and puts a number on
+          each leak. When something new needs you, it tells you that evening.
         </p>
         <p className="hero__cta" id={HERO_CTA_ID}>
           <a className="btn btn--primary btn--lg" href={`#${WAITLIST_ID}`}>

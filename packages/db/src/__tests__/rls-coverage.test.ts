@@ -51,14 +51,9 @@ describe('row-level security coverage', () => {
                          WHERE a.attrelid = c.oid AND a.attname = 'project_id' AND NOT a.attisdropped)
           ORDER BY c.relname`,
       );
-      // The M14–M19 tables are among them, so the query itself is checked too.
+      // Recent tables are among them, so the query itself is checked too.
       expect(rows.map((r) => r.table)).toEqual(
-        expect.arrayContaining([
-          'recommendations',
-          'monthly_reports',
-          'project_invites',
-          'operator_time',
-        ]),
+        expect.arrayContaining(['project_invites', 'stripe_sync']),
       );
       const uncovered = rows.filter(
         (r) =>

@@ -1,15 +1,13 @@
+import { closePools, pruneSignInRecords, withoutProject } from '@dripmetric/db';
 import {
-  closePools,
-  describeReconciliation,
-  pruneSignInRecords,
-  reconcile,
-  shadowConfigured,
-  shadowStats,
-  withoutProject,
-} from '@dripmetric/db';
-import { loadRootEnv } from '@dripmetric/db/admin';
+  backupCron,
+  backupIntervalHours,
+  backupStatus,
+  configuredBackupTargets,
+  loadRootEnv,
+  runBackup,
+} from '@dripmetric/db/admin';
 import {
-  copyBatchToShadow,
   runRetention,
   runTrackingHealth,
   sweepUnclaimedProjects,
@@ -26,14 +24,14 @@ import {
   runLeakSweep,
   writeLeakSummary,
   createStripeHttp,
-  runMonthlyDraft,
-  runRecommendationMeasure,
   runStripeSync,
+  syncDataFast,
 } from '@dripmetric/ingest';
+import { runJourneyEngine, type JourneyMode } from '@dripmetric/ingest/journey';
 import {
   activeProjects,
   projectsWithFunnels,
-  projectsWithShippedRecommendations,
+  projectsWithDataFast,
   projectsWithStripe,
   withProject,
 } from '@dripmetric/db';
@@ -326,62 +324,55 @@ async function main(): Promise<void> {
   });
 
   /*
-   * The shadow copy (settled decision 1, M13).
+   * Backups to two databases, in turn (settled decision 1, as changed on 2026-12-11).
    *
-   * Dual writes go through the QUEUE, and that is the whole reason a dead shadow
-   * cannot slow ingest: the request path writes to the primary, hands over a list of
-   * message hashes and returns. This is the only thing that ever waits on the copy.
+   * Every BACKUP_INTERVAL_HOURS the whole primary is copied to the backup database
+   * written longest ago. A run that fails is logged in our own words and recorded in
+   * `backup_runs`; the next run goes to the other database, so one failing does not
+   * stop the other being refreshed. Counts only in the log, never a row.
    */
-  if (shadowConfigured()) {
-    await queue.work<{ projectId: number; messageHashes: string[] }>(
-      QUEUES.shadowCopy,
-      async (jobs) => {
-        for (const job of jobs) {
-          const result = await withoutProject(
-            'worker-sweep',
-            (db) =>
-              copyBatchToShadow((sql, params) => db.query<Record<string, unknown>>(sql, params), {
-                projectId: job.data.projectId,
-                messageHashes: job.data.messageHashes,
-              }),
-            { worker: true },
-          );
-          if (result.skippedBecause !== null) {
-            log.warn('shadow copy skipped', {
-              projectId: job.data.projectId,
-              attempted: result.attempted,
-              because: result.skippedBecause,
-            });
-          }
-        }
-      },
-    );
-
-    await queue.work(QUEUES.reconcileShadow, async () => {
-      const result = await reconcile(new Date());
-      const says = describeReconciliation(result);
-      if (result.ran && result.clean) log.info('shadow reconciled', { says });
-      else log.warn('shadow reconciliation', { says, gaps: result.gaps });
+  const backupTargets = configuredBackupTargets();
+  if (Object.keys(backupTargets).length > 0) {
+    const hours = backupIntervalHours();
+    await queue.work(QUEUES.backup, async () => {
+      const now = new Date();
+      const result = await runBackup(now);
+      const target = result.target?.toUpperCase() ?? null;
+      if (result.status === 'ok') {
+        log.info('backup done', {
+          target,
+          tables: result.tables,
+          rows: result.rows,
+          bytes: result.bytes,
+        });
+      } else if (result.status !== 'busy') {
+        log.warn('backup failed', {
+          target,
+          status: result.status,
+          errorKind: result.errorKind,
+          says: result.error,
+        });
+      }
+      const late = (await backupStatus(now, backupTargets, hours)).filter((t) => t.late);
+      if (late.length > 0) {
+        log.warn('backups are late', {
+          targets: late.map((t) => t.target.toUpperCase()),
+          note: 'Run `pnpm backup:status` to see why.',
+        });
+      }
     });
-
-    /*
-     * Daily at 04:23, AFTER retention at 03:17.
-     *
-     * Reconciling before retention has run would compare a primary that has just
-     * deleted old events against a shadow that has not, and report a gap that is
-     * really a delete in flight.
-     */
-    await queue.schedule(QUEUES.reconcileShadow, '23 4 * * *');
-    log.info('shadow copy is on');
+    await queue.schedule(QUEUES.backup, backupCron(hours));
+    log.info('backups are on', {
+      targets: Object.keys(backupTargets).map((t) => t.toUpperCase()),
+      everyHours: hours,
+    });
   } else {
     /*
-     * Said out loud, once, at startup.
-     *
-     * Settled decision 1 gates real founder data on the shadow copy OR Supabase Pro
-     * backups. A worker running without either should not be quiet about it.
+     * Said out loud, once, at startup: settled decision 1 keeps real founder data out
+     * until backups exist, and a worker running without them should not be quiet.
      */
-    log.warn('no shadow copy configured', {
-      note: 'Settled decision 1: no real founder data until the shadow copy or Supabase Pro backups exist.',
+    log.warn('no backup databases set', {
+      note: 'Settled decision 1: no real founder data until backups exist. Set BACKUP_A_DATABASE_URL and BACKUP_B_DATABASE_URL (docs/setup.md).',
     });
   }
 
@@ -461,43 +452,68 @@ async function main(): Promise<void> {
   await queue.schedule(QUEUES.stripeSyncFanOut, '3-58/5 * * * *');
 
   /*
-   * Recommendations and proof (M18).
-   *
-   * Nightly, after the daily summaries: a before-and-after is judged in days, so
-   * checking more often would ask the same question of the same data. Measuring
-   * freezes the result, so a second pass finds nothing to do.
+   * DataFast, read-only (M25): "they collect, we connect". Every fifteen minutes, find
+   * visitor ids in new events and ask DataFast where the oldest few first came from.
+   * The journey engine's next run puts the answer on the map. No test base here: the
+   * client refuses any host but DataFast, and nothing points it elsewhere.
    */
-  await queue.work(QUEUES.recommendationMeasure, async () => {
-    const now = new Date();
-    for (const projectId of await projectsWithShippedRecommendations()) {
-      const result = await runRecommendationMeasure(projectId, now);
-      if (result.measured > 0) log.info('recommendations measured', { projectId, ...result });
+  await queue.work(QUEUES.dataFastFanOut, async () => {
+    for (const projectId of await projectsWithDataFast()) {
+      await queue.send(
+        QUEUES.dataFastSync,
+        { projectId },
+        { singletonKey: `datafast:${projectId}` },
+      );
     }
   });
-  await queue.schedule(QUEUES.recommendationMeasure, '37 2 * * *');
+  await queue.work<{ projectId: number }>(QUEUES.dataFastSync, async (jobs) => {
+    for (const job of jobs) {
+      const result = await syncDataFast(job.data.projectId, new Date());
+      // Counts and the error KIND only: never the key, never a visitor id, never DataFast's words.
+      const fields = {
+        projectId: job.data.projectId,
+        ran: result.ran,
+        found: result.found,
+        asked: result.asked,
+        known: result.known,
+      };
+      if (result.errorKind === null) log.info('datafast sync', fields);
+      else log.warn('datafast sync stopped', { ...fields, errorKind: result.errorKind });
+    }
+  });
+  await queue.schedule(QUEUES.dataFastFanOut, '1-59/15 * * * *');
 
   /*
-   * The monthly client report (M19).
-   *
-   * Daily, fanning out, and each project decides: is last month (where the client
-   * is) over, is it on the managed plan, has it been drafted? Only a DRAFT is made
-   * here. Sending is the operator's, after review — the job never emails a client.
+   * The journey engine (M20, Rust). Incremental every five minutes, one minute after
+   * the Stripe read so new payments are folded in the same cycle; a full rebuild
+   * nightly, and after every recompute (a remapped event name can change any fold).
+   * The engine serialises runs per project itself, with an advisory lock.
    */
-  await queue.work<{ projectId: number }>(QUEUES.monthlyDraft, async (jobs) => {
+  await queue.work(QUEUES.journeyFanOut, () => journeyFanOut(queue, 'incremental'));
+  await queue.work(QUEUES.journeyRebuildFanOut, () => journeyFanOut(queue, 'full'));
+  await queue.work<{ projectId: number; mode: JourneyMode }>(QUEUES.journeyFor, async (jobs) => {
     for (const job of jobs) {
-      const result = await runMonthlyDraft(job.data.projectId, new Date());
-      if (result.drafted) {
-        log.info('monthly report drafted', {
+      try {
+        const result = await runJourneyEngine({
           projectId: job.data.projectId,
-          periodKey: result.periodKey,
+          mode: job.data.mode,
+          now: new Date(),
         });
+        log.info('journey', {
+          projectId: result.project,
+          mode: result.mode,
+          people: result.people,
+          refolded: result.refolded,
+          durationMs: result.durationMs,
+        });
+      } catch (error) {
+        // The engine's own message: it never contains a connection string or a key.
+        log.warn('journey failed', { projectId: job.data.projectId, err: String(error) });
       }
     }
   });
-  await queue.work(QUEUES.monthlyDraftFanOut, () =>
-    fanOutAll(queue, QUEUES.monthlyDraft, 'monthly'),
-  );
-  await queue.schedule(QUEUES.monthlyDraftFanOut, '53 1 * * *');
+  await queue.schedule(QUEUES.journeyFanOut, '4-59/5 * * * *');
+  await queue.schedule(QUEUES.journeyRebuildFanOut, '37 2 * * *');
 
   const health = setInterval(() => {
     void reportHealth(queue);
@@ -535,6 +551,17 @@ async function fanOutAll(queue: Queue, target: string, label: string): Promise<v
   log.debug('sweep', { pass: label, projects: projects.length });
 }
 
+/** One journey run per live project, in the given mode. */
+async function journeyFanOut(queue: Queue, mode: JourneyMode): Promise<void> {
+  for (const projectId of await activeProjects()) {
+    await queue.send(
+      QUEUES.journeyFor,
+      { projectId, mode },
+      { singletonKey: `journey:${mode}:${projectId}` },
+    );
+  }
+}
+
 /** Sends one job per project that has a funnel to aggregate. */
 async function fanOut(queue: Queue, target: string, label: string): Promise<void> {
   const projects = await projectsWithFunnels();
@@ -561,6 +588,12 @@ async function runRecompute(queue: Queue, projectId: number): Promise<void> {
     if (progress === null) return; // nothing queued any more
     if (progress.done) {
       log.info('recompute done', { projectId, runId: progress.runId, events: progress.eventsSeen });
+      // Mappings may have changed what counts as a payment: rebuild the journey.
+      await queue.send(
+        QUEUES.journeyFor,
+        { projectId, mode: 'full' },
+        { singletonKey: `journey:full:${projectId}` },
+      );
       return;
     }
   }
@@ -576,22 +609,6 @@ async function reportHealth(queue: Queue): Promise<void> {
     const health = await queue.health();
     const busy = health.queues.filter((q) => q.pending > 0);
     if (busy.length > 0) log.info('queue health', { queues: busy });
-
-    // The shadow's own health, beside the queue's (M13: "shadow reads that log
-    // differences and latency").
-    if (shadowConfigured()) {
-      const shadow = shadowStats();
-      if (shadow.failed > 0 || shadow.timedOut > 0) {
-        log.warn('shadow health', {
-          attempted: shadow.attempted,
-          succeeded: shadow.succeeded,
-          failed: shadow.failed,
-          timedOut: shadow.timedOut,
-          lastError: shadow.lastError,
-          lastLatencyMs: shadow.lastLatencyMs,
-        });
-      }
-    }
   } catch (error) {
     log.error('queue health failed', { err: String(error) });
   }

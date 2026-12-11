@@ -623,7 +623,7 @@ Stripe history; it is gated on having data from that month.
       month most payment fixes would never have been judged), and the audit counts an
       unpaid trial as money only when the product was used
 
-## M20–M25 · The journey: one picture, no person in the loop — `[~]` in progress
+## M20–M26 · The journey: one picture, no person in the loop — `[x]`
 
 Started 10 December 2026, after the founder settled the concept: a left-to-right,
 circuit-style map of each product's real steps with stuck people marked on it, a
@@ -754,6 +754,27 @@ Before M20 the operator layer was removed (decisions, 2026-12-10): 62 files, 762
 - [x] Stripe's cancellation reason (`too_expensive`, …) is read and shown on the person
       and as counts on the cancelled place; the customer's free-text comment is never
       read, because it can name a person
+
+### M26 · Backups to two databases, in turn — `[x]`
+
+The founder's choice (decisions, 2026-12-11): two Supabase Free projects on separate
+accounts, written by the worker at a fixed interval. The M13 shadow copy is removed.
+
+- [x] every `BACKUP_INTERVAL_HOURS` (default 6) the worker copies the whole primary into
+      the backup database attempted longest ago, A and B in strict turns
+- [x] one consistent read; on the backup database a staging schema swapped in by the
+      same transaction, so a run that dies leaves the previous copy intact (tested with
+      a refused login: the old copy is unchanged and the next run writes B)
+- [x] verified TLS to each backup database (`BACKUP_A_CA_CERT`, `BACKUP_B_CA_CERT`);
+      errors in our own words, never a host, a password or a row
+- [x] a copy over 200 MB is refused before anything is written; one run at a time is
+      enforced by the database; `backup_runs` (migration 0026) logs every run
+- [x] `pnpm backup:now`, `pnpm backup:status` (reads each database's own record of its
+      copy), `pnpm backup:restore --from a|b --yes`, `pnpm backup:local`
+- [x] restore into an empty database: every row, every foreign key checked, id
+      counters moved on, every count compared, then newer migrations (tested)
+- [x] `pnpm check:prod-env` refuses a backup on the primary itself, on this machine,
+      unverified, or A and B being the same database
 
 ## Planned · M14–M19 — see `docs/build-plan.md`
 

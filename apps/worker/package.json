@@ -8,8 +8,7 @@
     "dev": "tsx watch src/main.ts",
     "start": "node dist/main.js",
     "build": "tsc -b",
-    "clean": "rm -rf dist *.tsbuildinfo",
-    "reconcile": "tsx src/cli/reconcile.ts"
+    "clean": "rm -rf dist *.tsbuildinfo"
   },
   "dependencies": {
     "@dripmetric/catalog": "workspace:*",

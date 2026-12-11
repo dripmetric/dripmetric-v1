@@ -25,7 +25,7 @@
     "clean": "rm -rf dist *.tsbuildinfo",
     "migrate": "tsx src/cli/migrate.ts",
     "reset": "tsx src/cli/migrate.ts --reset",
-    "migrate:shadow": "tsx src/cli/migrate.ts --shadow",
+    "backup": "tsx src/cli/backup.ts",
     "waitlist": "tsx src/cli/waitlist.ts",
     "prod-env": "tsx src/cli/prod-env.ts",
     "project-plan": "tsx src/cli/plan.ts"

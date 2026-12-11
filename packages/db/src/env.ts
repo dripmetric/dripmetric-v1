@@ -12,14 +12,18 @@ const EnvSchema = z.object({
    *  support (brief section 12). Falls back to DATABASE_URL in dev. */
   WORKER_DATABASE_URL: z.string().optional(),
   /*
-   * The shadow copy (settled decision 1, M13).
-   *
-   * Absent means no shadow, and that is a supported state rather than an error: the
-   * shadow is a safety net being built towards, not a dependency. Everything that
-   * touches it checks for it first, and `BACKUPS_CONFIRMED` is the other half of the
-   * gate on real founder data.
+   * The two backup databases (settled decision 1, as changed on 2026-12-11): two
+   * Supabase Free projects, written in turn by the worker (backup.ts). Absent means no
+   * backups, which is allowed in development and refused for real founder data by
+   * `BACKUPS_CONFIRMED`. Each takes its own CA certificate, and falls back to
+   * DATABASE_CA_CERT when both live on Supabase and share one.
    */
-  SHADOW_DATABASE_URL: z.string().optional(),
+  BACKUP_A_DATABASE_URL: z.string().optional(),
+  BACKUP_B_DATABASE_URL: z.string().optional(),
+  BACKUP_A_CA_CERT: z.string().optional(),
+  BACKUP_B_CA_CERT: z.string().optional(),
+  /** Hours between backups; each run writes the next database in turn (backup.ts). */
+  BACKUP_INTERVAL_HOURS: z.string().optional(),
   /** The database server's CA certificate, PEM text or a file path (tls.ts). Supabase
    *  signs with its own CA, so without this a verified TLS connection is impossible. */
   DATABASE_CA_CERT: z.string().optional(),
@@ -27,8 +31,8 @@ const EnvSchema = z.object({
    *  The first encrypts; all of them decrypt, so a key rotates without a backfill. */
   ENCRYPTION_KEYS: z.string().min(1),
   LOG_LEVEL: z.string().default('info'),
-  /** M13 guard: in production, live projects need the founder's confirmation that
-   *  backups exist (settled decision 1). */
+  /** In production, live projects need the founder's statement that backups exist
+   *  and have been checked (settled decision 1; `pnpm backup:status`). */
   BACKUPS_CONFIRMED: z.string().optional(),
 });
 

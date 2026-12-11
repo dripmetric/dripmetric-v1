@@ -58,9 +58,9 @@ export function isProduction(): boolean {
 }
 
 /**
- * Settled decision 1: Supabase Free has no backups, so no real founder data until the
- * shadow copy or Supabase Pro backups exist. In production, creating a live project
- * needs the founder's explicit confirmation.
+ * Settled decision 1: Supabase Free has no backups of its own, so no real founder data
+ * until ours exist (two backup databases written in turn, `pnpm backup:status`). In
+ * production, creating a live project needs the founder's explicit confirmation.
  */
 export function liveProjectsAllowed(): boolean {
   return !isProduction() || webEnv().BACKUPS_CONFIRMED === 'true';

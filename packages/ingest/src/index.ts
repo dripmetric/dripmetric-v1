@@ -164,9 +164,6 @@ export {
 } from './adapters/signatures.js';
 export type { SignatureAlgorithm, SignatureCheck } from './adapters/signatures.js';
 
-export { copyBatchToShadow } from './shadow-writes.js';
-export type { ShadowWriteBatch, ShadowWriteResult } from './shadow-writes.js';
-
 // Stripe, read-only (M15).
 export {
   createStripeHttp,

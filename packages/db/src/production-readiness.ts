@@ -11,6 +11,7 @@
  * Pure: it takes the environment as an argument, so the rules are tested without
  * touching process.env (CLAUDE.md rule 9 in spirit: no hidden inputs).
  */
+import { BACKUP_INTERVAL_HOURS_ALLOWED } from './backup.js';
 
 export interface ReadinessReport {
   /** True when there are no problems. Warnings do not block. */
@@ -35,7 +36,7 @@ const MIN_AUTH_SECRET_LENGTH = 32;
 /** The only host a client's Stripe key may ever be sent to (M15). */
 export const STRIPE_PRODUCTION_API_BASE = 'https://api.stripe.com';
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', 'postgres', 'postgres-shadow']);
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', 'postgres']);
 
 function hostOf(url: string): string | null {
   try {
@@ -51,6 +52,30 @@ function portOf(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Same host, database and project. Supabase's pooler serves many projects from one
+ *  host and tells them apart by the user name (`postgres.<project ref>`), and serves
+ *  one database on two ports (5432 session, 6543 transaction), so the port is ignored. */
+function sameDatabase(a: string, b: string): boolean {
+  try {
+    const x = new URL(a);
+    const y = new URL(b);
+    return (
+      x.hostname === y.hostname &&
+      x.pathname === y.pathname &&
+      projectRef(x.username) === projectRef(y.username)
+    );
+  } catch {
+    return a === b;
+  }
+}
+
+/** `postgres.abcd` → `abcd`; a user name without a dot names no project. */
+function projectRef(user: string): string {
+  const name = decodeURIComponent(user);
+  const dot = name.lastIndexOf('.');
+  return dot >= 0 ? name.slice(dot + 1) : '';
 }
 
 function isLocal(url: string | undefined): boolean {
@@ -151,10 +176,59 @@ export function checkProductionEnv(env: Env): ReadinessReport {
     }
   }
 
-  // --- Backups (settled decision 1) -----------------------------------------------
+  // --- Backups (settled decision 1, as changed on 2026-12-11) -----------------------
+  const backups: string[] = [];
+  for (const target of ['A', 'B'] as const) {
+    const url = env[`BACKUP_${target}_DATABASE_URL`];
+    if (!present(url)) continue;
+    backups.push(target);
+    if (isLocal(url)) {
+      problems.push(
+        `BACKUP_${target}_DATABASE_URL points at a local database (${hostOf(url) ?? ''}).`,
+      );
+    } else if (
+      !present(env[`BACKUP_${target}_CA_CERT`]) &&
+      !present(env['DATABASE_CA_CERT']) &&
+      !/[?&]sslmode=verify-full/.test(url)
+    ) {
+      problems.push(
+        `BACKUP_${target}_CA_CERT is not set: the copy would travel unverified, or be refused (packages/db/src/tls.ts). Download it from that project's Database Settings → SSL Configuration.`,
+      );
+    }
+    if (present(databaseUrl) && sameDatabase(url, databaseUrl)) {
+      problems.push(
+        `BACKUP_${target}_DATABASE_URL is the primary database itself. A backup has to live somewhere else.`,
+      );
+    }
+  }
+  const backupA = env['BACKUP_A_DATABASE_URL'];
+  const backupB = env['BACKUP_B_DATABASE_URL'];
+  if (present(backupA) && present(backupB) && sameDatabase(backupA, backupB)) {
+    problems.push(
+      'BACKUP_A_DATABASE_URL and BACKUP_B_DATABASE_URL are the same database: two names for one copy.',
+    );
+  }
+  const interval = env['BACKUP_INTERVAL_HOURS'];
+  if (
+    present(interval) &&
+    !BACKUP_INTERVAL_HOURS_ALLOWED.some((h) => String(h) === interval.trim())
+  ) {
+    problems.push(
+      `BACKUP_INTERVAL_HOURS must be one of ${BACKUP_INTERVAL_HOURS_ALLOWED.join(', ')}.`,
+    );
+  }
+  if (backups.length === 1) {
+    warnings.push(
+      'Only one backup database is set. With two, one always holds a complete copy while the other is being written.',
+    );
+  }
   if (env['BACKUPS_CONFIRMED'] !== 'true') {
     warnings.push(
-      'BACKUPS_CONFIRMED is not "true": only test projects can be created. Set it once Supabase Pro backups or the shadow copy exist.',
+      'BACKUPS_CONFIRMED is not "true": only test projects can be created. Set it once `pnpm backup:status` shows a complete copy on both backup databases.',
+    );
+  } else if (backups.length === 0) {
+    warnings.push(
+      'BACKUPS_CONFIRMED is "true" but no backup database is set. That is only right if the primary has backups of its own (a paid Supabase plan).',
     );
   }
 

@@ -2787,3 +2787,23 @@ for where the product is now rather than "revenue leaks".
   pay", and leads the guides hub; the trial guide says "where trials stall". Stale lines
   fixed: `/buying-intent` no longer says the Monday message lists likely buyers (it lists
   the week's moments), and `/compare` no longer says Dripmetric "works on it with you".
+
+**The sample map, redrawn (same day).** The founder found the map cheap: a coloured
+pill, a legend, a pink message box and a red badge all competing. It is now drawn the way
+the founder briefed the product's own map, as a circuit: one trace left to right that
+narrows as people drop, a pad at each step, a short exit under each, and the one step
+that is worse than usual routed out in red to a single line of what it costs. No legend,
+no message box, no "too few to tell" step on the sample; "Sample data" in the corner
+labels it (CLAUDE.md rule 7). Words are HTML rather than SVG text so they stay readable;
+on a narrow screen the same steps run top to bottom. It stays in the hero because the
+product is the map and it shows "where your signups drop" faster than words; removing it
+is one line in `hero.tsx` if the founder prefers a text-only first screen.
+
+**Then off the card, and quieter (same day).** The founder wanted it part of the page,
+not an add-on, with grey lines and calmer colour only on the steps. The white panel,
+border and shadow are gone; the map sits on the page's own paper. Every line is warm
+grey (`--trace`, `--trace-2`; decorative, the numbers carry the meaning). Only the pads
+carry colour: sage `--sage` #5f8a72 for a step that is fine, clay `--clay` #bb6249 for the
+one worse than usual, both 3:1 and up as UI colours; clay text `--clay-text` #a24e37 (5.5:1)
+for that step's words. The note is plain text, no box. `--ok` moves from #0f7a55 to a
+deeper sage #4f7a63 (4.7:1) so the checks and arrows elsewhere match the map.

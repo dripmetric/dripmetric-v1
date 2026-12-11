@@ -20,7 +20,7 @@ Dripmetric joins your product events and Stripe into one map of where people sto
 
 Status: before launch. Founders are invited in small groups. [Join the waitlist](https://dripmetric.com/#waitlist).
 
-A simulated journey map sits beside it, labelled as one: Visited 1,240 · Signed up 212 · Activated 96 · Checkout 31, worse than usual, 8 stuck, $472 at stake · Paid 14, too few to tell. Yours uses your own steps and your own numbers.
+A sample journey map sits beside it, labelled as sample data: Visited 1,240 · Signed up 212 · Activated 96 · Checkout 31, worse than usual, 8 stuck, $472 at stake · Paid 14. The numbers are simulated; yours uses your own steps and your own numbers.
 
 ## Industry research, not our data
 

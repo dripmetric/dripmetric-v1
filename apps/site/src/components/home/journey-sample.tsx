@@ -1,51 +1,53 @@
-import { MAP_NEWS, MAP_SAMPLE, type StepState } from '@/content/site';
+import type { CSSProperties } from 'react';
+import { MAP_ALERT, MAP_SAMPLE } from '@/content/site';
 
-const STATE_WORDS: Record<StepState, string> = {
-  fine: 'fine',
-  worse: 'worse than usual',
-  few: 'too few to tell',
-};
+const MOST = Math.max(...MAP_SAMPLE.map((step) => step.people));
+
+/** The trace into a step, in pixels: wide where many people pass, thin where few do. */
+function traceWidth(people: number): string {
+  return `${(2 + 6 * (people / MOST) ** 0.4).toFixed(1)}px`;
+}
 
 /**
- * A SIMULATED journey map, labelled in its corner and its caption (CLAUDE.md rule 7).
- * The steps run left to right like the product's own map (M23), or top to bottom when
- * the box is narrow. Each step carries its state in words for screen readers and as a
- * shape, not only a colour, so the map still reads in greyscale. Under it, the one line
- * of news the daily message would send about it (M24).
+ * A SIMULATED journey map, labelled "Sample data" in its corner and in its caption
+ * (CLAUDE.md rule 7). Drawn like the board the product's map is (the founder's brief:
+ * left to right, a circuit, good and bad in their own colours): one trace that narrows
+ * as people drop, a pad at each step, a short exit under each, and the one step that is
+ * worse than usual routed out in red to what it costs. On a narrow screen the same steps
+ * run top to bottom. The words are HTML, not SVG text, so they stay sharp and readable on
+ * a phone; the drawing is CSS and decorative.
  */
 export function JourneySample() {
   return (
-    <figure className="journey" aria-labelledby="journey-caption">
-      <div className="journey__head">
-        <p className="journey__title">Your journey · last 30 days</p>
-        <p className="journey__sim">Simulated</p>
+    <figure className="board" aria-labelledby="board-caption">
+      <div className="board__head">
+        <p className="board__title">
+          Your journey <span>· last 30 days</span>
+        </p>
+        <p className="board__tag">Sample data</p>
       </div>
-      <ol className="journey__steps">
+      <ol className="board__steps">
         {MAP_SAMPLE.map((step) => (
-          <li className="journey__step" data-state={step.state} key={step.label}>
-            <span className="journey__node" aria-hidden="true" />
-            <span className="journey__label">{step.label}</span>
-            <span className="journey__people num">{step.people}</span>
-            <span className="visually-hidden">, {STATE_WORDS[step.state]}</span>
-            {step.stuck ? (
-              <span className="journey__stuck num">
-                <span>{step.stuck.people}</span> <span>{step.stuck.money}</span>
+          <li
+            className="board__step"
+            data-state={step.state}
+            key={step.label}
+            style={{ '--w': traceWidth(step.people) } as CSSProperties}
+          >
+            <span className="board__label">{step.label}</span>
+            <span className="board__count num">{step.people.toLocaleString('en-US')}</span>
+            <span className="board__pad" aria-hidden="true" />
+            {step.state === 'worse' ? (
+              <span className="board__alert">
+                <strong>{MAP_ALERT.title}</strong>
+                <span className="num">{MAP_ALERT.detail}</span>
               </span>
             ) : null}
           </li>
         ))}
       </ol>
-      <p className="journey__news">
-        <span className="journey__dot" aria-hidden="true" />
-        {MAP_NEWS}
-      </p>
-      <ul className="journey__legend" aria-hidden="true">
-        <li data-state="fine">Fine</li>
-        <li data-state="worse">Worse than usual</li>
-        <li data-state="few">Too few to tell</li>
-      </ul>
-      <figcaption id="journey-caption" className="visually-hidden">
-        A simulated journey map. Yours uses your own steps and your own numbers.
+      <figcaption id="board-caption" className="visually-hidden">
+        A sample journey map with simulated numbers. Yours uses your own steps and your own numbers.
       </figcaption>
     </figure>
   );

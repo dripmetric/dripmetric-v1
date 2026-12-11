@@ -222,36 +222,33 @@ export const CONTRASTS: Contrast[] = [
  */
 export const WORKS_WITH = ['Stripe', 'PostHog'] as const;
 
-export type StepState = 'fine' | 'worse' | 'few';
+export type StepState = 'fine' | 'worse';
 
 export interface MapStep {
   label: string;
-  people: string;
+  /** People who reached the step. The trace into it is drawn wider the more there are. */
+  people: number;
   state: StepState;
-  /** The stuck people and the money at stake, on the step that is worse than usual. */
-  stuck?: { people: string; money: string };
 }
 
 /**
- * A SIMULATED journey map, shown labelled as one (CLAUDE.md rule 7). The three states
- * are the map's own (M21, M23); the steps are catalog events in plain words; the numbers
- * are made up and consistent (each step no larger than the one before it).
+ * A SIMULATED journey map, shown labelled as one (CLAUDE.md rule 7). The states are the
+ * map's own (M21, M23); the steps are catalog events in plain words; the numbers are made
+ * up and consistent (each step no larger than the one before it).
  */
 export const MAP_SAMPLE: MapStep[] = [
-  { label: 'Visited', people: '1,240', state: 'fine' },
-  { label: 'Signed up', people: '212', state: 'fine' },
-  { label: 'Activated', people: '96', state: 'fine' },
-  {
-    label: 'Checkout',
-    people: '31',
-    state: 'worse',
-    stuck: { people: '8 stuck', money: '$472' },
-  },
-  { label: 'Paid', people: '14', state: 'few' },
+  { label: 'Visited', people: 1240, state: 'fine' },
+  { label: 'Signed up', people: 212, state: 'fine' },
+  { label: 'Activated', people: 96, state: 'fine' },
+  { label: 'Checkout', people: 31, state: 'worse' },
+  { label: 'Paid', people: 14, state: 'fine' },
 ];
 
-/** The sample map's one line of news, in the daily message's own shape (M24). */
-export const MAP_NEWS = 'Checkout is worse than usual: 8 stuck, $472 at stake.';
+/**
+ * What the map says about the step that is worse than usual: the state (M21) and the
+ * people stuck there now with what they are worth (M22, stuck-now), as on the product's map.
+ */
+export const MAP_ALERT = { title: 'Worse than usual', detail: '8 stuck · $472 at stake' };
 
 export interface Step {
   id: string;

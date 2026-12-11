@@ -33,13 +33,21 @@
   --focus: #0f7a55;
 
   /* What the map means: green is fine, red is a drop, grey is too few to tell */
-  --ok: #0f7a55;
+  --ok: #4f7a63;
   --leak: #d92d20;
   --leak-text: #b42318;
   --leak-soft: #fbe3df;
   --leak-tint: #fdf3f0;
   --warn: #b54708;
   --few: #8a9096;
+
+  /* The sample map: warm grey lines, colour only on the steps. Sage and clay are UI
+     colours (3:1 and up on --bg); --clay-text is the clay that reads as text. */
+  --trace: #d4cec3;
+  --trace-2: #e2ddd4;
+  --sage: #5f8a72;
+  --clay: #bb6249;
+  --clay-text: #a24e37;
 
   --mark-bg: #121417;
   --mark-bar: #fbfaf7;
@@ -391,7 +399,7 @@ code,
   z-index: -1;
   background-image: radial-gradient(
     circle at 1px 1px,
-    color-mix(in srgb, var(--text) 14%, transparent) 1px,
+    color-mix(in srgb, var(--text) 10%, transparent) 1px,
     transparent 0
   );
   background-size: 22px 22px;
@@ -833,199 +841,236 @@ code,
   color: var(--text);
 }
 
-/* ---------- The simulated map ---------- */
-/* A window onto the product: left to right when there is room, top to bottom when not. */
-.journey {
+/* ---------- The sample map ---------- */
+/* Drawn on the page itself, like the board the product's map is: one grey trace left
+   to right that narrows as people drop, a coloured pad at each step, a short grey exit
+   under each. The step that is worse than usual is the only clay pad, and its exit runs
+   on to what it costs. Fixed vertical rhythm, so trace, pads and exits line up at any
+   width:  label 16 · count 30 · gap 12 · pad 14 (centre at 66) · exit 24 */
+.board {
   container-type: inline-size;
-  padding: clamp(16px, 0.75rem + 1vw, 24px);
-  border: 1px solid var(--border);
-  border-radius: var(--r-l);
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
 }
-.journey__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 22px;
-}
-.journey__title {
-  font-size: var(--fs-small);
-  font-weight: 560;
-  color: var(--text);
-}
-.journey__sim {
-  padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--warn);
-}
-.journey__steps {
-  display: grid;
-}
-.journey__step {
-  --edge: var(--ok);
-  position: relative;
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
-  column-gap: 12px;
-  align-items: center;
-  padding-block: 7px;
-  font-size: var(--fs-small);
-}
-.journey__step[data-state='worse'] {
-  --edge: var(--leak);
-}
-.journey__step[data-state='few'] {
-  --edge: var(--few);
-}
-/* The trace into each step takes that step's state. */
-.journey__step + .journey__step::before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  bottom: 50%;
-  width: 2px;
-  height: 100%;
-  background: var(--edge);
-}
-.journey__step[data-state='few']::before {
-  background: repeating-linear-gradient(to bottom, var(--few) 0 4px, transparent 4px 7px);
-}
-.journey__node {
-  position: relative;
-  z-index: 1;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--edge);
-  box-shadow: 0 0 0 3px var(--surface);
-}
-.journey__step[data-state='worse'] .journey__node {
-  box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 7px var(--leak-soft);
-}
-.journey__step[data-state='few'] .journey__node {
-  border: 2px dashed var(--few);
-  background: var(--surface);
-}
-.journey__label {
-  font-weight: 520;
-}
-.journey__people {
-  color: var(--text-3);
-}
-.journey__stuck {
-  grid-column: 2 / -1;
-  justify-self: start;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--leak-soft);
-  color: var(--leak-text);
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  line-height: 1.35;
-}
-.journey__stuck > span {
-  white-space: nowrap;
-}
-.journey__stuck > span + span::before {
-  content: '· ' / '';
-}
-@container (min-width: 360px) {
-  .journey__steps {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .journey__step {
-    grid-template-columns: none;
-    justify-items: center;
-    align-content: start;
-    row-gap: 3px;
-    padding-block: 0;
-    text-align: center;
-  }
-  .journey__step + .journey__step::before {
-    left: auto;
-    right: 50%;
-    top: 6px;
-    bottom: auto;
-    width: 100%;
-    height: 2px;
-  }
-  .journey__step[data-state='few']::before {
-    background: repeating-linear-gradient(to right, var(--few) 0 4px, transparent 4px 7px);
-  }
-  .journey__node {
-    margin-bottom: 8px;
-  }
-  .journey__stuck {
-    grid-column: auto;
-    justify-self: center;
-    margin-top: 6px;
-    padding-inline: 6px;
-  }
-  .journey__stuck > span {
-    display: block;
-  }
-  .journey__stuck > span + span::before {
-    content: none;
-  }
-}
-/* The line the daily message would send about this map. */
-.journey__news {
+.board__head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-top: 22px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--leak-tint);
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.board__title {
   font-size: var(--fs-small);
-  line-height: 1.45;
-  color: var(--text);
+  font-weight: 500;
+  color: var(--text-2);
 }
-.journey__dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--leak);
-  transform: translateY(-1px);
-}
-.journey__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 14px;
-  font-size: var(--fs-micro);
+.board__title span {
+  white-space: nowrap;
   color: var(--text-3);
 }
-.journey__legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.board__tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-3);
 }
-.journey__legend li::before {
+/* Room under the steps for the note that hangs from the worse step. */
+.board__steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 28px;
+  padding-bottom: 52px;
+}
+.board__step {
+  --pad: var(--sage);
+  position: relative;
+  display: grid;
+  grid-template-rows: 16px 30px;
+  justify-items: center;
+  height: 98px;
+  text-align: center;
+}
+.board__step[data-state='worse'] {
+  --pad: var(--clay);
+}
+.board__label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-3);
+}
+.board__count {
+  font-size: clamp(1.0625rem, 0.6rem + 3.6cqi, 1.5rem);
+  font-weight: 450;
+  line-height: 30px;
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+.board__step[data-state='worse'] .board__label,
+.board__step[data-state='worse'] .board__count {
+  color: var(--clay-text);
+}
+/* The trace into each step, as wide as the people who reach it. */
+.board__step::before {
   content: '';
-  width: 8px;
-  height: 8px;
+  position: absolute;
+  top: 66px;
+  right: 50%;
+  width: 100%;
+  height: var(--w);
+  border-radius: 99px;
+  background: var(--trace);
+  transform: translateY(-50%);
+}
+/* Traffic comes in from the edge of the page. */
+.board__step:first-child::before {
+  width: calc(50% + 28px);
+  background: linear-gradient(to right, transparent, var(--trace) 70%);
+}
+.board__pad {
+  position: absolute;
+  z-index: 1;
+  top: 59px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
   border-radius: 50%;
-  background: var(--ok);
+  background: radial-gradient(circle, var(--bg) 0 2px, transparent 2.4px), var(--pad);
+  box-shadow: 0 0 0 3px var(--bg);
 }
-.journey__legend li[data-state='worse']::before {
-  background: var(--leak);
+.board__step[data-state='worse'] .board__pad {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 7px color-mix(in srgb, var(--clay) 16%, var(--bg));
 }
-.journey__legend li[data-state='few']::before {
-  border: 1.5px dashed var(--few);
-  background: transparent;
+/* The exit under each step: a short trace ending in a via. The last step has none. */
+.board__step::after {
+  content: '';
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  width: 10px;
+  height: 22px;
+  margin-left: -5px;
+  background:
+    linear-gradient(var(--trace-2), var(--trace-2)) 50% 0 / 1.5px 14px no-repeat,
+    radial-gradient(
+      circle at 50% 17.5px,
+      transparent 0 2.2px,
+      var(--trace) 2.4px 3.6px,
+      transparent 3.8px
+    );
+}
+.board__step:last-child::after {
+  content: none;
+}
+/* The worse step's exit runs on to what it costs. */
+.board__step[data-state='worse']::after {
+  width: 1.5px;
+  height: auto;
+  bottom: -4px;
+  margin-left: -0.75px;
+  background: var(--trace);
+}
+.board__alert {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.board__alert strong {
+  font-weight: 560;
+  color: var(--clay-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board__step[data-state='worse'] .board__pad::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border: 1.5px solid var(--clay);
+    border-radius: 50%;
+    opacity: 0;
+    animation: board-ping 3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+}
+@keyframes board-ping {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+/* A narrow page: the same steps top to bottom, one grey trace down the left, the note
+   under the step it belongs to. */
+@container (max-width: 360px) {
+  .board__steps {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 20px;
+    padding-bottom: 0;
+  }
+  .board__steps::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 24px;
+    left: 7px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, transparent, var(--trace) 24px);
+    transform: translateX(-50%);
+  }
+  .board__step {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    grid-template-rows: 48px auto;
+    column-gap: 16px;
+    align-items: center;
+    justify-items: start;
+    height: auto;
+    text-align: left;
+  }
+  .board__label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .board__count {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 1.25rem;
+  }
+  .board__pad {
+    top: 17px;
+    left: 0;
+    margin-left: 0;
+  }
+  .board__step::before,
+  .board__step::after {
+    content: none;
+  }
+  .board__alert {
+    position: static;
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    margin-bottom: 12px;
+    transform: none;
+    text-align: left;
+    white-space: normal;
+  }
 }
 
 /* ---------- How it works: a trace, top to bottom ---------- */

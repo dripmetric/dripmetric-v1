@@ -241,9 +241,9 @@ otherwise opens a pre-filled email to `hello@dripmetric.com`.
 
 - **Paper and ink, light only, quiet on purpose.** Warm paper and near-black ink carry
   the page; hierarchy comes from size, weight and grey rather than boxes, bold or colour.
-  The one action is an ink button. Red and green mean what they mean on the product's
-  map and nothing else: red is a drop (a step worse than usual, people stuck, money at
-  stake), green a step that is fine. Small labels are Geist Mono in capitals. The founder
+  The one action is an ink button. On the sample map the lines are warm grey and only
+  the steps carry colour: clay is a drop (a step worse than usual, people stuck, money
+  at stake), sage a step that is fine. Small labels are Geist Mono in capitals. The founder
   asked for a light theme and an elegant, concise page (11 Dec 2026): no dark mode, no
   cards around the figures, the detail behind a "+". Every text pair passes WCAG 2.2 AA.
 - **Two faces, 52 KB**: Geist for everything a person reads, Geist Mono for code and

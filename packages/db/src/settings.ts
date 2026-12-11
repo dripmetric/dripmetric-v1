@@ -69,6 +69,14 @@ export const ProjectSettings = z.object({
   productDescription: z.string().max(500).default(''),
 
   /**
+   * A link to the same person in the founder's other tool, with `{id}` where their user
+   * id goes, and the tool's name for the button (M25, person-link.ts). Shown only where
+   * identity is revealed, because the link carries the id.
+   */
+  personLinkTemplate: z.string().max(300).nullable().default(null),
+  personLinkLabel: z.string().max(40).default(''),
+
+  /**
    * True for a project filled by the simulator (`pnpm sim`), such as the demo audit
    * shown on a sales call before a prospect has connected anything. Every money page
    * then carries a "simulated data" label (CLAUDE.md rule 7). Set by the simulator,

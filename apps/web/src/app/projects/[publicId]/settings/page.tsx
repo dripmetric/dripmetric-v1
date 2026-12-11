@@ -12,8 +12,15 @@ export const dynamic = 'force-dynamic';
  * rather than what it is called — a founder should never have to guess what
  * "didntPayWindowDays" does to their numbers.
  */
-export default async function SettingsPage({ params }: { params: Promise<{ publicId: string }> }) {
+export default async function SettingsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ publicId: string }>;
+  searchParams: Promise<{ link?: string }>;
+}) {
   const { publicId } = await params;
+  const { link } = await searchParams;
 
   const view = await withOwnedProject(publicId, async (db, project) => ({
     project,
@@ -154,6 +161,39 @@ export default async function SettingsPage({ params }: { params: Promise<{ publi
           <p className="note">{revealAllowanceNote(view.reveals, view.plan)}</p>
         </div>
 
+        <h2 id="other-tools">Your other tools</h2>
+        <div className="card">
+          {link === 'refused' && (
+            <p className="warn">
+              That link was not saved, so the old one is still in use. It needs to start with
+              https:// and have {'{id}'} once, where the person&rsquo;s id goes.
+            </p>
+          )}
+          <label htmlFor="personLinkTemplate">A link to one person in another tool</label>
+          <input
+            id="personLinkTemplate"
+            name="personLinkTemplate"
+            type="url"
+            defaultValue={s.personLinkTemplate ?? ''}
+            placeholder="https://us.posthog.com/project/12345/person/{id}"
+          />
+          <p className="note">
+            Open any person in PostHog (or another tool that knows people by your user id), copy the
+            address, and put {'{id}'} where their id is. Each person page then links to them there,
+            for example to watch their session replays. It shows only where names are shown, because
+            the link carries their id.
+          </p>
+          <label htmlFor="personLinkLabel">What to call that tool</label>
+          <input
+            id="personLinkLabel"
+            name="personLinkLabel"
+            type="text"
+            maxLength={40}
+            defaultValue={s.personLinkLabel}
+            placeholder="PostHog"
+          />
+        </div>
+
         <h2>Alerts</h2>
         <div className="card">
           <label htmlFor="alertChannel">Where instant alerts go</label>
@@ -180,10 +220,19 @@ export default async function SettingsPage({ params }: { params: Promise<{ publi
         <Link href={`/projects/${publicId}/stripe`}>Connect Stripe</Link>
       </div>
 
+      <h2>Traffic sources</h2>
+      <div className="card">
+        <p className="note">
+          Already use DataFast on your website? Connect it, and the map shows where each person
+          first came from, from DataFast&rsquo;s own records. Nothing to track twice.
+        </p>
+        <Link href={`/projects/${publicId}/datafast`}>Connect DataFast</Link>
+      </div>
+
       <h2>People</h2>
       <div className="card">
-        <p className="note">Who can see this project, invitations, and time spent on it.</p>
-        <Link href={`/projects/${publicId}/people`}>People and time</Link>
+        <p className="note">Who can see this project, and invitations.</p>
+        <Link href={`/projects/${publicId}/people`}>People</Link>
       </div>
 
       <h2>Mark a change</h2>

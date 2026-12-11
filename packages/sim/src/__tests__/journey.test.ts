@@ -40,6 +40,11 @@ const SIM_LOAD_TIMEOUT_MS = 1_200_000;
  *  4. What needs the founder is ranked and points at the map: ranks run 1..n, every
  *     moment's place exists, its people are the people at that place, and an event
  *     that stopped arriving goes straight to the top.
+ *
+ * M25 exit check, they collect, we connect:
+ *
+ *  5. Where DataFast says people came from is where the map puts them, and a visit
+ *     DataFast saw as direct leaves the person's own source alone.
  */
 async function loadedProject(name: string) {
   // The simulator's own team, so the `internal` persona is filtered as intended.
@@ -334,6 +339,36 @@ describe('the journey engine', () => {
       expect(after.moments[0]!.kind).toBe('tracking-quiet');
       expect(after.moments[0]!.key).toBe('tracking-quiet:Signed Up');
       expect(after.moments).toHaveLength(moments.length + 1);
+
+      // 5. DataFast's answers, as the sync stores them, decide the source (M25).
+      const placed = (await withProject(projectId, (db) =>
+        db.query(`SELECT user_key, source_key FROM journey_people ORDER BY user_key LIMIT 31`),
+      )) as { user_key: number; source_key: string }[];
+      expect(placed).toHaveLength(31);
+      const [direct, ...fromDataFast] = placed;
+      await withProject(projectId, (db) =>
+        db.query(
+          `INSERT INTO datafast_visitors
+             (project_id, visitor_id, user_key, seen_at, state, fetched_at, utm_source, referrer_domain)
+           SELECT $1, gen_random_uuid(), k, $2, 'found', $2,
+                  CASE WHEN k = $3 THEN NULL ELSE 'df-newsletter' END,
+                  CASE WHEN k = $3 THEN NULL ELSE 'ignored.example' END
+             FROM unnest($4::int[]) AS k`,
+          [projectId, now, direct!.user_key, placed.map((p) => p.user_key)],
+        ),
+      );
+      await runJourneyEngine({ projectId, mode: 'full', now });
+      const sources = new Map(
+        (
+          (await withProject(projectId, (db) =>
+            db.query(`SELECT user_key, source_key FROM journey_people WHERE user_key = ANY($1)`, [
+              placed.map((p) => p.user_key),
+            ]),
+          )) as { user_key: number; source_key: string }[]
+        ).map((r) => [r.user_key, r.source_key]),
+      );
+      for (const p of fromDataFast) expect(sources.get(p.user_key)).toBe('source:df-newsletter');
+      expect(sources.get(direct!.user_key)).toBe(direct!.source_key);
     },
     SIM_LOAD_TIMEOUT_MS,
   );

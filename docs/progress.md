@@ -733,6 +733,28 @@ Before M20 the operator layer was removed (decisions, 2026-12-10): 62 files, 762
       "we work with you". It sells the map, the messages, the person view and honest
       numbers; `pnpm site:check` passes on the built site
 
+### M25 · They collect, we connect — `[x]`
+
+- [x] DataFast, read-only: the founder pastes a website key (`df_` only; an account
+      token is refused), checked with one lookup of a made-up visitor, stored
+      encrypted (migration 0025), never shown back, never logged; 5 tries an hour
+- [x] visitor ids come from the founder's own events (`datafastVisitorId` on Signed Up)
+      and from Stripe Checkout metadata (`datafast_visitor_id`, which DataFast's own
+      Stripe guide already asks for); every 15 minutes the worker asks DataFast about
+      at most 50 new ones, once each, and stores the answer as a raw fact
+- [x] the engine takes a person's source from DataFast first, because it sees the
+      first visit on the marketing site; a visit DataFast saw as direct keeps our own
+      source. On the simulator, 30 people given a DataFast source move to it on the map,
+      and the one DataFast saw as direct does not
+- [x] a refusal (bad key, slow down, offline) stops the run in our words and the next
+      run carries on; erasing a person erases what DataFast said about them
+- [x] "Open them in PostHog": a link template with `{id}` in settings, for any tool
+      that knows people by the founder's user id. It carries the id, so it shows only
+      where names show; `pnpm screens` checks it is absent on free and present on paid
+- [x] Stripe's cancellation reason (`too_expensive`, …) is read and shown on the person
+      and as counts on the cancelled place; the customer's free-text comment is never
+      read, because it can name a person
+
 ## Planned · M14–M19 — see `docs/build-plan.md`
 
 Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions

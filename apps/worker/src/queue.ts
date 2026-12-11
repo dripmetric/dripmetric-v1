@@ -200,6 +200,10 @@ export const QUEUES = {
   stripeSyncFanOut: 'stripe-sync-fan-out',
   /** One project's Stripe read: the history import once, then new events (M15). */
   stripeSync: 'stripe-sync',
+  /** Every 15 minutes, fanning out: which projects have DataFast connected (M25). */
+  dataFastFanOut: 'datafast-fan-out',
+  /** One project's DataFast run: find visitor ids, ask where they came from (M25). */
+  dataFastSync: 'datafast-sync',
   /** Every 5 minutes, fanning out: an incremental journey run per live project (M20). */
   journeyFanOut: 'journey-fan-out',
   /** Nightly, fanning out: a full journey rebuild per live project (M20). */
@@ -271,6 +275,9 @@ export const QUEUE_POLICIES: Partial<Record<string, QueuePolicy>> = {
    */
   [QUEUES.stripeSyncFanOut]: 'short',
   [QUEUES.stripeSync]: 'short',
+  // Two runs at once would ask DataFast about the same visitors twice.
+  [QUEUES.dataFastFanOut]: 'short',
+  [QUEUES.dataFastSync]: 'short',
   // One waiting run per project and mode: a queued run already covers anything newer.
   [QUEUES.journeyFor]: 'short',
 };

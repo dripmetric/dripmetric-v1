@@ -2607,3 +2607,29 @@ map for self-serve SaaS"; the steps are connect, see your journey, hear about it
 time; "Remove us in one click" became "Masked by default", because no one from
 Dripmetric is a member of a project. The sourced hero, the research figures, the
 money-audit sample and the waitlist are unchanged.
+
+### 2026-12-10 · They collect, we connect (M25)
+
+**DataFast is asked, not copied.** We store only what DataFast says about a visitor we
+already know (source, campaign, country, first visit), once per visitor id, as a raw
+fact like a Stripe event. Nothing is sent to DataFast. A website key only: an account
+token (`dft_`) can be given write access to every website on the account.
+
+**DataFast's source comes first.** It runs on the marketing site, where the first visit
+happens; our SDK often starts at signup inside the app, where the referrer is the
+founder's own site. When DataFast saw the visit as direct, our own source stays.
+
+**The answer's shape is read defensively.** DataFast documents `identity` loosely on the
+single-visitor endpoint and names `acquisition.referrer` and `acquisition.utm_*` on the
+list endpoint; both places are read, and an unknown shape gives "no source", never an
+error. First real key: check one person's source on the map against DataFast's
+dashboard (docs/founder-actions.md).
+
+**PostHog is a link, not an integration.** PostHog does not document its person-page
+address, so the founder pastes one person's address with `{id}` in it. The same field
+works for any tool that knows people by the founder's user id. The link carries the
+id, so it is built only where identity is revealed.
+
+**Stripe's cancellation reason, not the comment.** `cancellation_details.feedback` is one
+of eight fixed values and is kept; `comment` is free text that can name a person and is
+never read.

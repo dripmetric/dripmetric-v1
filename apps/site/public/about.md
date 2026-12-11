@@ -21,6 +21,7 @@ Maintenance owner: Dripmetric (hello@dripmetric.com)
 - **Connects in minutes.** One snippet, or a prompt for your AI app builder, and a restricted, read-only Stripe key. Your last 90 days of payments arrive the same day.
 - **Draws your journey as one map.** Your own steps, left to right, from where visitors come from to who pays, renews or cancels. Each step is marked fine, worse than its own history, or too few to tell, and never by colour alone.
 - **Puts a number on each leak.** A money audit of what was lost or put at risk in the last 30 and 90 days, by cause, at your real prices, with the sum beside every number. See [the nine revenue leaks](https://dripmetric.com/leaks).
+- **Works with the tools you have.** Already on DataFast? The map takes each person's first source from it, with a read-only key. On PostHog? On a paid plan, each person links straight to the same person there, for their session replays.
 - **Knows who is closest to buying.** Every tracked user gets a buying-intent score from 0 to 100, so you can start with the people most likely to pay. See [what a buying-intent (PQL) score is](https://dripmetric.com/buying-intent).
 - **Tells you in time.** A short message in the evening only when something new needs you (a card failed, a step got worse, a likely buyer stalled), and a summary every Monday. Each one links to the place on the map and the people there.
 

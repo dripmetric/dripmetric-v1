@@ -27,11 +27,13 @@ import {
   writeLeakSummary,
   createStripeHttp,
   runStripeSync,
+  syncDataFast,
 } from '@dripmetric/ingest';
 import { runJourneyEngine, type JourneyMode } from '@dripmetric/ingest/journey';
 import {
   activeProjects,
   projectsWithFunnels,
+  projectsWithDataFast,
   projectsWithStripe,
   withProject,
 } from '@dripmetric/db';
@@ -457,6 +459,38 @@ async function main(): Promise<void> {
     }
   });
   await queue.schedule(QUEUES.stripeSyncFanOut, '3-58/5 * * * *');
+
+  /*
+   * DataFast, read-only (M25): "they collect, we connect". Every fifteen minutes, find
+   * visitor ids in new events and ask DataFast where the oldest few first came from.
+   * The journey engine's next run puts the answer on the map. No test base here: the
+   * client refuses any host but DataFast, and nothing points it elsewhere.
+   */
+  await queue.work(QUEUES.dataFastFanOut, async () => {
+    for (const projectId of await projectsWithDataFast()) {
+      await queue.send(
+        QUEUES.dataFastSync,
+        { projectId },
+        { singletonKey: `datafast:${projectId}` },
+      );
+    }
+  });
+  await queue.work<{ projectId: number }>(QUEUES.dataFastSync, async (jobs) => {
+    for (const job of jobs) {
+      const result = await syncDataFast(job.data.projectId, new Date());
+      // Counts and the error KIND only: never the key, never a visitor id, never DataFast's words.
+      const fields = {
+        projectId: job.data.projectId,
+        ran: result.ran,
+        found: result.found,
+        asked: result.asked,
+        known: result.known,
+      };
+      if (result.errorKind === null) log.info('datafast sync', fields);
+      else log.warn('datafast sync stopped', { ...fields, errorKind: result.errorKind });
+    }
+  });
+  await queue.schedule(QUEUES.dataFastFanOut, '1-59/15 * * * *');
 
   /*
    * The journey engine (M20, Rust). Incremental every five minutes, one minute after

@@ -88,6 +88,10 @@ async function send(messages, keys) {
   await flush();
 }
 
+/** The other-tool link both projects carry (M25). */
+const PERSON_LINK = 'https://us.posthog.com/project/1/person/{id}';
+const PERSON_LINK_PREFIX = PERSON_LINK.replace('{id}', '');
+
 /** A project with simulated data, the engines run, and one seeded person in it. */
 async function buildProject(planCode) {
   const definition = product('selfserve');
@@ -102,6 +106,10 @@ async function buildProject(planCode) {
       productKind: 'self-serve',
       // The money audit (M16) labels this "simulated data" and dates it to the run.
       simulatedData: true,
+      // M25: a link to the person in another tool. It carries their id, so the free
+      // project's person page must not have it, and the paid one must.
+      personLinkTemplate: PERSON_LINK,
+      personLinkLabel: 'PostHog',
     },
   });
 
@@ -351,6 +359,8 @@ async function main() {
       // the same identity scan proves it on the free project's rendered HTML.
       ['14-money-audit', 'money-audit'],
       ['15-stripe', 'stripe'],
+      // M25: DataFast, the same promise as Stripe — the key never comes back.
+      ['16-datafast', 'datafast'],
       // M17: who is on the project.
       ['17-people', 'people'],
     ]) {
@@ -389,6 +399,9 @@ async function main() {
       if (name !== '20-journey-free' && !/User [0-9A-F]{6}/.test(html)) {
         findings.push(`${name}: no masked tag, so the scan proved nothing`);
       }
+      if (html.includes(PERSON_LINK_PREFIX)) {
+        findings.push(`${name}: the other-tool link (it carries the user id) is on a free page`);
+      }
       await page.screenshot({ path: join(screensDir, `${name}.png`), fullPage: true });
     }
     // The project's home is the map once it is drawn.
@@ -422,6 +435,9 @@ async function main() {
     const paidPerson = await page.content();
     for (const secret of [SEEDED.email, SEEDED.externalId]) {
       if (!paidPerson.includes(secret)) findings.push(`PAID PERSON PAGE DID NOT SHOW: ${secret}`);
+    }
+    if (!paidPerson.includes(`${PERSON_LINK_PREFIX}${encodeURIComponent(SEEDED.externalId)}`)) {
+      findings.push('PAID PERSON PAGE: no link to the person in the other tool');
     }
     await page.screenshot({ path: join(screensDir, '23-journey-person-paid.png'), fullPage: true });
 

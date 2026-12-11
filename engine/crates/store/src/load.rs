@@ -20,6 +20,19 @@ const CHANNEL_SQL: &str = "CASE
     WHEN s.referrer_domain IS NOT NULL THEN s.referrer_domain
   END";
 
+/// Where DataFast says this person first came from (M25), when the founder connected
+/// it and DataFast answered: a campaign tag first, then the referring site, as
+/// [`CHANNEL_SQL`] does. It comes BEFORE our own first session, because DataFast runs
+/// on the marketing site, where the first visit happens; our SDK often starts at
+/// signup inside the app, where the referrer is the founder's own site. A visit
+/// DataFast saw as direct gives NULL here and falls back to ours.
+const DATAFAST_CHANNEL_SQL: &str = "SELECT coalesce(dv.utm_source, dv.referrer_domain) AS channel
+       FROM datafast_visitors dv
+      WHERE dv.project_id = u.project_id AND dv.user_key = u.user_key AND dv.state = 'found'
+        AND coalesce(dv.utm_source, dv.referrer_domain) IS NOT NULL
+      ORDER BY dv.first_seen_at NULLS LAST, dv.seen_at
+      LIMIT 1";
+
 pub fn steps(s: &mut Scoped<'_>) -> Result<Vec<Step>> {
     let rows = s.query(
         "SELECT st.id, st.position, st.label, st.importance, st.expected_seconds, st.stall_override_seconds
@@ -130,11 +143,12 @@ pub fn people(s: &mut Scoped<'_>, now: Micros) -> Result<Vec<Person>> {
          SELECT u.user_key,
                 {first_seen},
                 {signed_up}, {activated}, {paid}, {last_seen},
-                coalesce(f.channel, nullif(u.first_touch->>'referrerDomain', '')),
+                coalesce(d.channel, f.channel, nullif(u.first_touch->>'referrerDomain', '')),
                 {came_back}
            FROM end_users u
            LEFT JOIN firsts f ON f.user_key = u.user_key
            LEFT JOIN comebacks c ON c.user_key = u.user_key
+           LEFT JOIN LATERAL ({datafast}) d ON true
           WHERE u.project_id = $1 AND u.deleted_at IS NULL AND NOT u.internal
             AND u.first_seen_at <= {now}
           ORDER BY u.user_key",
@@ -145,6 +159,7 @@ pub fn people(s: &mut Scoped<'_>, now: Micros) -> Result<Vec<Person>> {
         paid = us("u.paid_at"),
         last_seen = us("u.last_event_at"),
         came_back = us("c.came_back_at"),
+        datafast = DATAFAST_CHANNEL_SQL,
         now = ts(2),
     );
     let quiet_days = i32::try_from(QUIET_DAYS).unwrap_or(7);

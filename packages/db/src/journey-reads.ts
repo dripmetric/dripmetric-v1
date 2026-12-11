@@ -398,7 +398,44 @@ export interface JourneyPersonPage {
     refunded: string | null;
     disputed: string | null;
   } | null;
+  /**
+   * The reason they picked in Stripe's cancellation flow, as Stripe's fixed value
+   * (`too_expensive`, …), from their latest cancellation (M25). Not identity: one of
+   * eight words. Their free-text comment is never read.
+   */
+  cancelFeedback: string | null;
 }
+
+/**
+ * How many people who cancelled picked each reason in Stripe's cancellation flow
+ * (M25), most first. Counts only; for the "cancelled" place on the map. People who
+ * picked nothing are counted as `null`.
+ */
+export async function journeyCancelReasons(
+  db: ScopedDb,
+  nodeKey: string,
+): Promise<{ feedback: string | null; people: number }[]> {
+  const rows = await db.query<{ feedback: string | null; people: string }>(
+    `SELECT f.feedback, count(*) AS people
+       FROM journey_people p
+       LEFT JOIN LATERAL (${LATEST_FEEDBACK_SQL}) f ON true
+      WHERE p.project_id = $1 AND p.node_key = $2
+      GROUP BY f.feedback
+      ORDER BY count(*) DESC, f.feedback NULLS LAST`,
+    [db.projectId, nodeKey],
+  );
+  return rows.map((row) => ({ feedback: row.feedback, people: Number(row.people) }));
+}
+
+/** One person's latest Stripe cancellation reason; `p` is a journey_people row. */
+const LATEST_FEEDBACK_SQL = `
+  SELECT e.props->>'feedback' AS feedback
+    FROM events e
+    JOIN event_names n ON n.project_id = e.project_id AND n.id = e.name_id
+   WHERE e.project_id = p.project_id AND e.user_key = p.user_key
+     AND n.canonical = 'Subscription Cancelled'
+   ORDER BY e.occurred_at DESC
+   LIMIT 1`;
 
 /** The engine's fold, as it serializes it (camelCase, times in microseconds). */
 interface Fold {
@@ -470,8 +507,15 @@ export async function journeyPerson(
     [db.projectId, userKey],
   );
   const f = fold?.fold;
+  const feedback = await db.maybeOne<{ feedback: string | null }>(
+    `SELECT f.feedback
+       FROM (SELECT $1::int AS project_id, $2::int AS user_key) p
+       LEFT JOIN LATERAL (${LATEST_FEEDBACK_SQL}) f ON true`,
+    [db.projectId, userKey],
+  );
   return {
     row: journeyRow,
+    cancelFeedback: feedback?.feedback ?? null,
     steps: steps.map((s) => ({
       label: s.label,
       position: s.position,

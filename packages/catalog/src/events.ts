@@ -50,7 +50,9 @@ export const CATALOG_EVENTS: readonly CatalogEvent[] = [
     name: 'Signed Up',
     section: 'onboarding',
     arrival: 'line',
-    properties: ['method'],
+    // datafastVisitorId (M25): the `datafast_visitor_id` cookie, for founders who run
+    // DataFast, so the map can show where this person first came from.
+    properties: ['method', 'datafastVisitorId'],
     job: 'Starts the funnel; cohorts. Send from the server: ad blockers and declined consent cannot stop it.',
     priority: 'must',
   },
@@ -397,7 +399,9 @@ export const CATALOG_EVENTS: readonly CatalogEvent[] = [
     name: 'Checkout Completed',
     section: 'revenue',
     arrival: 'billing',
-    properties: ['plan', 'amount', 'currency'],
+    // datafastVisitorId (M25): read from the Checkout Session's `datafast_visitor_id`
+    // metadata, which DataFast's own Stripe guide already asks founders to set.
+    properties: ['plan', 'amount', 'currency', 'datafastVisitorId'],
     job: 'Funnel. Stripe checkout.session.completed with an amount above zero.',
     serverOnly: true,
   },
@@ -470,7 +474,9 @@ export const CATALOG_EVENTS: readonly CatalogEvent[] = [
     name: 'Subscription Cancelled',
     section: 'revenue',
     arrival: 'billing',
-    properties: ['reason'],
+    // feedback (M25): the reason the customer picked in Stripe's cancellation flow,
+    // one of Stripe's fixed values. Their free-text comment is never read.
+    properties: ['reason', 'feedback'],
     job: 'Churn; leak counts. Stripe customer.subscription.deleted, after at least one payment.',
     serverOnly: true,
   },

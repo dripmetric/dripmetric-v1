@@ -41,6 +41,7 @@ export async function resetData(): Promise<void> {
        */
       'changes',
       'signup_attempts',
+      'datafast_visitors',
       'sources',
       'alert_deliveries',
       'alerts',

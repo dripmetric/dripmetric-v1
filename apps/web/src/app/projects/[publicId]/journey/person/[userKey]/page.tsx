@@ -1,7 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { journeyPerson, serializeContext, type JourneyPersonPage } from '@dripmetric/db';
+import {
+  journeyPerson,
+  personLinkFor,
+  serializeContext,
+  type JourneyPersonPage,
+} from '@dripmetric/db';
 import { formatMoney } from '@dripmetric/engine';
+import { cancelFeedbackWords } from '@/lib/cancel-feedback';
 import { withOwnedProject } from '@/lib/project-access';
 
 export const dynamic = 'force-dynamic';
@@ -42,13 +48,18 @@ export default async function JourneyPersonView({
   const key = Number.parseInt(userKey, 10);
   if (!Number.isSafeInteger(key) || key <= 0 || String(key) !== userKey) notFound();
 
-  const { page, simulated } = await withOwnedProject(publicId, async (db, project) => ({
-    page: await journeyPerson(db, await serializeContext(db, new Date()), key),
-    simulated: project.settings.simulatedData,
-  }));
+  const { page, simulated, linkTemplate, linkLabel } = await withOwnedProject(
+    publicId,
+    async (db, project) => ({
+      page: await journeyPerson(db, await serializeContext(db, new Date()), key),
+      simulated: project.settings.simulatedData,
+      linkTemplate: project.settings.personLinkTemplate,
+      linkLabel: project.settings.personLinkLabel,
+    }),
+  );
   if (!page) notFound();
 
-  const { row, steps, billing } = page;
+  const { row, steps, billing, cancelFeedback } = page;
   const person = row.person;
   const masked = person.masked;
   const name = masked ? person.tag : (person.name ?? person.email ?? person.userId);
@@ -91,6 +102,17 @@ export default async function JourneyPersonView({
             {person.country !== null && <> · {person.country}</>}
           </p>
           <p className="note">Their id in your product: {person.userId}</p>
+          {(() => {
+            // Built only here, where identity is revealed: the link carries their id.
+            const href = personLinkFor(linkTemplate, person.userId);
+            return href === null ? null : (
+              <p>
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  Open them in {linkLabel.trim() || 'your other tool'}
+                </a>
+              </p>
+            );
+          })()}
         </div>
       )}
 
@@ -166,6 +188,12 @@ export default async function JourneyPersonView({
                 <tr>
                   <td>Cancelled</td>
                   <td>{when(billing.cancelled, masked)}</td>
+                </tr>
+              )}
+              {cancelFeedback !== null && (
+                <tr>
+                  <td>Reason they picked in Stripe</td>
+                  <td>{cancelFeedbackWords(cancelFeedback)}</td>
                 </tr>
               )}
               {billing.refunded !== null && (

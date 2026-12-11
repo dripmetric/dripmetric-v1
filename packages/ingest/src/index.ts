@@ -199,6 +199,17 @@ export { runStripeSync, STRIPE_BACKFILL_DAYS, STRIPE_EVENTS_WINDOW_DAYS } from '
 export type { StripeSyncDeps, StripeSyncResult } from './stripe/sync.js';
 // A simulator-grade Stripe for tests, the simulator and the local stack. Not for production.
 export { fakeStripe } from './stripe/fake.js';
+export {
+  createDataFastHttp,
+  dataFastKeyProblem,
+  DataFastRequestError,
+  DATAFAST_API_BASE,
+  isDataFastVisitorId,
+  parseVisitor as parseDataFastVisitor,
+} from './datafast/client.js';
+export type { DataFastHttp, DataFastVisitor } from './datafast/client.js';
+export { syncDataFast } from './datafast/sync.js';
+export type { DataFastSyncOptions, DataFastSyncResult } from './datafast/sync.js';
 export type { FakeStripe } from './stripe/fake.js';
 
 // The money audit (M16).

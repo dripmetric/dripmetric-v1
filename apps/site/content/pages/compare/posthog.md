@@ -33,7 +33,7 @@ Facts about PostHog on this page come from PostHog's own documentation, checked 
 
 ## Using both {#use-both}
 
-The two don't compete for the same job. Keep PostHog for exploration, replay and flags; add Dripmetric for the money questions. PostHog can forward events to Dripmetric with no code, or you can call both from the same `track()` points — Dripmetric maps your own event names once. See [how setup works](https://dripmetric.com/docs).
+The two don't compete for the same job. Keep PostHog for exploration, replay and flags; add Dripmetric for the money questions. PostHog can forward events to Dripmetric with no code, or you can call both from the same `track()` points — Dripmetric maps your own event names once. On a paid plan, each person on Dripmetric's map can link straight to the same person in PostHog, so a stuck buyer's session replays are one click away. See [how setup works](https://dripmetric.com/docs).
 
 ## Frequently asked questions {#faq}
 

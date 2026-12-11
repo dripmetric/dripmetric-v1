@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {
+  journeyCancelReasons,
   journeyPlacePeople,
   readJourney,
   serializeContext,
@@ -9,6 +10,7 @@ import {
   type JourneyPersonRow,
 } from '@dripmetric/db';
 import { formatMoney } from '@dripmetric/engine';
+import { cancelFeedbackWords } from '@/lib/cancel-feedback';
 import { withOwnedProject } from '@/lib/project-access';
 import { JourneyMap, healthClass, healthMark, healthWords, moneyPhrase } from './map';
 
@@ -86,9 +88,12 @@ export default async function JourneyPage({
     const context = await serializeContext(db, new Date());
     const selected = view?.nodes.find((n) => n.key === at) ?? null;
     const people = selected ? await journeyPlacePeople(db, context, selected.key) : [];
-    return { project, view, selected, people };
+    // What people who cancelled picked in Stripe's cancellation flow (M25): counts only.
+    const reasons =
+      selected?.key === CANCELLED_PLACE ? await journeyCancelReasons(db, selected.key) : [];
+    return { project, view, selected, people, reasons };
   });
-  const { project, view, selected, people } = data;
+  const { project, view, selected, people, reasons } = data;
   const base = `/projects/${publicId}/journey`;
   const hrefFor = (key: string) => `${base}?at=${encodeURIComponent(key)}#place`;
 
@@ -183,7 +188,7 @@ export default async function JourneyPage({
         who got through. Pick any place to see who is there.
       </p>
 
-      {selected && <Place node={selected} people={people} publicId={publicId} />}
+      {selected && <Place node={selected} people={people} reasons={reasons} publicId={publicId} />}
 
       <h2>Step by step</h2>
       <div className="card">
@@ -225,16 +230,22 @@ export default async function JourneyPage({
   );
 }
 
+/** The outcome node for customers who cancelled (engine/crates/core/src/journey.rs). */
+const CANCELLED_PLACE = 'paid:cancelled';
+
 function Place({
   node,
   people,
+  reasons,
   publicId,
 }: {
   node: JourneyNode;
   people: JourneyPersonRow[];
+  reasons: { feedback: string | null; people: number }[];
   publicId: string;
 }) {
   const worth = moneyPhrase(node);
+  const picked = reasons.filter((r) => r.feedback !== null);
   return (
     <section id="place" className="card">
       <h2 style={{ marginTop: 0 }}>
@@ -245,6 +256,22 @@ function Place({
       </h2>
       <p>{node.reason}</p>
       {worth !== null && <p className="note">{howMoney(node.money)}</p>}
+      {picked.length > 0 && (
+        <>
+          <h3>What they told Stripe when they cancelled</h3>
+          <ul>
+            {reasons.map((r) => (
+              <li key={r.feedback ?? 'none'}>
+                {cancelFeedbackWords(r.feedback)}: {r.people} {r.people === 1 ? 'person' : 'people'}
+              </li>
+            ))}
+          </ul>
+          <p className="note">
+            From the reason list in Stripe&rsquo;s cancellation page, for people who saw it. Their
+            own comments are never read.
+          </p>
+        </>
+      )}
       {people.length === 0 ? (
         <p className="note">Nobody is here right now.</p>
       ) : (

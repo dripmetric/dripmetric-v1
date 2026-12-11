@@ -1,11 +1,13 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import {
   confirmFact,
   confirmMapping,
   ignoreName,
   markChange,
+  personLinkProblem,
   resolveTag,
   revealPersonByKey,
   unconfirmFact,
@@ -186,6 +188,9 @@ export async function saveSettingsAction(formData: FormData): Promise<void> {
 
   const windowDays = Number.parseInt(text('didntPayWindowDays'), 10);
   const allowance = Number.parseInt(text('revealAllowance'), 10);
+  // An empty box clears the link; a bad one is refused and the old one kept (M25).
+  const linkTemplate = text('personLinkTemplate');
+  const linkRefused = linkTemplate !== '' && personLinkProblem(linkTemplate) !== null;
 
   await withOwnedProject(publicId, async (db, project, user) => {
     await updateSettings(db, user.id, {
@@ -198,6 +203,8 @@ export async function saveSettingsAction(formData: FormData): Promise<void> {
       mobileFirst: formData.get('mobileFirst') === 'on',
       productKind: productKindOf(text('productKind')),
       alertChannel: alertChannelOf(text('alertChannel')),
+      personLinkLabel: text('personLinkLabel').slice(0, 40),
+      ...(linkRefused ? {} : { personLinkTemplate: linkTemplate === '' ? null : linkTemplate }),
       ...(Number.isInteger(windowDays) && windowDays > 0 ? { didntPayWindowDays: windowDays } : {}),
       ...(Number.isInteger(allowance) && allowance >= 0 ? { revealAllowance: allowance } : {}),
     });
@@ -205,6 +212,7 @@ export async function saveSettingsAction(formData: FormData): Promise<void> {
   });
   revalidatePath(`/projects/${publicId}/settings`);
   revalidatePath(`/projects/${publicId}/dashboard`);
+  if (linkRefused) redirect(`/projects/${publicId}/settings?link=refused#other-tools`);
 }
 
 function productKindOf(value: string): 'self-serve' | 'team' | 'developer' {

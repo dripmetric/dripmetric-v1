@@ -53,6 +53,7 @@ const TABLES = [
   'journey_billing',
   'journey_runs',
   'signup_attempts',
+  'datafast_visitors',
   'sources',
   'alert_deliveries',
   'alerts',

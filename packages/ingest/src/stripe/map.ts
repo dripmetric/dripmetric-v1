@@ -21,6 +21,8 @@
  *    history through a run, oldest event first.
  */
 
+import { isDataFastVisitorId } from '../datafast/client.js';
+
 export type StripeObject = Record<string, unknown>;
 
 export interface StripeEvent {
@@ -116,6 +118,35 @@ function seconds(value: unknown): Date | null {
 function currencyOf(o: StripeObject): string | null {
   const c = str(o['currency']);
   return c ? c.toLowerCase() : null;
+}
+
+/**
+ * The reasons Stripe's cancellation flow offers a customer (`cancellation_details.
+ * feedback`), M25. Only these fixed values are kept: the customer's free-text comment
+ * can name a person, so it is never read.
+ */
+export const STRIPE_CANCEL_FEEDBACK = [
+  'customer_service',
+  'low_quality',
+  'missing_features',
+  'other',
+  'switched_service',
+  'too_complex',
+  'too_expensive',
+  'unused',
+] as const;
+
+function cancellationFeedback(o: StripeObject): string | null {
+  const value = str(obj(o['cancellation_details'])?.['feedback']);
+  return value !== null && (STRIPE_CANCEL_FEEDBACK as readonly string[]).includes(value)
+    ? value
+    : null;
+}
+
+/** DataFast's visitor id from Checkout Session metadata (M25), when it is a real one. */
+function dataFastVisitorOf(o: StripeObject): string | null {
+  const value = str(obj(o['metadata'])?.['datafast_visitor_id']);
+  return value !== null && isDataFastVisitorId(value) ? value.toLowerCase() : null;
 }
 
 /** `metadata.userId` (or `user_id`), the convention our setup kit writes. */
@@ -290,6 +321,7 @@ export function mapSubscriptionHistory(subscription: StripeObject, now: Date): S
       userIdHint,
       properties: withDefined({
         reason: str(obj(subscription['cancellation_details'])?.['reason']),
+        feedback: cancellationFeedback(subscription),
       }),
     });
   }
@@ -327,7 +359,12 @@ export function mapStripeEvent(event: StripeEvent, state: MappingState, now: Dat
           at,
           customerId: idOf(o['customer']),
           userIdHint: str(o['client_reference_id']) ?? metadataUserId(o),
-          properties: withDefined({ amount, currency: currencyOf(o), plan: str(o['mode']) }),
+          properties: withDefined({
+            amount,
+            currency: currencyOf(o),
+            plan: str(o['mode']),
+            datafastVisitorId: dataFastVisitorOf(o),
+          }),
         },
       ];
     }
@@ -460,6 +497,7 @@ export function mapStripeEvent(event: StripeEvent, state: MappingState, now: Dat
           userIdHint: metadataUserId(o),
           properties: withDefined({
             reason: str(obj(o['cancellation_details'])?.['reason']),
+            feedback: cancellationFeedback(o),
           }),
         },
       ];

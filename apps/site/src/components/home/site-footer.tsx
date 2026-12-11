@@ -3,6 +3,11 @@ import { Brand } from '@/components/ui/brand';
 import { DEFINITION, SITE } from '@/content/site';
 import { withBase } from '@/lib/paths';
 
+/**
+ * The definition, then three short lists. The guides live here rather than in the
+ * header (11 Dec 2026): they stay published for search and answer engines without
+ * competing with the one action.
+ */
 export function SiteFooter({ full = true }: { full?: boolean }) {
   return (
     <footer className="site-footer">
@@ -10,25 +15,22 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
         <div className="wrap site-footer__grid">
           <div className="site-footer__brand">
             <Brand />
-            <p>
-              {DEFINITION} It shows where your money leaks, how much, and who is stuck, and tells
-              you when something needs you.
-            </p>
+            <p>{DEFINITION}</p>
           </div>
           <nav aria-label="Product">
             <p className="site-footer__h">Product</p>
             <ul>
               <li>
-                <a href={withBase('/leaks')}>Where revenue leaks</a>
+                <a href={withBase('/#how-it-works')}>How it works</a>
               </li>
               <li>
                 <a href={withBase('/security')}>Security</a>
               </li>
               <li>
-                <a href={withBase('/buying-intent')}>Buying-intent score</a>
+                <a href={withBase('/docs')}>Setup</a>
               </li>
               <li>
-                <a href={withBase('/docs')}>Docs</a>
+                <a href={withBase('/#faq')}>FAQ</a>
               </li>
             </ul>
           </nav>
@@ -36,15 +38,13 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
             <p className="site-footer__h">Guides</p>
             <ul>
               <li>
-                <a href={withBase('/guides')}>All guides</a>
+                <a href={withBase('/leaks')}>Where signups drop</a>
               </li>
               <li>
-                <a href={withBase('/guides/trial-to-paid-conversion')}>
-                  Trial-to-paid conversion benchmarks
-                </a>
+                <a href={withBase('/guides/trial-to-paid-conversion')}>Trial-to-paid benchmarks</a>
               </li>
               <li>
-                <a href={withBase('/compare')}>All comparisons</a>
+                <a href={withBase('/buying-intent')}>Buying-intent score</a>
               </li>
               <li>
                 <a href={withBase('/compare/posthog')}>Dripmetric vs PostHog</a>
@@ -58,18 +58,12 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
                 <a href={withBase('/about')}>About</a>
               </li>
               <li>
-                <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+                <a href={`mailto:${SITE.contactEmail}`}>Contact</a>
               </li>
               <li>
                 <Link prefetch={false} href="/privacy">
                   Privacy
                 </Link>
-              </li>
-              <li>
-                <a href={withBase('/llms.txt')}>llms.txt</a>
-              </li>
-              <li>
-                <a href={withBase('/sitemap.md')}>Site in Markdown</a>
               </li>
             </ul>
           </nav>
@@ -80,7 +74,9 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
           <p>© 2026 Dripmetric</p>
           {full ? (
             <p>
-              Outside figures are named and linked to their source. The sample map is simulated.
+              Outside figures link to their source. The sample map is simulated. ·{' '}
+              <a href={withBase('/guides')}>All guides</a> ·{' '}
+              <a href={withBase('/llms.txt')}>llms.txt</a>
             </p>
           ) : (
             <p>

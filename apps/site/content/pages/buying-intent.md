@@ -13,7 +13,6 @@ Third-party research, not Dripmetric data.
 
 - **Who to look at first.** The people closest to buying are the ones a personal note is most likely to help.
 - **An alert when a likely buyer goes quiet.** That is the [high-intent user went quiet](https://dripmetric.com/leaks#high-intent-quiet) leak.
-- **The Monday report** lists the people who looked ready to buy and didn't.
 
 ## How it stays honest {#principles}
 

@@ -1,68 +1,77 @@
 /* Dripmetric — the site's design system.
    Plain CSS, no build step. Tokens first; components follow page order.
 
-   The palette is a ledger's, and it is light only (founder's call, 11 Dec 2026: "Keep
-   the theme light"). Warm paper, black ink, and the two colours an accountant uses. Red
-   is the money that left: the loss figures, the words "never pay", the "Today" side of
-   each row. Green is the money you keep: the action, and the "With Dripmetric" side.
-   Nothing else is red or green, so a loss is always the thing you see and the action is
-   always the thing you find. Every text pair meets WCAG 2.2 AA (apps/site/README.md). */
+   Light only (founder's call, 11 Dec 2026: "Keep the theme light"), and quiet on purpose
+   (11 Dec 2026: "keep it simple and concise", "make it look elegant"). Warm paper and
+   black ink carry the page; hierarchy comes from size, weight and grey, not from boxes.
+   Two colours mean something and nothing else uses them: red is a drop (a step worse
+   than usual, people stuck, money at stake) and green is a step that is fine. The one
+   action is ink. Every text pair meets WCAG 2.2 AA (apps/site/README.md). */
 
 /* ---------- Tokens ---------- */
 :root {
   color-scheme: light;
+  interpolate-size: allow-keywords;
 
-  --bg: #fbfaf6;
+  /* Paper and ink */
+  --bg: #fbfaf7;
   --surface: #ffffff;
-  --surface-2: #f3f0e8;
-  --text: #14171a;
-  --text-2: #4a5057;
+  --surface-2: #f4f2ed;
+  --text: #121417;
+  --text-2: #4b5158;
   --text-3: #646a71;
-  --border: #e5e1d8;
-  --border-strong: #d3cec3;
+  --border: #e8e4dc;
+  --border-strong: #d6d1c7;
   --field-border: #868b91;
 
-  /* Money kept: the action. */
-  --primary: #0f7a55;
-  --primary-hover: #0b6646;
+  /* The one action is ink */
+  --primary: #121417;
+  --primary-hover: #2b3036;
   --primary-fg: #ffffff;
   --brand-text: #0d6b4a;
   --brand-soft: #e3f1ea;
-  --flow: #0f7a55;
+  --focus: #0f7a55;
 
-  /* Money lost: the leak. */
+  /* What the map means: green is fine, red is a drop, grey is too few to tell */
+  --ok: #4f7a63;
   --leak: #d92d20;
   --leak-text: #b42318;
   --leak-soft: #fbe3df;
-  --leak-tint: #fcf1ed;
+  --leak-tint: #fdf3f0;
   --warn: #b54708;
-  --focus: #0f7a55;
-
-  /* "Too few to tell": the map's grey. */
   --few: #8a9096;
 
-  --mark-bg: #14171a;
-  --mark-bar: #fbfaf6;
+  /* The sample map: warm grey lines, colour only on the steps. Sage and clay are UI
+     colours (3:1 and up on --bg); --clay-text is the clay that reads as text. */
+  --trace: #d4cec3;
+  --trace-2: #e2ddd4;
+  --sage: #5f8a72;
+  --clay: #bb6249;
+  --clay-text: #a24e37;
 
-  --shadow-sm: 0 1px 2px rgb(20 23 26 / 6%);
-  --shadow-md: 0 1px 2px rgb(20 23 26 / 5%), 0 12px 32px -10px rgb(20 23 26 / 16%);
+  --mark-bg: #121417;
+  --mark-bar: #fbfaf7;
+
+  --shadow-sm: 0 1px 2px rgb(18 20 23 / 6%);
+  --shadow-lg:
+    0 1px 2px rgb(18 20 23 / 5%), 0 8px 24px -6px rgb(18 20 23 / 10%),
+    0 32px 64px -24px rgb(18 20 23 / 14%);
 
   --font-sans:
     var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Fluid type, 360 → 1240 px. Bounds are rem, so text still scales with browser zoom. */
+  /* Type scale */
   --fs-micro: 0.75rem;
   --fs-small: 0.875rem;
   --fs-body: clamp(1rem, 0.9744rem + 0.1136vw, 1.0625rem);
   --fs-lede: clamp(1.0625rem, 0.9858rem + 0.3409vw, 1.25rem);
   --fs-h3: 1.0625rem;
-  --fs-h2: clamp(1.875rem, 1.42rem + 2vw, 3rem);
-  --fs-h1: clamp(2.375rem, 1.5rem + 3.9vw, 4.5rem);
-  --fs-card: clamp(1.125rem, 1.03rem + 0.42vw, 1.375rem);
+  --fs-h2: clamp(1.75rem, 1.4rem + 1.5vw, 2.625rem);
+  --fs-h1: clamp(2.375rem, 1.45rem + 3.6vw, 4.25rem);
 
-  /* A 4/8 spacing scale; sections breathe more as the screen grows. */
-  --section-y: clamp(4rem, 2.5rem + 6.5vw, 8rem);
+  /* Space */
+  --section-y: clamp(3.5rem, 2rem + 4.5vw, 6rem);
   --gutter: 20px;
   --header-h: 64px;
 
@@ -197,18 +206,27 @@ code,
 }
 
 /* ---------- Type ---------- */
+/* The headline: two clauses, two lines, the first in a lighter ink. Weight comes from
+   size and the change of grey, not from bold. */
 .display {
   font-size: var(--fs-h1);
-  font-weight: 720;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  font-weight: 560;
+  line-height: 1.04;
+  letter-spacing: -0.042em;
   text-wrap: balance;
+}
+.display__quiet,
+.display__main {
+  display: block;
+}
+.display__quiet {
+  color: var(--text-3);
 }
 .h2 {
   font-size: var(--fs-h2);
-  font-weight: 680;
-  line-height: 1.06;
-  letter-spacing: -0.038em;
+  font-weight: 560;
+  line-height: 1.08;
+  letter-spacing: -0.034em;
   text-wrap: balance;
 }
 .lede {
@@ -217,15 +235,16 @@ code,
   color: var(--text-2);
   text-wrap: pretty;
 }
-.label {
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--brand-text);
+/* A small mono label: what a figure is, when a step happens. */
+.label,
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
-.leak-word {
-  color: var(--leak-text);
-}
-/* The money figures: tabular, so a column of amounts lines up like a ledger. */
 .num {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -236,27 +255,34 @@ code,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 20px;
+  min-height: 46px;
+  padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: var(--r-m);
+  border-radius: 10px;
   font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 560;
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease,
+    transform 0.15s ease;
 }
 .btn--primary {
   background: var(--primary);
   color: var(--primary-fg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 12%),
+    0 1px 2px rgb(18 20 23 / 16%);
 }
 .btn--primary:hover {
   background: var(--primary-hover);
+}
+.btn--primary:active {
+  transform: translateY(1px);
 }
 .btn--ghost {
   border-color: var(--border-strong);
@@ -266,10 +292,10 @@ code,
   border-color: var(--field-border);
 }
 .btn--sm {
-  min-height: 40px;
+  min-height: 38px;
   padding: 0 14px;
-  border-radius: 10px;
-  font-size: 0.9375rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
 }
 .btn[disabled] {
   opacity: 0.6;
@@ -281,31 +307,43 @@ code,
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(1.4) blur(10px);
-  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(1.6) blur(14px);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 .site-header__inner {
   display: flex;
   align-items: center;
-  gap: 24px;
+  justify-content: space-between;
+  gap: 16px;
   min-height: var(--header-h);
+}
+/* Wide screens: the links sit in the true centre, whatever the brand and button weigh. */
+@media (min-width: 820px) {
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .site-header__cta {
+    justify-self: end;
+  }
 }
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-right: auto;
+  justify-self: start;
   text-decoration: none;
 }
 .brand__mark {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   flex: none;
 }
 .brand__name {
-  font-size: 1.125rem;
-  font-weight: 650;
+  font-size: 1.0625rem;
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 .mark-bg {
@@ -322,167 +360,165 @@ code,
 }
 .site-nav ul {
   display: flex;
-  gap: 28px;
+  gap: 4px;
 }
 .site-nav a {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 8px;
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--text-2);
   text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 .site-nav a:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
 }
-@media (min-width: 860px) {
+@media (min-width: 820px) {
   .site-nav {
     display: block;
   }
 }
-/* On a phone the hero's button and the sticky bar carry the action. */
-@media (max-width: 519px) {
-  .site-header__cta {
-    display: none;
-  }
-}
 
 /* ---------- Hero ---------- */
-/* The pain, the answer, one button; then the evidence, four outside findings. Ruled
-   like a ledger page, faintly, and fading out before the copy ends, so the lines frame
-   the headline and never cross the lede. */
+/* A faint grid of dots behind the first screen, the board the map is drawn on. */
 .hero {
   position: relative;
-  padding-block: clamp(3rem, 1.6rem + 6.2vw, 6.5rem) clamp(1rem, 0.5rem + 2vw, 2rem);
+  isolation: isolate;
+  padding-block: clamp(3rem, 1.25rem + 6.5vw, 6.5rem) clamp(2.5rem, 1.75rem + 3vw, 4.5rem);
   overflow: hidden;
 }
 .hero::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 39px,
-    color-mix(in srgb, var(--text) 6%, transparent) 39px 40px
+  z-index: -1;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--text) 10%, transparent) 1px,
+    transparent 0
   );
-  mask-image: radial-gradient(ellipse 70% 45% at 50% 22%, #000 20%, transparent 75%);
-  pointer-events: none;
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 55% at 78% 34%, #000 20%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 78% 34%, #000 20%, transparent 72%);
 }
-.hero .wrap {
-  position: relative;
-}
-.hero__inner {
-  max-width: 60rem;
-  margin-inline: auto;
-  text-align: center;
-}
-.hero .display {
-  max-width: 17ch;
-  margin-inline: auto;
-}
-/* The question starts its own line. */
-.display__turn {
-  display: block;
-}
-/* The words the page is about, underlined in red ink like a figure an auditor circled. */
-.hl {
-  background: linear-gradient(to top, var(--leak-soft) 0 34%, transparent 34%);
-  color: var(--leak-text);
-  padding-inline: 0.04em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-.hero .lede {
-  max-width: 40rem;
-  margin: clamp(1.25rem, 1rem + 1.2vw, 2rem) auto 0;
-}
-.hero__cta {
-  margin-top: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
-}
-.btn--lg {
-  min-height: 56px;
-  padding: 0 28px;
-  border-radius: 14px;
-  font-size: 1.0625rem;
-  box-shadow: var(--shadow-md);
-}
-.btn__arrow {
-  margin-left: 10px;
-  transition: transform 0.15s ease;
-}
-.btn:hover .btn__arrow {
-  transform: translateY(2px);
-}
-
-/* The evidence: four cards, one figure each, the source under it. */
-.evidence {
-  margin-top: clamp(3rem, 2rem + 4vw, 5rem);
-}
-.evidence__title {
-  margin-bottom: 16px;
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--text-2);
-  text-align: center;
-}
-.evidence__list {
+.hero__grid {
   display: grid;
-  gap: 12px;
+  gap: clamp(1.5rem, 1.25rem + 1vw, 2rem) 0;
+  grid-template-areas:
+    'title'
+    'copy'
+    'visual';
 }
-@media (min-width: 640px) {
-  .evidence__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.hero__title {
+  grid-area: title;
+  max-width: 21ch;
+}
+.hero__copy {
+  grid-area: copy;
+}
+.hero__visual {
+  grid-area: visual;
+  margin-top: clamp(1rem, 0.5rem + 2vw, 1.5rem);
+}
+@media (min-width: 980px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-areas:
+      'title title'
+      'copy visual';
+    column-gap: clamp(3rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .hero__title {
+    max-width: none;
+  }
+  .hero__visual {
+    margin-top: 0.25rem;
   }
 }
-@media (min-width: 1040px) {
-  .evidence__list {
+.hero__lede {
+  max-width: 35rem;
+}
+.hero .signup {
+  margin: clamp(1.5rem, 1.25rem + 1vw, 2rem) 0 0;
+}
+
+/* The research: four figures on a rule, no boxes. */
+.facts {
+  margin-top: clamp(3.5rem, 2.25rem + 5vw, 6rem);
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.facts__title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.facts__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 0;
+  margin-top: 24px;
+}
+.facts__item {
+  padding-right: 16px;
+}
+.facts__item:nth-child(even) {
+  padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
+@media (min-width: 860px) {
+  .facts__list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .facts__item {
+    padding-inline: clamp(16px, 0.5rem + 1.6vw, 32px);
+  }
+  .facts__item:first-child {
+    padding-left: 0;
+  }
+  .facts__item + .facts__item {
+    border-left: 1px solid var(--border);
+  }
 }
-.evidence__item {
-  display: flex;
-  flex-direction: column;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-l);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.evidence__figure {
-  font-size: clamp(2.25rem, 1.85rem + 1.4vw, 2.875rem);
-  font-weight: 720;
+.facts__figure {
+  font-size: clamp(2rem, 1.55rem + 1.7vw, 2.875rem);
+  font-weight: 450;
   line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--leak-text);
+  letter-spacing: -0.05em;
 }
-.evidence__item[data-kind='effort'] .evidence__figure {
-  color: var(--text);
-}
-.evidence__finding {
-  margin-top: 10px;
-  font-weight: 560;
+.facts__finding {
+  max-width: 22ch;
+  margin-top: 12px;
+  font-size: 0.9375rem;
   line-height: 1.45;
-  text-wrap: pretty;
+  color: var(--text-2);
 }
-.evidence__basis {
-  margin-top: auto;
-  padding-top: 14px;
+.facts__source {
+  margin-top: 10px;
   font-size: 0.8125rem;
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--text-3);
 }
-.evidence__basis a {
+.facts__source a {
+  white-space: nowrap;
   color: inherit;
+  text-decoration-color: var(--border-strong);
 }
-.evidence__basis a:hover {
+.facts__source a:hover {
   color: var(--text);
-}
-.evidence__foot {
-  margin-top: 16px;
-  font-size: var(--fs-small);
-  color: var(--text-3);
-  text-align: center;
+  text-decoration-color: currentColor;
 }
 
-/* The waitlist form */
+/* ---------- The waitlist form ---------- */
 .signup {
   max-width: 30rem;
   margin: clamp(1.5rem, 1.25rem + 1.1vw, 2rem) auto 0;
@@ -501,10 +537,10 @@ code,
 }
 .signup__input {
   width: 100%;
-  min-height: 48px;
+  min-height: 46px;
   padding: 0 14px;
   border: 1px solid var(--field-border);
-  border-radius: var(--r-m);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -516,7 +552,6 @@ code,
 .signup__input:focus-visible {
   outline-offset: 1px;
   border-color: var(--focus);
-  border-radius: var(--r-m);
 }
 .signup__input[aria-invalid='true'] {
   border-color: var(--leak-text);
@@ -526,8 +561,49 @@ code,
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
+/* Compact: the field and the button share one box, like a single control. */
+.signup--compact {
+  max-width: 28rem;
+}
+.signup--compact .signup__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.signup--compact .signup__input {
+  flex: 1 1 11rem;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+}
+.signup--compact .signup__input:focus-visible {
+  outline: none;
+}
+.signup--compact .signup__row:has(.signup__input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.signup--compact .signup__row:has([aria-invalid='true']) {
+  border-color: var(--leak-text);
+}
+.signup--compact .btn {
+  flex: 1 0 auto;
+  min-height: 42px;
+}
+@media (min-width: 400px) {
+  .signup--compact .btn {
+    flex-grow: 0;
+  }
+}
 .signup__status {
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: var(--fs-small);
   color: var(--text-2);
 }
@@ -538,16 +614,13 @@ code,
   color: var(--leak-text);
   font-weight: 500;
 }
-.signup__seat {
-  margin-top: 8px;
-  font-size: var(--fs-small);
-  color: var(--brand-text);
-  font-weight: 500;
-}
 .signup__fine {
   margin-top: 12px;
   font-size: var(--fs-small);
   color: var(--text-3);
+}
+.signup__fine a {
+  color: inherit;
 }
 .signup--done {
   padding: 18px 20px;
@@ -557,7 +630,7 @@ code,
   color: var(--text-2);
 }
 .signup__done-title {
-  font-weight: 650;
+  font-weight: 600;
   font-size: 1.125rem;
   color: var(--text);
 }
@@ -566,449 +639,578 @@ code,
 .section {
   padding-block: var(--section-y);
 }
-.section--alt {
-  background: var(--surface-2);
-  border-block: 1px solid var(--border);
-}
 .section-head {
-  max-width: 46rem;
+  max-width: 40rem;
   margin-bottom: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
 }
-.section-head .label {
-  margin-bottom: 10px;
+/* The heading on the left, the content on the right; stacked on a phone. */
+.split {
+  display: grid;
+  gap: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem) 64px;
 }
-.section-head .lede {
-  margin-top: 14px;
+@media (min-width: 960px) {
+  .split {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    align-items: start;
+  }
+  .split__head {
+    position: sticky;
+    top: calc(var(--header-h) + 40px);
+  }
 }
-.section__foot {
-  max-width: 46rem;
-  margin-top: clamp(1.5rem, 1.3rem + 0.9vw, 2.25rem);
+.split__head .lede {
+  margin-top: 12px;
+}
+
+/* ---------- What changes: five lines, the detail behind a "+" ---------- */
+.rows {
+  --row-cols: 2rem minmax(0, 1fr) 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.rows__head {
+  display: none;
+}
+@media (min-width: 760px) {
+  .rows {
+    --row-cols: 2.5rem minmax(0, 1fr) minmax(0, 1fr) 1.5rem;
+    border-top: 0;
+  }
+  .rows__head {
+    display: grid;
+    grid-template-columns: var(--row-cols);
+    column-gap: clamp(16px, 0.5rem + 1.5vw, 32px);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .rows__head span:first-child {
+    grid-column: 2;
+  }
+}
+.row {
+  border-bottom: 1px solid var(--border);
+}
+.row__summary {
+  display: grid;
+  grid-template-columns: var(--row-cols);
+  grid-template-areas:
+    'n today toggle'
+    'n instead toggle';
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: center;
+  padding-block: 18px;
+  cursor: pointer;
+  list-style: none;
+}
+.row__summary::-webkit-details-marker {
+  display: none;
+}
+@media (min-width: 760px) {
+  .row__summary {
+    grid-template-areas: 'n today instead toggle';
+    column-gap: clamp(16px, 0.5rem + 1.5vw, 32px);
+    padding-block: 22px;
+  }
+}
+.row__n {
+  grid-area: n;
+  align-self: start;
+  padding-top: 0.2em;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+.row__today {
+  grid-area: today;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.row__instead {
+  grid-area: instead;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  font-weight: 560;
+  line-height: 1.4;
+  color: var(--text);
+}
+/* On a phone the answer sits under the problem, marked with a trace. */
+@media (max-width: 759px) {
+  .row__instead::before {
+    content: '→ ' / '';
+    color: var(--ok);
+  }
+}
+/* A plus that turns into a cross when the line is open. */
+.row__toggle,
+.qa summary::after {
+  grid-area: toggle;
+  justify-self: end;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--text-2), var(--text-2)) center / 10px 1.5px no-repeat,
+    linear-gradient(var(--text-2), var(--text-2)) center / 1.5px 10px no-repeat;
+  transition:
+    transform 0.25s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+.row__summary:hover .row__toggle,
+.qa summary:hover::after {
+  border-color: var(--text-3);
+  background-color: var(--surface);
+}
+.row[open] .row__toggle,
+.qa[open] summary::after {
+  transform: rotate(45deg);
+}
+.row__summary:hover .row__today {
+  color: var(--text);
+}
+.row__more {
+  display: grid;
+  grid-template-columns: var(--row-cols);
+  column-gap: 12px;
+  row-gap: 14px;
+  padding-bottom: 22px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.row__more p {
+  grid-column: 2;
+  max-width: 34rem;
+}
+.row__label {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+@media (min-width: 760px) {
+  .row__more {
+    column-gap: clamp(16px, 0.5rem + 1.5vw, 32px);
+    padding-bottom: 26px;
+  }
+  .row__more .row__instead-more {
+    grid-column: 3;
+  }
+  .row__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+/* Opening a line slides it open where the browser can animate to "auto". */
+@media (prefers-reduced-motion: no-preference) {
+  .row::details-content,
+  .qa::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.28s ease,
+      content-visibility 0.28s allow-discrete;
+  }
+  .row[open]::details-content,
+  .qa[open]::details-content {
+    block-size: auto;
+  }
+}
+.works-with {
+  margin-top: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+  font-size: 0.9375rem;
+  color: var(--text-3);
+}
+.works-with strong {
+  font-weight: 560;
+  color: var(--text);
+}
+
+/* ---------- The sample map ---------- */
+/* Drawn on the page itself, like the board the product's map is: one grey trace left
+   to right that narrows as people drop, a coloured pad at each step, a short grey exit
+   under each. The step that is worse than usual is the only clay pad, and its exit runs
+   on to what it costs. Fixed vertical rhythm, so trace, pads and exits line up at any
+   width:  label 16 · count 30 · gap 12 · pad 14 (centre at 66) · exit 24 */
+.board {
+  container-type: inline-size;
+}
+.board__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.board__title {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.board__title span {
+  white-space: nowrap;
+  color: var(--text-3);
+}
+.board__tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-3);
+}
+/* Room under the steps for the note that hangs from the worse step. */
+.board__steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 28px;
+  padding-bottom: 52px;
+}
+.board__step {
+  --pad: var(--sage);
+  position: relative;
+  display: grid;
+  grid-template-rows: 16px 30px;
+  justify-items: center;
+  height: 98px;
+  text-align: center;
+}
+.board__step[data-state='worse'] {
+  --pad: var(--clay);
+}
+.board__label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-3);
+}
+.board__count {
+  font-size: clamp(1.0625rem, 0.6rem + 3.6cqi, 1.5rem);
+  font-weight: 450;
+  line-height: 30px;
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+.board__step[data-state='worse'] .board__label,
+.board__step[data-state='worse'] .board__count {
+  color: var(--clay-text);
+}
+/* The trace into each step, as wide as the people who reach it. */
+.board__step::before {
+  content: '';
+  position: absolute;
+  top: 66px;
+  right: 50%;
+  width: 100%;
+  height: var(--w);
+  border-radius: 99px;
+  background: var(--trace);
+  transform: translateY(-50%);
+}
+/* Traffic comes in from the edge of the page. */
+.board__step:first-child::before {
+  width: calc(50% + 28px);
+  background: linear-gradient(to right, transparent, var(--trace) 70%);
+}
+.board__pad {
+  position: absolute;
+  z-index: 1;
+  top: 59px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bg) 0 2px, transparent 2.4px), var(--pad);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.board__step[data-state='worse'] .board__pad {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 7px color-mix(in srgb, var(--clay) 16%, var(--bg));
+}
+/* The exit under each step: a short trace ending in a via. The last step has none. */
+.board__step::after {
+  content: '';
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  width: 10px;
+  height: 22px;
+  margin-left: -5px;
+  background:
+    linear-gradient(var(--trace-2), var(--trace-2)) 50% 0 / 1.5px 14px no-repeat,
+    radial-gradient(
+      circle at 50% 17.5px,
+      transparent 0 2.2px,
+      var(--trace) 2.4px 3.6px,
+      transparent 3.8px
+    );
+}
+.board__step:last-child::after {
+  content: none;
+}
+/* The worse step's exit runs on to what it costs. */
+.board__step[data-state='worse']::after {
+  width: 1.5px;
+  height: auto;
+  bottom: -4px;
+  margin-left: -0.75px;
+  background: var(--trace);
+}
+.board__alert {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.board__alert strong {
+  font-weight: 560;
+  color: var(--clay-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board__step[data-state='worse'] .board__pad::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border: 1.5px solid var(--clay);
+    border-radius: 50%;
+    opacity: 0;
+    animation: board-ping 3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+}
+@keyframes board-ping {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+/* A narrow page: the same steps top to bottom, one grey trace down the left, the note
+   under the step it belongs to. */
+@container (max-width: 360px) {
+  .board__steps {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 20px;
+    padding-bottom: 0;
+  }
+  .board__steps::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 24px;
+    left: 7px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, transparent, var(--trace) 24px);
+    transform: translateX(-50%);
+  }
+  .board__step {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    grid-template-rows: 48px auto;
+    column-gap: 16px;
+    align-items: center;
+    justify-items: start;
+    height: auto;
+    text-align: left;
+  }
+  .board__label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .board__count {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 1.25rem;
+  }
+  .board__pad {
+    top: 17px;
+    left: 0;
+    margin-left: 0;
+  }
+  .board__step::before,
+  .board__step::after {
+    content: none;
+  }
+  .board__alert {
+    position: static;
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    margin-bottom: 12px;
+    transform: none;
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+/* ---------- How it works: a trace, top to bottom ---------- */
+.timeline {
+  display: grid;
+}
+.timeline__item {
+  position: relative;
+  padding: 0 0 clamp(1.75rem, 1.5rem + 1vw, 2.5rem) 56px;
+}
+.timeline__item:last-child {
+  padding-bottom: 0;
+}
+.timeline__item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 36px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--border-strong);
+}
+.timeline__node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+/* Only the first step needs the founder, so only the first is filled. */
+.timeline__item:first-child .timeline__node {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+.timeline__when {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.timeline__title {
+  font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -0.022em;
+}
+.timeline__body {
+  max-width: 34rem;
+  margin-top: 6px;
+  color: var(--text-2);
+}
+.assure {
+  display: grid;
+  gap: 10px;
+  margin-top: clamp(2rem, 1.75rem + 1vw, 2.75rem);
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 640px) {
+  .assure {
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 28px;
+  }
+}
+.assure li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 0.9375rem;
   color: var(--text-2);
 }
-.section__foot a,
-.qa__a a,
-.signup__fine a {
-  color: var(--brand-text);
-  font-weight: 500;
+.assure svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* ---------- What changes: today on the left, the answer on the right ---------- */
-.contrast {
-  display: grid;
-  gap: clamp(1.25rem, 0.9rem + 1.4vw, 1.75rem);
-}
-.contrast__row {
-  display: grid;
-  gap: 8px;
-  align-items: stretch;
-}
-@media (min-width: 880px) {
-  .contrast__row {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr);
-    gap: 16px;
-  }
-}
-/* Beside the map, the problem sits level with the answer instead of stretching. */
-.contrast__row:has(.journey) {
-  align-items: center;
-}
-.contrast__side {
-  padding: clamp(20px, 1.1rem + 0.6vw, 28px);
-  border: 1px solid var(--border);
-  border-radius: var(--r-l);
-}
-.contrast__side--today {
-  background: var(--leak-tint);
-  border-color: color-mix(in srgb, var(--leak) 16%, var(--border));
-}
-.contrast__side--instead {
-  background: var(--surface);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
-}
-.contrast__tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-size: var(--fs-micro);
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.contrast__tag::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: currentColor;
-}
-.contrast__side--today .contrast__tag {
-  color: var(--leak-text);
-}
-.contrast__side--instead .contrast__tag {
-  color: var(--brand-text);
-}
-.contrast__side--instead .contrast__tag::before {
-  border-radius: 50%;
-}
-.contrast__title {
-  font-size: var(--fs-card);
-  font-weight: 650;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.contrast__title + p {
-  margin-top: 8px;
-  color: var(--text-2);
-  text-wrap: pretty;
-}
-.contrast__arrow {
-  justify-self: center;
-  align-self: center;
-  color: var(--text-3);
-  font-size: 1.25rem;
-  line-height: 1;
-  transform: rotate(90deg);
-}
-@media (min-width: 880px) {
-  .contrast__arrow {
-    font-size: 1.5rem;
-    transform: none;
-  }
-}
-
-/* The simulated map: left to right when there is room, top to bottom when not. */
-.journey {
-  container-type: inline-size;
-  margin-top: 20px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-m);
-  background: var(--bg);
-}
-.journey__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.journey__title {
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  color: var(--text-2);
-}
-.journey__sim {
-  padding: 1px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: var(--fs-micro);
-  font-weight: 650;
-  color: var(--warn);
-}
-.journey__steps {
-  display: grid;
-}
-.journey__step {
-  --edge: var(--primary);
+/* ---------- The waitlist ---------- */
+.join {
   position: relative;
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
-  column-gap: 12px;
-  align-items: center;
-  padding-block: 7px;
-  font-size: var(--fs-small);
-}
-.journey__step[data-state='worse'] {
-  --edge: var(--leak);
-}
-.journey__step[data-state='few'] {
-  --edge: var(--few);
-}
-/* The trace into each step takes that step's state. */
-.journey__step + .journey__step::before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  bottom: 50%;
-  width: 2px;
-  height: 100%;
-  background: var(--edge);
-}
-.journey__step[data-state='few']::before {
-  background: repeating-linear-gradient(to bottom, var(--few) 0 4px, transparent 4px 7px);
-}
-.journey__node {
-  position: relative;
-  z-index: 1;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--edge);
-}
-.journey__step[data-state='worse'] .journey__node {
-  box-shadow: 0 0 0 4px var(--leak-soft);
-}
-.journey__step[data-state='few'] .journey__node {
-  border: 2px dashed var(--few);
-  background: var(--bg);
-}
-.journey__label {
-  font-weight: 560;
-}
-.journey__people {
-  color: var(--text-2);
-}
-.journey__stuck {
-  grid-column: 2 / -1;
-  justify-self: start;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--leak-soft);
-  color: var(--leak-text);
-  font-size: var(--fs-micro);
-  font-weight: 650;
-  line-height: 1.35;
-}
-.journey__stuck > span {
-  white-space: nowrap;
-}
-.journey__stuck > span + span::before {
-  content: '· ' / '';
-}
-@container (min-width: 380px) {
-  .journey__steps {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .journey__step {
-    grid-template-columns: none;
-    justify-items: center;
-    align-content: start;
-    row-gap: 4px;
-    padding-block: 0;
-    text-align: center;
-  }
-  .journey__step + .journey__step::before {
-    left: auto;
-    right: 50%;
-    top: 6px;
-    bottom: auto;
-    width: 100%;
-    height: 2px;
-  }
-  .journey__step[data-state='few']::before {
-    background: repeating-linear-gradient(to right, var(--few) 0 4px, transparent 4px 7px);
-  }
-  .journey__node {
-    margin-bottom: 4px;
-  }
-  .journey__stuck {
-    grid-column: auto;
-    justify-self: center;
-    padding-inline: 6px;
-  }
-  .journey__stuck > span {
-    display: block;
-  }
-  .journey__stuck > span + span::before {
-    content: none;
-  }
-}
-.journey__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  font-size: var(--fs-micro);
-  color: var(--text-3);
-}
-.journey__legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.journey__legend li::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--primary);
-}
-.journey__legend li[data-state='worse']::before {
-  background: var(--leak);
-}
-.journey__legend li[data-state='few']::before {
-  border: 2px dashed var(--few);
-  background: transparent;
-}
-
-/* The tools it works with: names, grouped by what the connection does. */
-.works-with {
-  margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
-  padding: clamp(20px, 1rem + 1.4vw, 36px);
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(2.75rem, 2rem + 3.5vw, 5rem) clamp(1.25rem, 0.75rem + 2vw, 3rem);
   border: 1px solid var(--border);
   border-radius: var(--r-xl);
-  background: var(--surface-2);
-}
-.works-with__title {
-  margin-bottom: 20px;
-  font-size: var(--fs-card);
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.works-with__list {
-  display: grid;
-  gap: 18px 32px;
-}
-@media (min-width: 720px) {
-  .works-with__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1040px) {
-  .works-with__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.works-with__group dt {
-  margin-bottom: 8px;
-  font-size: var(--fs-micro);
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.chip {
-  padding: 4px 11px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
   background: var(--surface);
-  font-size: var(--fs-small);
-  font-weight: 560;
+  text-align: center;
 }
-.works-with__note {
-  display: block;
-  margin-top: 6px;
-  font-size: var(--fs-micro);
-  color: var(--text-3);
+.join::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--text) 12%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 55% 70% at 50% 100%, #000 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse 55% 70% at 50% 100%, #000 10%, transparent 70%);
 }
-.works-with .section__foot {
-  margin-top: 24px;
+.join .lede {
+  margin-top: 12px;
 }
-
-/* ---------- How it works: three steps, then the doubts ---------- */
-.steps {
-  display: grid;
-  gap: 12px;
+.join .signup {
+  margin: clamp(1.5rem, 1.25rem + 1vw, 2rem) auto 0;
 }
-@media (min-width: 760px) {
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.steps__item {
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-l);
-  background: var(--surface);
-}
-.steps__when {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--text-2);
-}
-.steps__n {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
-  font-size: var(--fs-small);
-  font-weight: 700;
-}
-.steps__title {
-  margin-top: 14px;
-  font-size: var(--fs-card);
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.steps__title + p {
-  margin-top: 6px;
-  color: var(--text-2);
-}
-.doubts {
-  margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
-}
-.doubts__title {
-  margin-bottom: 16px;
-  font-size: var(--fs-card);
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.doubts__list {
-  display: grid;
-  gap: 12px;
-}
-@media (min-width: 760px) {
-  .doubts__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.doubts__item {
-  padding: 20px 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-l);
-  background: var(--surface);
-}
-.doubts__item dt {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: var(--fs-h3);
-  font-weight: 650;
-  line-height: 1.4;
-}
-.doubts__item dt::before {
-  content: '✓' / '';
-  flex: none;
-  color: var(--brand-text);
-  font-weight: 700;
-}
-.doubts__item dd {
-  margin-top: 6px;
-  padding-left: 24px;
-  color: var(--text-2);
+.join .signup__fine {
+  text-align: center;
 }
 
 /* ---------- FAQ ---------- */
-.faq {
-  display: grid;
-  gap: 8px 64px;
+.faq__more {
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  color: var(--text-3);
 }
-@media (min-width: 960px) {
-  .faq {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-    align-items: start;
-  }
-}
-.faq .section-head {
-  margin-bottom: 8px;
+.faq__more a {
+  color: var(--text);
 }
 .faq__list {
   border-top: 1px solid var(--border);
@@ -1021,7 +1223,7 @@ code,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 0;
+  padding-block: 18px;
   cursor: pointer;
   list-style: none;
 }
@@ -1030,85 +1232,25 @@ code,
 }
 .qa summary h3 {
   font-size: var(--fs-h3);
-  font-weight: 620;
+  font-weight: 520;
   line-height: 1.4;
 }
-/* A plus that becomes a minus when the answer is open. */
 .qa summary::after {
   content: '';
   flex: none;
-  width: 14px;
-  height: 14px;
-  background:
-    linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat;
-  color: var(--text-3);
-}
-.qa[open] summary::after {
-  background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat;
 }
 .qa__a {
-  max-width: 44rem;
-  padding-bottom: 20px;
+  max-width: 40rem;
+  padding: 0 40px 20px 0;
   color: var(--text-2);
 }
-
-/* ---------- The waitlist: what you get, and the form ---------- */
-.join {
-  display: grid;
-  gap: 28px;
-  padding: clamp(24px, 1rem + 3vw, 56px);
-  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
-  border-radius: var(--r-xl);
-  background: var(--brand-soft);
-}
-@media (min-width: 900px) {
-  .join {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 56px;
-  }
-}
-.join .label {
-  margin-bottom: 10px;
-}
-.join__points {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-}
-.join__points li {
-  position: relative;
-  padding-left: 28px;
-  color: var(--text-2);
-}
-.join__points li::before {
-  content: '✓' / '';
-  position: absolute;
-  left: 2px;
-  color: var(--brand-text);
-  font-weight: 700;
-}
-.join__form {
-  padding: clamp(20px, 1rem + 1vw, 32px);
-  border-radius: var(--r-l);
-  background: var(--surface);
-  box-shadow: var(--shadow-md);
-}
-.join .signup {
-  max-width: none;
-  margin: 0;
-}
-.join .signup__row {
-  grid-template-columns: minmax(0, 1fr);
-}
-.join .signup .btn {
-  width: 100%;
+.qa__a a {
+  color: var(--text);
 }
 
 /* ---------- Footer ---------- */
 .site-footer {
-  padding-block: clamp(2.5rem, 2rem + 2.2vw, 3.75rem) 28px;
+  padding-block: clamp(2.5rem, 2rem + 2.2vw, 3.5rem) 28px;
   border-top: 1px solid var(--border);
 }
 .site-footer__grid {
@@ -1121,7 +1263,7 @@ code,
 }
 @media (min-width: 880px) {
   .site-footer__grid {
-    grid-template-columns: 1.7fr 1fr 1.3fr 1fr;
+    grid-template-columns: 1.8fr 1fr 1.2fr 1fr;
     gap: 40px;
   }
   .site-footer__brand {
@@ -1129,15 +1271,19 @@ code,
   }
 }
 .site-footer__brand p {
-  max-width: 36ch;
+  max-width: 34ch;
   margin-top: 12px;
   font-size: var(--fs-small);
-  color: var(--text-2);
+  color: var(--text-3);
 }
 .site-footer__h {
-  margin-bottom: 10px;
-  font-size: var(--fs-small);
-  font-weight: 600;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 .site-footer ul {
   display: grid;
@@ -1146,13 +1292,12 @@ code,
 .site-footer li a {
   display: inline-block;
   padding-block: 4px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-small);
   color: var(--text-2);
   text-decoration: none;
 }
 .site-footer li a:hover {
   color: var(--text);
-  text-decoration: underline;
 }
 .site-footer__base {
   display: flex;
@@ -1162,45 +1307,22 @@ code,
   margin-top: clamp(2rem, 1.6rem + 1.8vw, 3rem);
   padding-top: 20px;
   border-top: 1px solid var(--border);
-  font-size: var(--fs-small);
+  font-size: 0.8125rem;
   color: var(--text-3);
+}
+.site-footer__base a {
+  color: inherit;
 }
 .site-footer:not(:has(.site-footer__grid)) .site-footer__base {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
 }
-
-/* ---------- Sticky phone bar ---------- */
-.mobile-cta {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 30;
-  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(10px);
-  transform: translateY(110%);
-  visibility: hidden;
-  transition:
-    transform 0.2s ease,
-    visibility 0.2s;
-}
-.mobile-cta.is-visible {
-  transform: none;
-  visibility: visible;
-}
-.mobile-cta .btn {
-  width: 100%;
-}
-@media (min-width: 760px) {
-  .mobile-cta {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .mobile-cta,
-  .btn {
+  .btn,
+  .site-nav a,
+  .row__toggle,
+  .qa summary::after {
     transition: none;
   }
 }
@@ -1399,7 +1521,7 @@ code,
 .prose blockquote {
   margin-inline: 0;
   padding: 12px 16px;
-  border-left: 3px solid var(--flow);
+  border-left: 3px solid var(--ok);
   border-radius: 0 var(--r-s) var(--r-s) 0;
   background: var(--surface-2);
 }
@@ -1529,7 +1651,6 @@ code,
 /* ---------- Print ---------- */
 @media print {
   .site-header,
-  .mobile-cta,
   .signup {
     display: none !important;
   }

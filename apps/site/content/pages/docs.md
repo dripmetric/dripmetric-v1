@@ -82,7 +82,7 @@ dripmetric.identify(user.id, { email: user.email, userIdHmac });
 
 **On any other provider**, send the payment events yourself, from the webhook handler you already have, with the same `track()` call as any other event — so Paddle, Lemon Squeezy, a billing table of your own and the rest all work the same way.
 
-**One event switches on the payment leaks:** `Subscription Started`, sent the first time someone actually pays. Amounts are in minor units (cents), with a currency code.
+**One event switches on the payment checks:** `Subscription Started`, sent the first time someone actually pays. Amounts are in minor units (cents), with a currency code.
 
 ```js
 // In your billing webhook handler, after you have verified the webhook.
@@ -103,7 +103,7 @@ Two details that matter: trials create zero-amount invoices, so only count a pay
 
 **Trial dates** switch on [trial ended unpaid](https://dripmetric.com/leaks#trial-ended-unpaid): send a `trialEndsAt` trait when a trial starts, or a `Trial Ended` event.
 
-**Your list price** turns leak counts into money: set it during setup, and every leak shows `people × list price` with the formula beside the number. See [what a leak is worth](https://dripmetric.com/leaks#money).
+**Your list price** turns counts into money: set it during setup, and every drop shows `people × list price` with the formula beside the number. See [what a drop costs](https://dripmetric.com/leaks#money).
 
 ## 6. Other stacks {#stacks}
 

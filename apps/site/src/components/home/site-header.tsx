@@ -6,9 +6,10 @@ import { withBase } from '@/lib/paths';
 export const WAITLIST_ID = 'waitlist';
 
 /**
- * The brand small on the left, four places to read more, and the one action. On a
- * phone the button gives way to the brand: the hero's own button and the sticky phone
- * bar carry the action there.
+ * The brand on the left, three places on the home page in the middle, the one action on
+ * the right. The guides are not here: they live in the footer (11 Dec 2026), so the bar
+ * stays about the product. On a phone the links give way and the button stays, so the
+ * action is one tap away on every screen.
  */
 export function SiteHeader({ nav = true }: { nav?: boolean }) {
   return (
@@ -19,16 +20,13 @@ export function SiteHeader({ nav = true }: { nav?: boolean }) {
           <nav className="site-nav" aria-label="Main">
             <ul>
               <li>
-                <a href={withBase('/leaks')}>Where revenue leaks</a>
+                <a href={withBase('/#how-it-works')}>How it works</a>
               </li>
               <li>
                 <a href={withBase('/security')}>Security</a>
               </li>
               <li>
-                <a href={withBase('/guides')}>Guides</a>
-              </li>
-              <li>
-                <a href={withBase('/compare')}>Compare</a>
+                <a href={withBase('/#faq')}>FAQ</a>
               </li>
             </ul>
           </nav>

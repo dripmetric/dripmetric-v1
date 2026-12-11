@@ -1,63 +1,65 @@
-import { CTA_LABEL, RESEARCH } from '@/content/site';
-import { WAITLIST_ID } from './site-header';
+import { SignupForm } from '@/components/signup-form';
+import { CTA_LABEL, RESEARCH, SITE } from '@/content/site';
+import { JourneySample } from './journey-sample';
 
-/** The id of the hero's button, which the sticky phone bar watches. */
-export const HERO_CTA_ID = 'hero-cta';
+/** The id of the hero's form. */
+export const HERO_FORM_ID = 'hero-waitlist';
 
 /**
- * The first screen: the pain a founder feels most, in their own words, then what
- * Dripmetric does about it, then one button. Under it, the evidence that it is not just
- * them: four outside findings, each with the number its source published and a link
- * (src/content/site.ts, RESEARCH). Money figures are red; the hours figure is ink.
- *
- * The headline is a general fact the findings back, then a question about the reader's
- * own product: no claim about their numbers that we cannot know.
+ * The first screen, in the founder's words (11 Dec 2026): the headline, two lines, the
+ * form. The headline runs the full width in two clauses, the first in a lighter ink, so
+ * the weight falls on "where your signups drop" without bold. Under it the page splits:
+ * the two lines and the form on the left, the map the product draws on the right
+ * (simulated, and labelled so). Under it, the research as four plain figures on a
+ * rule: outside numbers, never ours, each linked to where it was published
+ * (src/content/site.ts, RESEARCH).
  */
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="wrap">
-        <div className="hero__inner">
-          <h1 id="hero-title" className="display">
-            Most signups <span className="hl">never pay.</span>{' '}
-            <span className="display__turn">Can you see where yours stop?</span>
+        <div className="hero__grid">
+          <h1 id="hero-title" className="display hero__title">
+            <span className="display__quiet">Too many dashboards and tools,</span>{' '}
+            <span className="display__main">yet you fail to know where your signups drop</span>
           </h1>
-          <p className="lede">
-            Between a visitor’s first visit and their first payment, people stall, cards fail and
-            buyers go quiet. Your analytics shows clicks. Stripe shows payments. Nothing shows the
-            gap. Dripmetric draws it as one map and puts a number on every leak.
-          </p>
-          <p className="hero__cta" id={HERO_CTA_ID}>
-            <a className="btn btn--primary btn--lg" href={`#${WAITLIST_ID}`}>
-              {CTA_LABEL}
-              <span className="btn__arrow" aria-hidden="true">
-                ↓
-              </span>
-            </a>
-          </p>
+          <div className="hero__copy">
+            <p className="lede hero__lede">
+              Dripmetric joins your product events and Stripe into one map of where people stop, and
+              what it costs you.
+            </p>
+            <SignupForm
+              source="hero"
+              id={HERO_FORM_ID}
+              endpoint={SITE.waitlistEndpoint}
+              contactEmail={SITE.contactEmail}
+              label={CTA_LABEL}
+              compact
+            />
+          </div>
+          <div className="hero__visual">
+            <JourneySample />
+          </div>
         </div>
-        <div className="evidence" aria-labelledby="evidence-title">
-          <h2 id="evidence-title" className="evidence__title">
-            It isn’t only you. What the research says:
+
+        <div className="facts" aria-labelledby="facts-title">
+          <h2 id="facts-title" className="facts__title">
+            Industry research, not our data
           </h2>
-          <ul className="evidence__list">
+          <ul className="facts__list">
             {RESEARCH.map((item) => (
-              <li className="evidence__item" key={item.id} data-kind={item.kind}>
-                <p className="evidence__figure num">{item.figure}</p>
-                <p className="evidence__finding">{item.finding}</p>
-                <p className="evidence__basis">
-                  {item.basis}{' '}
+              <li className="facts__item" key={item.id}>
+                <p className="facts__figure num">{item.figure}</p>
+                <p className="facts__finding">{item.finding}</p>
+                <p className="facts__source">
+                  {item.basis ? <>{item.basis} · </> : null}
                   <a href={item.source.url} rel="noopener">
-                    {item.source.name}, {item.source.detail}
+                    {item.source.name}
                   </a>
                 </p>
               </li>
             ))}
           </ul>
-          <p className="evidence__foot">
-            Industry figures, not ours. Yours are counted from your own data, with the sum beside
-            every number.
-          </p>
         </div>
       </div>
     </section>

@@ -23,10 +23,11 @@ apps/site/
                         is checked against
   src/content/pages.ts  the guide pages: search title, description, schema type, related pages
   src/content/waitlist-messages.ts  what a visitor reads after joining, one copy for both paths
-  src/components/home/  one server component per home section: hero, what-changes,
-                        how-it-works, waitlist, faq, header, footer
-  src/components/       article-page (the guide layout) and the two client parts:
-                        the waitlist form and the sticky phone bar
+  src/components/home/  one server component per home section: hero (with
+                        journey-sample, the simulated map), what-changes, how-it-works,
+                        waitlist, faq, header, footer
+  src/components/       article-page (the guide layout) and the one client part:
+                        the waitlist form
   src/lib/              structured data (JSON-LD), Markdown rendering, shared Open Graph,
                         waitlist-handler.ts (the endpoint, testable without Next.js)
   public/               robots.txt · sitemap.xml · og.png · icons · site.webmanifest
@@ -41,27 +42,28 @@ apps/site/
 
 ## One page, one job
 
-The home page says what Dripmetric is — a revenue-leak map for self-serve SaaS — and
-asks for one thing: a work email on the waitlist. It tells one story, in the founder's
-order (11 Dec 2026): the pain founders feel most (most signups never pay, and nobody can
-see where), backed by four sourced findings, three about money and one about hours; what
-each leak costs today against what changes, side by side, and the tools it works with;
-how it works in three steps, with the doubts answered (it will not slow your product,
-it cannot touch your money, your customers stay masked, we never contact your users);
-the waitlist; and the questions founders ask. Five sections, and nothing else. Depth
-lives on the pages below, each of which owns one topic and is linked from the section that
-raises it.
+The home page says what Dripmetric is — it shows founders of self-serve SaaS where their
+signups drop before they pay — and asks for one thing: a work email on the waitlist. It
+tells one story, in the founder's order and words (11 Dec 2026), and keeps it short:
+"Too many dashboards and tools, yet you fail to know where your signups drop", two
+lines and the form, the simulated map beside them, and four sourced findings under them;
+five lines of today against what changes, the detail behind a "+", and one line on the
+tools (two names); how it works in three steps, top to bottom, with three doubts in a
+few words; the waitlist; the FAQ, which answers the doubts in full. Five sections, and
+nothing else. Depth lives on the guide pages, which are linked from the footer, not the
+header.
 
 These rules hold the site honest:
 
-- **Only what is true today.** The first screen is the pain, one paragraph of what
-  Dripmetric does, and one button, with the sourced findings directly under it. The only
+- **Only what is true today.** The first screen is the pain, two lines of what
+  Dripmetric does, and the form, with the sourced findings directly under it. The only
   sample data is the journey map, marked simulated on the map and in its caption. The verbs are see, find, show, measure and work with you — never "we
   fix", "we recover", a percentage, "real-time", "AI-powered" or "proven" — and nothing
   messages anyone's users (the guide, "Claims we can and cannot make").
-- **One sentence about price, and no price list.** The home FAQ and `/about` say the money
-  audit and the free level are free and that the service's prices come at launch, and
-  nothing else (founder's call, 25 Nov 2026; the guide). No plan names, no amounts, no
+- **One sentence about price, and no price list.** The home FAQ and `/about` say joining
+  and the free level are free and that the paid plans' prices come at launch, and nothing
+  else (founder's call, 25 Nov 2026). The money audit is not offered on the site (founder's
+  call, 11 Dec 2026). No plan names, no amounts, no
   Offer markup until prices go live. `/pricing` is a permanent redirect to the home page
   (`content/redirects.json`).
 - **No package registry before launch.** No page names npm, an install command or a
@@ -237,16 +239,19 @@ otherwise opens a pre-filled email to `hello@dripmetric.com`.
 
 `src/app/globals.css` is the whole of it: tokens first, then components in page order.
 
-- **A ledger, light only: paper, ink, red and green.** Warm paper and near-black ink
-  carry the text. Red is money lost — the drop in the mark, "never pay" in the headline,
-  the research figures, the "Today" side of each row. Green is money kept, and the
-  action: the buttons, the "With Dripmetric" side, the waitlist panel. The founder asked
-  for a light theme (11 Dec 2026), so there are no dark bands and no dark mode. Every
-  text pair passes WCAG 2.2 AA.
-- **Two faces, 52 KB**: Geist for everything a person reads, Geist Mono for code. Both are self-hosted (the product promises the IP is
+- **Paper and ink, light only, quiet on purpose.** Warm paper and near-black ink carry
+  the page; hierarchy comes from size, weight and grey rather than boxes, bold or colour.
+  The one action is an ink button. On the sample map the lines are warm grey and only
+  the steps carry colour: clay is a drop (a step worse than usual, people stuck, money
+  at stake), sage a step that is fine. Small labels are Geist Mono in capitals. The founder
+  asked for a light theme and an elegant, concise page (11 Dec 2026): no dark mode, no
+  cards around the figures, the detail behind a "+". Every text pair passes WCAG 2.2 AA.
+- **Two faces, 52 KB**: Geist for everything a person reads, Geist Mono for code and
+  small labels. Both are self-hosted (the product promises the IP is
   never stored, so the site does not hand visitors' IPs to a font CDN).
-- No JavaScript is needed to read the page. The only two client components are the waitlist
-  form and the sticky phone bar.
+- No JavaScript is needed to read the page: the "+" lines and the FAQ are native
+  `<details>`. The only client component is the waitlist form; the header's button keeps
+  the action one tap away on a phone, so there is no sticky bar.
 
 ## Deploy (Vercel, like the founder app) — the production choice
 
@@ -366,9 +371,9 @@ Google Search.
 - **No made-up scenarios.** The home page and `/leaks` use outside research, not
   hypothetical users. The home page's journey map and the worked example in the
   trial-to-paid guide say their numbers are simulated.
-- **Every claim on the home page names its code.** `CONTRASTS`, `INTEGRATIONS` and
-  `DOUBTS` in `src/content/site.ts` name the milestone or file behind each one; nothing
-  there is planned work.
+- **Every claim on the home page names its code.** `CONTRASTS`, `WORKS_WITH`, `STEPS`
+  and `ASSURANCES` in `src/content/site.ts`, and the FAQ in `faq.tsx`, name the milestone
+  or file behind each one; nothing there is planned work.
 - **Edit the page, then the Markdown copy.** `content/index.body.md` restates the home page
   for AI clients. When a fact changes, change it there too, then run `pnpm site:markdown`.
   The guide pages have no second copy: edit `content/pages/*.md` and run the same command.

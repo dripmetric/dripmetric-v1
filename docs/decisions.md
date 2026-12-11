@@ -2807,3 +2807,9 @@ carry colour: sage `--sage` #5f8a72 for a step that is fine, clay `--clay` #bb62
 one worse than usual, both 3:1 and up as UI colours; clay text `--clay-text` #a24e37 (5.5:1)
 for that step's words. The note is plain text, no box. `--ok` moves from #0f7a55 to a
 deeper sage #4f7a63 (4.7:1) so the checks and arrows elsewhere match the map.
+
+**The header, links only (same day).** The founder moved the three links (How it works,
+Security, FAQ) to the far right and took "Join the waitlist" out of the bar. The hero
+form and the waitlist section carry the action. The links now show on phones too, smaller,
+so the bar is never just a logo; below 380px Security gives way, since the footer links it
+and all three no longer fit on one line. The last link's text ends on the page edge.

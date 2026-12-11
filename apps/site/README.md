@@ -99,7 +99,9 @@ said, say it on the page that owns the topic and link to it.
 | `/compare/posthog`                 | "posthog alternatives", "dripmetric vs posthog"                           | `content/pages/compare/…`        |
 | `/privacy`                         | —                                                                         | `src/app/privacy/page.tsx`       |
 
-The header links Where revenue leaks, Security, Guides and Compare. A page under `/guides/` or
+The header holds the brand on the left and three links on the far right: How it works,
+Security and FAQ (Security gives way below 380px; the footer links it). It has no button.
+The guides and Compare are linked from the footer. A page under `/guides/` or
 `/compare/` has its hub as the middle breadcrumb, in the HTML and in BreadcrumbList; each
 hub is a CollectionPage whose ItemList is the list on the page (`items` in
 `src/content/pages.ts`), and `pnpm site:check` fails if a hub misses a page under its path.
@@ -250,8 +252,8 @@ otherwise opens a pre-filled email to `hello@dripmetric.com`.
   small labels. Both are self-hosted (the product promises the IP is
   never stored, so the site does not hand visitors' IPs to a font CDN).
 - No JavaScript is needed to read the page: the "+" lines and the FAQ are native
-  `<details>`. The only client component is the waitlist form; the header's button keeps
-  the action one tap away on a phone, so there is no sticky bar.
+  `<details>`. The only client component is the waitlist form. The header has no button:
+  the hero form and the waitlist section carry the one action, and there is no sticky bar.
 
 ## Deploy (Vercel, like the founder app) — the production choice
 

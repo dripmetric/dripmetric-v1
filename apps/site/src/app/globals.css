@@ -312,22 +312,13 @@ code,
   -webkit-backdrop-filter: saturate(1.6) blur(14px);
   border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
+/* The brand on the left, the links on the far right, on every screen. */
 .site-header__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   min-height: var(--header-h);
-}
-/* Wide screens: the links sit in the true centre, whatever the brand and button weigh. */
-@media (min-width: 820px) {
-  .site-header__inner {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-  }
-  .site-header__cta {
-    justify-self: end;
-  }
 }
 .brand {
   display: inline-flex;
@@ -355,17 +346,20 @@ code,
 .mark-drop {
   fill: var(--leak);
 }
+/* The last link's text ends on the page edge; its padding hangs past it. */
 .site-nav {
-  display: none;
+  --nav-pad: 12px;
 }
 .site-nav ul {
   display: flex;
-  gap: 4px;
+  gap: 2px;
+  margin-right: calc(-1 * var(--nav-pad));
 }
 .site-nav a {
   display: inline-block;
-  padding: 7px 12px;
+  padding: 7px var(--nav-pad);
   border-radius: 8px;
+  white-space: nowrap;
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--text-2);
@@ -378,9 +372,18 @@ code,
   background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
 }
-@media (min-width: 820px) {
+@media (max-width: 519px) {
   .site-nav {
-    display: block;
+    --nav-pad: 8px;
+  }
+  .site-nav a {
+    font-size: 0.875rem;
+  }
+}
+/* The smallest phones: Security gives way (the footer links it), the rest stay legible. */
+@media (max-width: 379px) {
+  .site-nav__roomy {
+    display: none;
   }
 }
 

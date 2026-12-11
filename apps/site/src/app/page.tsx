@@ -1,14 +1,11 @@
 import type { Metadata } from 'next';
 import { Faq, HOME_FAQ } from '@/components/home/faq';
-import { Features } from '@/components/home/features';
-import { FinalCta } from '@/components/home/final-cta';
-import { Fit } from '@/components/home/fit';
 import { HERO_CTA_ID, Hero } from '@/components/home/hero';
 import { HowItWorks } from '@/components/home/how-it-works';
-import { Problem } from '@/components/home/problem';
 import { SiteFooter } from '@/components/home/site-footer';
 import { SiteHeader, WAITLIST_ID } from '@/components/home/site-header';
-import { Trust } from '@/components/home/trust';
+import { Waitlist } from '@/components/home/waitlist';
+import { WhatChanges } from '@/components/home/what-changes';
 import { MobileCta } from '@/components/mobile-cta';
 import { CTA_LABEL, SITE } from '@/content/site';
 import { HOME_DESCRIPTION, HOME_TITLE, OPEN_GRAPH, SHARE_TITLE } from '@/lib/metadata';
@@ -34,15 +31,15 @@ export const metadata: Metadata = {
 export const dynamic = 'force-static';
 
 /**
- * One page, one story, one action (the landing-page guide, 8 Dec 2026):
- *   the pain        — Hero: the most expensive leak a founder can name, with its source
- *   the problem     — Problem: where the rest goes, stage by stage, from outside research
- *   the answer      — HowItWorks: three steps, only the first needs you, and the audit
- *   what you hold   — Features: what arrives each month
- *   the objection   — Trust: is it safe to give them my Stripe?
- *   the fit         — Fit: who it is for, and who it is not for (prices at launch)
+ * One page, one story, one action, in the founder's order (11 Dec 2026):
+ *   the pain        — Hero: most signups never pay, and you can't see where; four
+ *                     outside findings under it, money and hours
+ *   what changes    — WhatChanges: today vs with Dripmetric, left and right, and the
+ *                     tools it works with
+ *   the process     — HowItWorks: three steps, then the doubts (speed, Stripe, privacy,
+ *                     your users)
+ *   the ask         — Waitlist: what joining gets you, and the form
  *   the last doubts — Faq
- *   the ask         — FinalCta: the waitlist
  * `pnpm site:check` holds it to 8 sections and 1,400 words, so depth goes on the linked
  * pages and never back onto this one.
  */
@@ -56,13 +53,10 @@ export default function HomePage() {
       <SiteHeader />
       <main id="main">
         <Hero />
-        <Problem />
+        <WhatChanges />
         <HowItWorks />
-        <Features />
-        <Trust />
-        <Fit />
+        <Waitlist />
         <Faq />
-        <FinalCta />
       </main>
       <SiteFooter />
       <MobileCta heroFormId={HERO_CTA_ID} finalFormId={WAITLIST_ID} label={CTA_LABEL} />

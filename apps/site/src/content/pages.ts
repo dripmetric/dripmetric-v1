@@ -54,16 +54,16 @@ export interface ArticleMeta {
 export const ARTICLES: Record<ArticleId, ArticleMeta> = {
   about: {
     id: 'about',
-    metaTitle: 'About Dripmetric — a revenue-leak map for self-serve SaaS',
+    metaTitle: 'About Dripmetric — where your SaaS signups drop',
     description:
-      'Dripmetric is a revenue-leak map for self-serve SaaS on Stripe. What it does and never does, who it is for, and where it stands today.',
+      'Dripmetric shows founders of self-serve SaaS where their signups drop before they pay. What it does and never does, who it is for, and where it stands.',
     kicker: 'About',
     schemaType: 'AboutPage',
     published: '2026-11-25',
     related: ['security', 'leaks', 'compare'],
     cta: {
-      title: 'See what last month cost you',
-      body: 'A free money audit, from your own Stripe and your own events.',
+      title: 'See where your signups drop',
+      body: 'Join the waitlist. Invites go out in small groups.',
     },
   },
   security: {
@@ -76,22 +76,22 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     published: '2026-12-08',
     related: ['about', 'docs', 'leaks'],
     cta: {
-      title: 'See what last month cost you',
-      body: 'A free money audit, read-only, from your own Stripe and your own events.',
+      title: 'See where your signups drop',
+      body: 'Read-only from the first key. Join the waitlist; invites go out in small groups.',
     },
   },
   leaks: {
     id: 'leaks',
-    metaTitle: 'The nine revenue leaks in a SaaS signup funnel — Dripmetric',
+    metaTitle: 'Where SaaS signups drop before they pay: nine places to look',
     description:
-      'The nine places a self-serve SaaS loses revenue between first visit and renewal: what each leak is, why it matters, and the research behind it.',
-    kicker: 'Revenue leaks',
+      'The nine places a self-serve SaaS loses signups between first visit and renewal: what each one is, why it matters, and the research behind it.',
+    kicker: 'Where signups drop',
     schemaType: 'TechArticle',
     published: '2026-11-08',
     related: ['buying-intent', 'trial-to-paid', 'docs'],
     cta: {
-      title: 'See which of the nine is costing you most',
-      body: 'A free money audit puts a number on each leak, from your own Stripe and events.',
+      title: 'See which step loses you the most',
+      body: 'Your map marks each of the nine with the people stuck there and what they are worth.',
     },
   },
   'buying-intent': {
@@ -104,8 +104,8 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     published: '2026-11-08',
     related: ['leaks', 'trial-to-paid', 'docs'],
     cta: {
-      title: 'Know who looked ready to buy',
-      body: 'Your money audit names the likely buyers who went quiet, and what they were worth.',
+      title: 'Know who is close to paying',
+      body: 'Every person on your map gets a score, and you are told when a likely buyer goes quiet.',
     },
   },
   docs: {
@@ -124,17 +124,17 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
   },
   guides: {
     id: 'guides',
-    metaTitle: 'Guides: revenue leaks and trial conversion in SaaS — Dripmetric',
+    metaTitle: 'Guides: where SaaS signups drop, and trial conversion — Dripmetric',
     description:
-      'Guides for self-serve SaaS founders: trial-to-paid conversion benchmarks, the nine revenue leaks between signup and payment, and buying-intent (PQL) scores.',
+      'Guides for self-serve SaaS founders: where signups drop before they pay, trial-to-paid conversion benchmarks, and buying-intent (PQL) scores.',
     kicker: 'Guides',
     schemaType: 'CollectionPage',
     published: '2026-11-25',
-    items: ['trial-to-paid', 'leaks', 'buying-intent'],
+    items: ['leaks', 'trial-to-paid', 'buying-intent'],
     related: [],
     cta: {
-      title: 'See where your own funnel leaks',
-      body: 'A free money audit, from your own Stripe and your own events.',
+      title: 'See where your own signups drop',
+      body: 'One map from first visit to first payment, from your own events and Stripe.',
     },
   },
   'trial-to-paid': {
@@ -142,44 +142,44 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     hub: 'guides',
     metaTitle: 'Trial-to-paid conversion rate: 2026 benchmarks and formula',
     description:
-      'Median free-to-paid conversion is 8%; card-required trials convert at about 30%. The 2026 benchmarks, the formula, and where trials leak before paying.',
+      'Median free-to-paid conversion is 8%; card-required trials convert at about 30%. The 2026 benchmarks, the formula, and where trials stall before paying.',
     kicker: 'Guide',
     schemaType: 'TechArticle',
     published: '2026-11-08',
     related: ['leaks', 'buying-intent', 'docs'],
     cta: {
-      title: 'Find where your trials leak',
-      body: 'Your money audit shows which trials were used and never paid, and what they were worth.',
+      title: 'Find where your trials stall',
+      body: 'Your map shows the step where trials stop, and what they were worth.',
     },
   },
   compare: {
     id: 'compare',
     metaTitle: 'Dripmetric compared: PostHog and other analytics tools',
     description:
-      'How Dripmetric, a revenue-leak map for self-serve SaaS, differs from product analytics tools. Dated, sourced comparisons, and when to use both.',
+      'How Dripmetric, a map of where SaaS signups drop, differs from product analytics tools. Dated, sourced comparisons, and when to use both.',
     kicker: 'Compare',
     schemaType: 'CollectionPage',
     published: '2026-11-25',
     items: ['posthog'],
     related: [],
     cta: {
-      title: 'Keep your analytics. Add the money questions.',
-      body: 'Dripmetric reads your product and payment data together, and maps where the money goes.',
+      title: 'Keep your analytics. Add the one map.',
+      body: 'Dripmetric reads your product and payment data together, and shows where people stop.',
     },
   },
   posthog: {
     id: 'posthog',
     hub: 'compare',
-    metaTitle: 'Dripmetric vs PostHog: revenue leaks or all-in-one analytics?',
+    metaTitle: 'Dripmetric vs PostHog: where signups drop, or all-in-one analytics?',
     description:
-      'PostHog is a product platform you build reports in yourself; Dripmetric maps where your SaaS loses money and who is stuck. A fair, dated comparison.',
+      'PostHog is a product platform you build reports in yourself; Dripmetric maps where your signups drop and what it costs. A fair, dated comparison.',
     kicker: 'Compare',
     schemaType: 'TechArticle',
     published: '2026-11-08',
     related: ['leaks', 'trial-to-paid', 'docs'],
     cta: {
-      title: 'Keep your analytics. Add the money questions.',
-      body: 'Dripmetric reads your product and payment data together, and maps where the money goes.',
+      title: 'Keep your analytics. Add the one map.',
+      body: 'Dripmetric reads your product and payment data together, and shows where people stop.',
     },
   },
 };

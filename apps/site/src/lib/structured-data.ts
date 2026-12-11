@@ -38,9 +38,9 @@ const organization = {
   email: SITE.contactEmail,
   logo: { '@type': 'ImageObject', url: `${SITE.origin}/icon-512.png`, width: 512, height: 512 },
   description:
-    'Dripmetric makes a revenue-leak map for self-serve SaaS: it draws the journey from first visit to renewal, marks where likely buyers and payments slip away, puts a number on each leak, and tells the founder when something needs them.',
+    'Dripmetric shows founders of self-serve SaaS where their signups drop before they pay: it draws the journey from first visit to renewal as one map, marks the steps where people stop, puts a number on each, and tells the founder when something needs them.',
   knowsAbout: [
-    'Revenue leaks in self-serve SaaS',
+    'Signup drop-off in self-serve SaaS',
     'Failed payments and involuntary churn',
     'Trial-to-paid conversion',
     'Onboarding drop-off and activation',

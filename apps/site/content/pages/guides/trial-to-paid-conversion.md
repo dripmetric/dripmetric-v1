@@ -37,7 +37,7 @@ Other figures from the same report:
 
 A trial rarely converts before the product has worked for someone — the moment called activation. In Userpilot's [*SaaS Product Metrics Benchmark Report 2025*](https://userpilot.com/saas-product-metrics/), the average activation rate across 62 B2B SaaS companies was 37.5% (median 37.04%). If roughly six in ten new users never activate, no pricing change will fix your trial-to-paid rate; the onboarding steps will.
 
-## Where trials leak {#where-trials-leak}
+## Where trials stall {#where-trials-leak}
 
 A trial that ends unpaid has often stopped days earlier, at one of a few points. Dripmetric watches for each of these:
 
@@ -65,7 +65,7 @@ With those, the conversion rate per weekly cohort, the time from trial start to 
 
 ## How to improve it {#improve}
 
-Start with the leak that holds the most people, not the one with the worst percentage:
+Start with the step that holds the most people, not the one with the worst percentage:
 
 - **Shorten the path to activation.** Remove or defer every onboarding step that isn't needed for the first result; a step people abandon at the same rate however fast they go is usually one whose value isn't clear.
 - **Reach the convinced people personally.** Someone with high buying intent who went quiet for a week is worth a short, personal note more than any automated email.

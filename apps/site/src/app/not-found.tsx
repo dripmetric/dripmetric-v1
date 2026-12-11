@@ -13,8 +13,8 @@ export default function NotFound() {
         <p className="label">404</p>
         <h1>That page isn’t here.</h1>
         <p>
-          It may have moved, or the link may be wrong. The home page says what Dripmetric is and
-          links to the nine leaks, the buying-intent score and the docs.
+          It may have moved, or the link may be wrong. The home page says what Dripmetric is, and
+          the guides are linked at the foot of every page.
         </p>
         <p>
           <Link prefetch={false} className="btn btn--primary" href="/">

@@ -1,5 +1,5 @@
 import { isValidElement, type ReactNode } from 'react';
-import { DEFINITION, DEFINITION_MORE } from '@/content/site';
+import { DEFINITION, DEFINITION_MORE, SITE } from '@/content/site';
 import type { FaqItem } from '@/lib/markdown';
 import { withBase } from '@/lib/paths';
 
@@ -10,16 +10,22 @@ interface Qa {
 }
 
 /**
- * The last questions before someone joins, and the ones answer engines are asked about
+ * The questions before someone joins, and the ones answer engines are asked about
  * Dripmetric (docs/seo/2026-12-08/page-structure.md, "Question map"). The doubts about
- * speed, Stripe, privacy and contacting users are answered in "Before you ask" above
- * (how-it-works.tsx), so they are not repeated here. Each answer starts with the answer,
+ * speed, Stripe, privacy and your users live here in full; the steps above carry them
+ * in a few words (src/content/site.ts, ASSURANCES). Each answer starts with the answer,
  * then one reason, and stands alone with the product named. They are restated in
  * content/index.body.md for the Markdown copy.
  *
- * The price answer says only what is decided: the audit and the free level cost
- * nothing, and the paid plans' prices come at launch. No amounts and no plan names
- * (founder's call, 18 Nov 2026). Who it is for is the guide's fit (8 Dec 2026).
+ * What the code enforces behind each doubt: the browser core is under 5 KB gzipped and
+ * its build fails past it (packages/sdk/build.mjs), batches off the rendering path,
+ * never throws and times out after 3 seconds; only restricted Stripe keys are accepted
+ * (M15); identity is masked on the free level, server-side (M3, M23); connected keys
+ * are stored encrypted (docs/security.md); nothing we run messages a client's users.
+ *
+ * The price answer says only what is decided: joining is free, there is a free level,
+ * and paid prices come at launch. No amounts and no plan names (founder's call,
+ * 18 Nov 2026).
  */
 const FAQ: Qa[] = [
   {
@@ -28,41 +34,51 @@ const FAQ: Qa[] = [
     a: `${DEFINITION} ${DEFINITION_MORE}`,
   },
   {
+    id: 'faq-speed',
+    q: 'Will it slow my product down?',
+    a: 'No. The browser code is under 5 KB, sends in small batches away from page rendering, and never throws an error into your app. If our servers are down, your pages don’t notice.',
+  },
+  {
+    id: 'faq-money',
+    q: 'Can it touch my money?',
+    a: 'No. Dripmetric accepts only a restricted, read-only Stripe key and refuses full secret keys. It can’t charge, refund or change a setting, and you can revoke the key in Stripe at any time.',
+  },
+  {
+    id: 'faq-privacy',
+    q: 'Are my customers’ details safe?',
+    a: 'On the free level your customers are anonymous tags: names and emails never reach a page or a message. The keys you connect are stored encrypted.',
+  },
+  {
+    id: 'faq-users',
+    q: 'Will Dripmetric contact my users?',
+    a: 'Never. Nothing Dripmetric runs emails or messages the people who use your product. Every message goes to you.',
+  },
+  {
     id: 'faq-who',
     q: 'Who is it for?',
-    a: 'Founders of self-serve SaaS, where customers pay in a checkout, making roughly $1,000 to $50,000 a month. If your deals close on sales calls, or nobody pays yet, it isn’t for you yet.',
+    a: 'Founders of self-serve SaaS, where customers pay at a checkout. If your deals close on sales calls, or nobody pays yet, it isn’t for you yet.',
   },
   {
     id: 'faq-other-billing',
     q: 'I don’t use Stripe. Can I still use it?',
-    a: 'Yes. You send payment events the same way as any other event, so Paddle, Lemon Squeezy, Razorpay or your own billing table all work. Stripe is the only billing system we read directly today.',
+    a: 'Yes. Send payment events like any other event, from Paddle, Lemon Squeezy, Razorpay or your own billing. Stripe is the only billing system read directly today.',
   },
   {
     id: 'faq-posthog',
     q: 'How is this different from PostHog or Mixpanel?',
     a: (
       <>
-        Those are tools you build reports in yourself. Dripmetric reads your product and payment
-        data together and draws the one map that shows where money is lost. Many founders keep their
-        analytics tool, and it can send its events to us.{' '}
+        Those are tools you build reports in yourself. Dripmetric joins your product and payment
+        data and draws the one map that shows where people stop. Keep your analytics tool; it can
+        send its events to Dripmetric.{' '}
         <a href={withBase('/compare/posthog')}>Dripmetric vs PostHog</a>.
       </>
     ),
   },
   {
-    id: 'faq-soon',
-    q: 'How soon will I see something?',
-    a: 'Your Stripe history from the last 90 days on the first day. A map worth reading once about a week of product events has come in.',
-  },
-  {
     id: 'faq-cost',
     q: 'How much does Dripmetric cost?',
-    a: 'The money audit is free, and so is the free level. Prices for the paid plans are published at launch.',
-  },
-  {
-    id: 'faq-join',
-    q: 'What happens after I join the waitlist?',
-    a: 'We invite founders in small groups and email you when yours is ready. Nothing is charged, and you can ask us to remove your address at any time.',
+    a: 'Joining the waitlist is free, and there is a free level. Prices for the paid plans are published at launch.',
   },
 ];
 
@@ -89,15 +105,18 @@ export const HOME_FAQ: FaqItem[] = FAQ.map((item) => ({
 export function Faq() {
   return (
     <section className="section" id="faq" aria-labelledby="faq-title">
-      <div className="wrap faq">
-        <header className="section-head">
+      <div className="wrap split">
+        <header className="split__head">
           <h2 id="faq-title" className="h2">
-            Questions founders ask.
+            FAQ
           </h2>
+          <p className="faq__more">
+            Something else? <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+          </p>
         </header>
-        <div className="faq__list">
-          {FAQ.map((item, index) => (
-            <details className="qa" id={item.id} key={item.id} open={index === 0}>
+        <div className="split__body faq__list">
+          {FAQ.map((item) => (
+            <details className="qa" id={item.id} key={item.id}>
               <summary>
                 <h3>{item.q}</h3>
               </summary>

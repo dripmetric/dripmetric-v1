@@ -1,57 +1,10 @@
-import { CONTRASTS, INTEGRATIONS, MAP_SAMPLE, type StepState } from '@/content/site';
-import { withBase } from '@/lib/paths';
-
-const STATE_WORDS: Record<StepState, string> = {
-  fine: 'fine',
-  worse: 'worse than usual',
-  few: 'too few to tell',
-};
+import { CONTRASTS, WORKS_WITH } from '@/content/site';
 
 /**
- * A SIMULATED journey map, labelled twice (corner and caption). The steps run left to
- * right like the product's own map (M23); on a phone they run top to bottom. Each step
- * carries its state in words for screen readers and as a shape, not only a colour, so
- * the map still reads in greyscale.
- */
-function MapSample() {
-  return (
-    <figure className="journey" aria-labelledby="journey-caption">
-      <div className="journey__head">
-        <p className="journey__title">Your journey · last 30 days</p>
-        <p className="journey__sim">Simulated</p>
-      </div>
-      <ol className="journey__steps">
-        {MAP_SAMPLE.map((step) => (
-          <li className="journey__step" data-state={step.state} key={step.label}>
-            <span className="journey__node" aria-hidden="true" />
-            <span className="journey__label">{step.label}</span>
-            <span className="journey__people num">{step.people}</span>
-            <span className="visually-hidden">, {STATE_WORDS[step.state]}</span>
-            {step.stuck ? (
-              <span className="journey__stuck num">
-                <span>{step.stuck.people}</span> <span>{step.stuck.money}</span>
-              </span>
-            ) : null}
-          </li>
-        ))}
-      </ol>
-      <ul className="journey__legend" aria-hidden="true">
-        <li data-state="fine">Fine</li>
-        <li data-state="worse">Worse than usual</li>
-        <li data-state="few">Too few to tell</li>
-      </ul>
-      <figcaption id="journey-caption" className="visually-hidden">
-        A simulated journey map. Yours uses your own steps and your own numbers.
-      </figcaption>
-    </figure>
-  );
-}
-
-/**
- * The problem and the answer, side by side: on the left what each leak costs today, in
- * money or in hours; on the right what the founder sees instead (src/content/site.ts,
- * CONTRASTS). On a phone each pair stacks, problem first. Then the tools it works with,
- * as names, because "they collect, we connect" is half the answer to the hours.
+ * The problem and the answer, five lines (founder's call, 11 Dec 2026): each line is
+ * today on the left and the answer on the right, and the "+" opens the detail of both.
+ * Native <details>, so it works without JavaScript and the text is in the HTML whether
+ * open or closed. Then one quiet line on the tools, with two names only.
  */
 export function WhatChanges() {
   return (
@@ -61,51 +14,42 @@ export function WhatChanges() {
           <h2 id="changes-title" className="h2">
             What it costs you today, and what changes.
           </h2>
-          <p className="lede">Every leak costs you money, or hours, usually both.</p>
         </header>
-        <ol className="contrast">
-          {CONTRASTS.map((row) => (
-            <li className="contrast__row" key={row.id} id={`changes-${row.id}`}>
-              <div className="contrast__side contrast__side--today">
-                <p className="contrast__tag">Today</p>
-                <h3 className="contrast__title">{row.today.title}</h3>
-                <p>{row.today.body}</p>
-              </div>
-              <span className="contrast__arrow" aria-hidden="true">
-                →
-              </span>
-              <div className="contrast__side contrast__side--instead">
-                <p className="contrast__tag">With Dripmetric</p>
-                <h3 className="contrast__title">{row.instead.title}</h3>
-                <p>{row.instead.body}</p>
-                {row.id === 'gap' ? <MapSample /> : null}
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div className="works-with">
-          <h3 className="works-with__title">Works with what you already use.</h3>
-          <dl className="works-with__list">
-            {INTEGRATIONS.map((group) => (
-              <div className="works-with__group" key={group.id}>
-                <dt>{group.role}</dt>
-                <dd>
-                  <ul className="chips">
-                    {group.tools.map((tool) => (
-                      <li className="chip" key={tool}>
-                        {tool}
-                      </li>
-                    ))}
-                  </ul>
-                  {group.note ? <span className="works-with__note">{group.note}</span> : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="section__foot">
-            Exactly what we read from Stripe, and why: <a href={withBase('/security')}>Security</a>.
+        <div className="rows">
+          <p className="rows__head" aria-hidden="true">
+            <span>Today</span>
+            <span>With Dripmetric</span>
           </p>
+          {CONTRASTS.map((row, index) => (
+            <details className="row" key={row.id} id={`changes-${row.id}`}>
+              <summary className="row__summary">
+                <span className="row__n num" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="row__today">{row.today}</span>
+                <span className="row__instead">
+                  <span className="visually-hidden">With Dripmetric: </span>
+                  {row.instead}
+                </span>
+                <span className="row__toggle" aria-hidden="true" />
+              </summary>
+              <div className="row__more">
+                <p className="row__today-more">
+                  <span className="row__label">Today</span>
+                  {row.todayMore}
+                </p>
+                <p className="row__instead-more">
+                  <span className="row__label">With Dripmetric</span>
+                  {row.insteadMore}
+                </p>
+              </div>
+            </details>
+          ))}
         </div>
+        <p className="works-with">
+          Works with <strong>{WORKS_WITH[0]}</strong> and <strong>{WORKS_WITH[1]}</strong>, beside
+          the tools you already use.
+        </p>
       </div>
     </section>
   );

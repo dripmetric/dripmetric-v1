@@ -48,26 +48,27 @@ export const SITE = {
 /**
  * One sentence that says what Dripmetric is. The FAQ, the footer, the JSON-LD and
  * llms.txt all start from it, because an answer engine describes a product the way the
- * product most consistently describes itself (apps/site/LAUNCH.md §4).
+ * product most consistently describes itself (apps/site/LAUNCH.md §4). Since 11 Dec 2026
+ * it leads with where signups drop, not with "revenue leaks" (founder's call: "we have a
+ * bit moved past the revenue leaks thing").
  */
-export const DEFINITION = 'Dripmetric is a revenue-leak map for self-serve SaaS.';
+export const DEFINITION =
+  'Dripmetric shows founders of self-serve SaaS where their signups drop before they pay.';
 
 /** What it does, in one sentence after the definition. Same words everywhere. */
 export const DEFINITION_MORE =
-  'It reads your product’s events and your Stripe account, read-only, draws your real journey from first visit to renewal, marks where people get stuck or payments fail, puts a number on each leak, and tells you when something needs you.';
+  'It joins your product’s events and your Stripe account, read-only, into one map from first visit to renewal, marks the steps where people stop and what that costs, and tells you when something needs you.';
 
 /**
- * The one action on the site, worded the same everywhere it appears. It opens the
- * waitlist form: invitations go out in small groups, and the money audit (M16) is the
- * first page an invited founder sees once their Stripe history is in.
+ * The one action on the site, worded the same everywhere it appears. The money audit is
+ * no longer offered on the site (founder's call, 11 Dec 2026: "get rid of free money
+ * audit currently"), so the action says only what it does.
  */
-export const CTA_LABEL = 'Get your free money audit';
+export const CTA_LABEL = 'Join the waitlist';
 
 export interface Source {
-  /** Who published it, as the page shows it. */
+  /** Who published it, and when, as the page shows it. */
   name: string;
-  /** When, and on what, as the page shows it. */
-  detail: string;
   url: string;
 }
 
@@ -75,21 +76,19 @@ export interface Finding {
   id: string;
   /** The figure, as the page shows it large. */
   figure: string;
-  /** What the figure counts, in a sentence a founder can repeat. */
+  /** What the figure counts, in a few words a founder can repeat. */
   finding: string;
   /** The published number the figure comes from, so the arithmetic is visible. */
-  basis: string;
+  basis?: string;
   source: Source;
-  /** A figure about money lost is red; one about hours spent is ink. */
-  kind: 'money' | 'effort';
 }
 
 /**
- * The hero's evidence: why "most signups never pay, and you can't see where" is not
- * just one founder's bad month. Third-party numbers, never Dripmetric data, each checked
- * at its source on 11 Dec 2026 (founder's call, 21 Nov 2026: outside research, not our
- * own examples). Two figures are the complement of what the source publishes, and the
- * page prints the published number beside them, so anyone can check the subtraction:
+ * The evidence under the headline: why "you can't see where your signups drop" is not
+ * one founder's bad month. Third-party numbers, never Dripmetric data, each read at its
+ * source on 11 Dec 2026 (founder's call, 21 Nov 2026: outside research, not our own
+ * examples). Two figures are the complement of what the source publishes, and the page
+ * prints the published number beside them, so anyone can check the subtraction:
  *  - ChartMogul with Kyle Poyar: "The median free-to-paid conversion rate across all
  *    products was 8%", within six months, 200 B2B software products, so 92% do not;
  *  - Userpilot: average activation rate 37.5% across 62 B2B SaaS companies, so 62.5% of
@@ -106,169 +105,122 @@ export const RESEARCH: Finding[] = [
   {
     id: 'conversion',
     figure: '92%',
-    finding: 'of free signups don’t pay within six months.',
-    basis: 'Median free-to-paid conversion: 8%, across 200 B2B software products.',
+    finding: 'of free signups don’t pay within six months',
+    basis: 'Median conversion 8%',
     source: {
-      name: 'ChartMogul and Kyle Poyar',
-      detail: 'The SaaS Conversion Report, February 2026',
+      name: 'ChartMogul, 2026',
       url: 'https://chartmogul.com/reports/saas-conversion-report/',
     },
-    kind: 'money',
   },
   {
     id: 'activation',
     figure: '62.5%',
-    finding: 'of new users never reach the moment your product works for them.',
-    basis: 'Average activation rate: 37.5%, across 62 B2B SaaS companies.',
-    source: {
-      name: 'Userpilot',
-      detail: 'SaaS Product Metrics Benchmark Report, 2025',
-      url: 'https://userpilot.com/saas-product-metrics/',
-    },
-    kind: 'money',
+    finding: 'of new users never activate',
+    basis: 'Average activation 37.5%',
+    source: { name: 'Userpilot, 2025', url: 'https://userpilot.com/saas-product-metrics/' },
   },
   {
     id: 'failed-payments',
     figure: '22%',
-    finding: 'of SaaS churn is a card that failed, not a customer who chose to leave.',
-    basis: 'Involuntary churn as a share of all churn, SaaS, from Stripe’s data.',
+    finding: 'of SaaS churn is a failed card, not a choice',
     source: {
-      name: 'Churnkey with Stripe',
-      detail: 'Involuntary churn benchmarks, 2025',
+      name: 'Churnkey, Stripe data, 2025',
       url: 'https://churnkey.co/blog/involuntary-churn-benchmarks/',
     },
-    kind: 'money',
   },
   {
     id: 'hours',
-    figure: '10 hours',
-    finding: 'a week is what businesses say they spend on manual data analysis.',
-    basis: 'Average across 500 US businesses surveyed.',
+    figure: '10 hrs',
+    finding: 'a week on manual data analysis',
+    basis: '500 US businesses',
     source: {
-      name: 'Intuit Mailchimp',
-      detail: 'business owners survey, May 2026',
+      name: 'Mailchimp, 2026',
       url: 'https://mailchimp.com/business-owners-ai-survey/',
     },
-    kind: 'effort',
   },
 ];
 
 export interface Contrast {
   id: string;
-  /** Today: what it costs the founder, in money or in hours. */
-  today: { title: string; body: string };
-  /** With Dripmetric: what they see instead. */
-  instead: { title: string; body: string };
+  /** Today, in one line: the problem as the founder lives it. */
+  today: string;
+  /** With Dripmetric, in one line. */
+  instead: string;
+  /** What it costs today, behind the "+". */
+  todayMore: string;
+  /** How it works instead, behind the "+". */
+  insteadMore: string;
 }
 
 /**
- * The left-right rows: the cost of each leak today, then what changes. Every "instead"
- * is a built, tested part of the product:
- *  - the gap: the journey engine and the map (M20, M21, M23), with the step states
+ * Five lines, each a problem on the left and the answer on the right, with the detail
+ * behind a "+" (founder's call, 11 Dec 2026: "just 5 lines with expandable + sign").
+ * Every answer is a built, tested part of the product:
+ *  - the path: the journey engine and its map (M20, M21, M23), with the step states
  *    fine / worse than usual / too few to tell (M21);
- *  - in time: moments (M22) and the daily and weekly messages (M24);
- *  - the tools: Stripe read-only (M15), DataFast (M25), the source adapters for Segment,
- *    RudderStack and PostHog (M12), the person link (M25), joined on the person (M5);
- *  - honest numbers: each step against its own history, the formula beside each figure
+ *  - the tools: Stripe read-only (M15), DataFast (M25), the Segment, RudderStack and
+ *    PostHog adapters (M12), all joined on the person (M5);
+ *  - in time: moments (M22) and the daily message on news only (M24);
+ *  - likely buyers: the buying-intent score (M6) and the high-intent-quiet leak alert;
+ *  - honest numbers: each step against its own history, the working beside each figure
  *    (M16, M21).
  * The "today" side describes the founder's situation, never a made-up user.
  */
 export const CONTRASTS: Contrast[] = [
   {
-    id: 'gap',
-    today: {
-      title: 'You see signups. You see payments. Not the path between.',
-      body: 'Onboarding, the trial and the checkout happen out of sight. Everyone who stalls there is a payment that never arrives, and nothing tells you which step lost them.',
-    },
-    instead: {
-      title: 'One map of your real journey.',
-      body: 'Your own steps, left to right, from first visit to renewal. Each step is marked fine, worse than usual, or too few to tell, with the people stuck there and the money at stake.',
-    },
-  },
-  {
-    id: 'in-time',
-    today: {
-      title: 'A card fails, and you find out weeks later.',
-      body: 'Stripe retries quietly. You notice when the monthly number dips, after the moment to act has passed.',
-    },
-    instead: {
-      title: 'Told by the next evening.',
-      body: 'When a card fails, a step gets worse or a likely buyer stalls, a short message says what happened and what it is worth. Quiet days send nothing. A summary comes every Monday.',
-    },
+    id: 'path',
+    today: 'You see signups and payments, not the path between.',
+    instead: 'One map of your journey, every drop marked.',
+    todayMore:
+      'Onboarding, trials and checkout happen out of sight. Everyone who stalls there is a payment that never arrives.',
+    insteadMore:
+      'Your own steps, from first visit to renewal. Each is marked fine, worse than usual or too few to tell, with the people stuck there and the money at stake.',
   },
   {
     id: 'tools',
-    today: {
-      title: 'Four tabs and a spreadsheet.',
-      body: 'Stripe for money, an analytics tool for clicks, another for traffic. Joining them by hand takes hours and still doesn’t say who is stuck.',
-    },
-    instead: {
-      title: 'It joins the tools you already use.',
-      body: 'Keep them. Dripmetric reads each one and ties every visit, signup and payment to the same person, so the answer is in one place.',
-    },
+    today: 'Four tabs and a spreadsheet to answer one question.',
+    instead: 'One place that joins the tools you already use.',
+    todayMore:
+      'Stripe for money, one tool for clicks, another for traffic. Joining them by hand takes hours, every week.',
+    insteadMore:
+      'Keep them. Dripmetric reads each one and ties every visit, signup and payment to the same person.',
+  },
+  {
+    id: 'in-time',
+    today: 'A card fails, and you hear about it weeks later.',
+    instead: 'A short message by the next evening.',
+    todayMore:
+      'Stripe retries quietly. You notice when the monthly number dips, after the moment to act has passed.',
+    insteadMore:
+      'When a card fails or a step gets worse, you are told what happened and what it is worth. Quiet days send nothing.',
+  },
+  {
+    id: 'buyers',
+    today: 'Likely buyers go quiet, and nobody notices.',
+    instead: 'Told when someone close to paying stalls.',
+    todayMore:
+      'In a crowd of signups, the few close to paying look like everyone else, until they are gone.',
+    insteadMore:
+      'Every person gets a buying-intent score from what they do in your product, and an alert goes out when a likely buyer goes quiet.',
   },
   {
     id: 'honest',
-    today: {
-      title: 'Numbers move, and you can’t tell why.',
-      body: 'A real drop and a quiet week look the same on a chart. So you worry about noise, or miss the one that matters.',
-    },
-    instead: {
-      title: 'Numbers you can check.',
-      body: 'Each step is compared with its own history. When too few people pass through, the map says so in grey. Every figure shows how it was counted.',
-    },
+    today: 'Numbers move, and you can’t tell if it matters.',
+    instead: 'Each step checked against its own history.',
+    todayMore:
+      'A real drop and a quiet week look the same on a chart, so you chase noise or miss the drop that matters.',
+    insteadMore:
+      'When too few people pass through a step, the map says so instead of guessing. Every figure shows how it was counted.',
   },
 ];
-
-export interface Integration {
-  id: string;
-  /** What the connection does, from the founder's side. */
-  role: string;
-  tools: string[];
-  /** A short condition, when there is one. */
-  note?: string;
-}
 
 /**
- * "They collect, we connect" (docs/decisions.md). Only what is built and tested:
- *  - Stripe, read-only restricted key, 90 days of history (M15); DataFast website key,
- *    where each visitor came from (M25);
- *  - events from our snippet and server library, and from Segment, RudderStack and
- *    PostHog through their webhook destinations (packages/ingest/src/adapters, M12);
- *  - a person's page in PostHog or any tool with a page per user, a link built from the
- *    founder's template, shown only where names show: paid plans (M25);
- *  - messages by email, Slack or Discord (M10, M24);
- *  - the setup prompt for AI app builders (M12);
- *  - billing outside Stripe, sent as the catalog's billing events (source `billing`).
- * Names only, no logos: no third-party requests, and no implied partnership.
+ * The tools, in one line with two names (founder's call, 11 Dec 2026: "generalize it all
+ * by only using 1-2 famous names"). Both are built: Stripe read with a restricted key
+ * (M15); PostHog events through its webhook destination (M12) and person links (M25).
+ * The full list lives on /docs and /security. Names only, no logos.
  */
-export const INTEGRATIONS: Integration[] = [
-  { id: 'reads', role: 'Reads, read-only', tools: ['Stripe', 'DataFast'] },
-  {
-    id: 'events',
-    role: 'Takes your events from',
-    tools: ['our snippet', 'Segment', 'RudderStack', 'PostHog'],
-  },
-  {
-    id: 'person',
-    role: 'Opens a person in',
-    tools: ['PostHog', 'any tool with a page per user'],
-    note: 'paid level',
-  },
-  { id: 'messages', role: 'Tells you in', tools: ['email', 'Slack', 'Discord'] },
-  {
-    id: 'builders',
-    role: 'Sets up from',
-    tools: ['Lovable', 'Bolt', 'Cursor'],
-    note: 'a prompt we write',
-  },
-  {
-    id: 'billing',
-    role: 'Billing outside Stripe',
-    tools: ['Paddle', 'Lemon Squeezy', 'Razorpay'],
-    note: 'sent as events',
-  },
-];
+export const WORKS_WITH = ['Stripe', 'PostHog'] as const;
 
 export type StepState = 'fine' | 'worse' | 'few';
 
@@ -293,10 +245,13 @@ export const MAP_SAMPLE: MapStep[] = [
     label: 'Checkout',
     people: '31',
     state: 'worse',
-    stuck: { people: '8 stuck', money: '$472 at stake' },
+    stuck: { people: '8 stuck', money: '$472' },
   },
   { label: 'Paid', people: '14', state: 'few' },
 ];
+
+/** The sample map's one line of news, in the daily message's own shape (M24). */
+export const MAP_NEWS = 'Checkout is worse than usual: 8 stuck, $472 at stake.';
 
 export interface Step {
   id: string;
@@ -307,80 +262,44 @@ export interface Step {
 }
 
 /**
- * How it runs, from the founder's side. Only the first step needs them.
- *  - setup: the snippet, the builder prompt (M12), the Stripe connector with a 90-day
- *    backfill (M15);
- *  - the map: the journey engine and its map (M20, M21, M23);
- *  - in time: moments (M22), the daily message on news only and the weekly message
- *    every Monday (M24).
+ * How it runs, from the founder's side, top to bottom. Only the first step needs them.
+ *  - connect: the snippet, the builder prompt (M12), the Stripe connector (M15);
+ *  - the map: the 90-day Stripe backfill (M15), the journey engine and its map (M20,
+ *    M21, M23);
+ *  - in time: moments (M22), the daily message on news only, the weekly one on Monday
+ *    (M24).
  */
 export const STEPS: Step[] = [
   {
-    id: 'setup',
+    id: 'connect',
     when: 'Day one',
-    title: 'Connect.',
-    body: 'Paste one snippet, or give your AI app builder the prompt we write. Add a read-only Stripe key. Your last 90 days of payments arrive the same day.',
+    title: 'Connect',
+    body: 'Paste one snippet, or hand your AI app builder our prompt. Add a read-only Stripe key.',
   },
   {
     id: 'map',
     when: 'Week one',
-    title: 'See your map.',
-    body: 'It fills in as your events arrive, and is worth reading after about a week.',
+    title: 'See your map',
+    body: 'Your last 90 days of payments arrive on day one. The map fills in as events come in.',
   },
   {
     id: 'in-time',
     when: 'From then on',
-    title: 'Hear about it in time.',
+    title: 'Hear about it in time',
     body: 'A message only when something needs you, and a summary every Monday.',
   },
 ];
 
-export interface Doubt {
-  id: string;
-  q: string;
-  a: string;
-}
-
 /**
- * The doubts a founder has before adding anything to their product, answered with what
- * the code enforces:
+ * The three doubts a founder has before adding anything to a live product, in a few
+ * words each beside the steps; the FAQ answers them in full. What the code enforces:
  *  - speed: the browser core is under 5 KB gzipped and the build fails past it
- *    (packages/sdk/build.mjs); sending is batched off the rendering path, every call is
- *    wrapped, requests time out after 3 seconds (packages/sdk/README.md, "Promises");
+ *    (packages/sdk/build.mjs); it batches off the rendering path and never throws;
  *  - money: restricted keys only, a full secret key refused before it is stored (M15);
- *  - privacy: identity masked on the free level, server-side (M3, M23); connected keys
- *    stored encrypted (docs/security.md);
  *  - their users: nothing we run messages a client's users.
  */
-export const DOUBTS: Doubt[] = [
-  {
-    id: 'speed',
-    q: 'Will it slow my product down?',
-    a: 'No. The browser code is under 5 KB, sends in small batches away from page rendering, and never throws an error into your app. If our servers are down, your pages don’t notice.',
-  },
-  {
-    id: 'money',
-    q: 'Can it touch my money?',
-    a: 'No. We accept only a restricted, read-only Stripe key and refuse full secret keys. It can’t charge, refund or change a setting, and you can revoke it in Stripe at any time.',
-  },
-  {
-    id: 'privacy',
-    q: 'Are my customers’ details safe?',
-    a: 'On the free level your customers are anonymous tags: names and emails never reach a page or a message. The keys you connect are stored encrypted.',
-  },
-  {
-    id: 'users',
-    q: 'Will you contact my users?',
-    a: 'Never. Nothing we run emails or messages the people who use your product. Every message comes to you.',
-  },
-];
-
-/**
- * What joining gets you, beside the form. Prices are not on the site until launch
- * (founder's call, 25 Nov 2026): only that the audit and the free level cost nothing.
- */
-export const WAITLIST_POINTS: string[] = [
-  'A free money audit: what last month cost you, by cause, from your own Stripe and events.',
-  'The free level: where you leak and how much, at no cost.',
-  'Invites go out in small groups. We email you when yours is ready.',
+export const ASSURANCES: { id: string; text: string }[] = [
+  { id: 'speed', text: 'Under 5 KB, never blocks a page' },
+  { id: 'money', text: 'Read-only Stripe key' },
+  { id: 'users', text: 'Never contacts your users' },
 ];

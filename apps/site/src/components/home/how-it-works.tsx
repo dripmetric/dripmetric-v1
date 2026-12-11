@@ -1,47 +1,46 @@
-import { DOUBTS, STEPS } from '@/content/site';
+import { ASSURANCES, STEPS } from '@/content/site';
 
 /**
- * How it runs, briefly: what the founder does on day one, what they see in week one, and
- * what arrives from then on. Only the first step needs them. Then the doubts a founder
- * has before adding anything to a live product, answered with what the code enforces
- * (src/content/site.ts, DOUBTS): speed first, because it is the first thing asked.
+ * How it runs, top to bottom like a trace on the map: what the founder does on day one,
+ * what they see in week one, what arrives from then on. Only the first step needs them.
+ * Under the steps, the three doubts in a few words each; the FAQ answers them in full.
  *
  * `pnpm site:check` reads this file for event names in quotes and fails on one that is
  * not in the catalog; this section names no events.
  */
 export function HowItWorks() {
   return (
-    <section className="section section--alt" id="how-it-works" aria-labelledby="how-title">
-      <div className="wrap">
-        <header className="section-head">
+    <section className="section" id="how-it-works" aria-labelledby="how-title">
+      <div className="wrap split">
+        <header className="split__head">
           <h2 id="how-title" className="h2">
-            How it works. Only the first step needs you.
+            How it works
           </h2>
+          <p className="lede">Only the first step needs you.</p>
         </header>
-        <ol className="steps">
-          {STEPS.map((step, index) => (
-            <li className="steps__item" key={step.id} id={`step-${step.id}`}>
-              <p className="steps__when">
-                <span className="steps__n num" aria-hidden="true">
+        <div className="split__body">
+          <ol className="timeline">
+            {STEPS.map((step, index) => (
+              <li className="timeline__item" key={step.id} id={`step-${step.id}`}>
+                <span className="timeline__node num" aria-hidden="true">
                   {index + 1}
                 </span>
-                {step.when}
-              </p>
-              <h3 className="steps__title">{step.title}</h3>
-              <p>{step.body}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="doubts">
-          <h3 className="doubts__title">Before you ask.</h3>
-          <dl className="doubts__list">
-            {DOUBTS.map((doubt) => (
-              <div className="doubts__item" key={doubt.id} id={`doubt-${doubt.id}`}>
-                <dt>{doubt.q}</dt>
-                <dd>{doubt.a}</dd>
-              </div>
+                <p className="timeline__when">{step.when}</p>
+                <h3 className="timeline__title">{step.title}</h3>
+                <p className="timeline__body">{step.body}</p>
+              </li>
             ))}
-          </dl>
+          </ol>
+          <ul className="assure">
+            {ASSURANCES.map((item) => (
+              <li key={item.id} id={`assure-${item.id}`}>
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M3.5 8.5l3 3 6-7" />
+                </svg>
+                {item.text}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

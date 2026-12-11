@@ -28,6 +28,7 @@ export function SignupForm({
   contactEmail,
   label,
   noteId,
+  compact = false,
   children,
 }: {
   source: 'hero' | 'final';
@@ -37,6 +38,8 @@ export function SignupForm({
   label: string;
   /** The id of a note under the form that the field should point screen readers to. */
   noteId?: string;
+  /** Field and button on one line, the label kept for screen readers only. */
+  compact?: boolean;
   children?: ReactNode;
 }) {
   const [status, setStatus] = useState<Status>(null);
@@ -145,7 +148,7 @@ export function SignupForm({
   const inputId = `${id}-email`;
   return (
     <form
-      className="signup"
+      className={compact ? 'signup signup--compact' : 'signup'}
       id={id}
       action={configured ? endpoint : mailto}
       method="post"
@@ -154,7 +157,7 @@ export function SignupForm({
       onSubmit={onSubmit}
     >
       <input type="hidden" name="source" value={source} />
-      <label className="signup__label" htmlFor={inputId}>
+      <label className={compact ? 'visually-hidden' : 'signup__label'} htmlFor={inputId}>
         Work email
       </label>
       <div className="signup__row">
@@ -166,7 +169,7 @@ export function SignupForm({
           type="email"
           autoComplete="email"
           inputMode="email"
-          placeholder="you@yourcompany.com"
+          placeholder="you@company.com"
           required
           aria-describedby={noteId || undefined}
           aria-invalid={invalid || undefined}

@@ -2,20 +2,19 @@ import type { Metadata } from 'next';
 import { SITE } from '@/content/site';
 
 /**
- * The home page's search result (docs/seo/2026-12-08/page-structure.md, "Title and
- * description"): the brand, then the category in the words a founder searches for
- * ("revenue leak", "audit", "Stripe"), then the offer that is true today (the audit is
- * free). The description opens with the sourced figure the hero is built on and says
- * what is read and what is shown. Under 160 characters. The hook follows the hero
- * (11 Dec 2026): most signups never pay, from the ChartMogul median the hero cites. The JSON-LD
- * WebPage node uses the same two strings.
+ * The home page's search result: the brand, then what it shows in the words a founder
+ * searches for ("SaaS signups drop", "before they pay"). The description opens with the
+ * hero's pain (founder's words, 11 Dec 2026) and says what is read and what is shown.
+ * Under 160 characters. The JSON-LD WebPage node uses the same two strings, and the
+ * title matches the home row in content/inventory.json.
  */
-export const HOME_TITLE = 'Dripmetric — Free revenue-leak audit for SaaS on Stripe';
+export const HOME_TITLE = 'Dripmetric — See where your SaaS signups drop before they pay';
 export const HOME_DESCRIPTION =
-  'Most SaaS signups never pay. Dripmetric reads your Stripe, read-only, and your product events, maps your journey, and puts a number on every leak.';
+  'Too many dashboards, no answer? Dripmetric joins your product events and Stripe, read-only, into one map of where signups drop and what it costs.';
 
-/** What a shared link shows: the hook, not the category. */
-export const SHARE_TITLE = 'Most signups never pay. Can you see where yours stop?';
+/** What a shared link shows: the hero's headline, word for word. */
+export const SHARE_TITLE =
+  'Too many dashboards and tools, yet you fail to know where your signups drop';
 
 /**
  * Open Graph fields every page shares.
@@ -33,7 +32,7 @@ export const OPEN_GRAPH: NonNullable<Metadata['openGraph']> = {
       url: '/og.png',
       width: 1200,
       height: 630,
-      alt: 'Dripmetric: most signups never pay. Can you see where yours stop? A map of where a SaaS loses money, from first visit to payment.',
+      alt: 'Dripmetric: too many dashboards and tools, yet you fail to know where your signups drop. One map from first visit to first payment.',
     },
   ],
 };

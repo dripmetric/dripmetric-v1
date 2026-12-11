@@ -6,9 +6,9 @@ Locale: en
 
 Purpose: What a buying-intent (PQL) score is, why knowing who is close to buying matters, what Dripmetric uses it for and the principles that keep it honest
 
-Content updated: 2026-11-25
+Content updated: 2026-12-11
 
-Source revision: site-2026-11-25
+Source revision: site-2026-12-11
 
 Maintenance owner: Dripmetric (hello@dripmetric.com)
 
@@ -29,7 +29,6 @@ Third-party research, not Dripmetric data.
 
 - **Who to look at first.** The people closest to buying are the ones a personal note is most likely to help.
 - **An alert when a likely buyer goes quiet.** That is the [high-intent user went quiet](https://dripmetric.com/leaks#high-intent-quiet) leak.
-- **The Monday report** lists the people who looked ready to buy and didn't.
 
 ## How it stays honest {#principles}
 

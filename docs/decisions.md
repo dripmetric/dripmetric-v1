@@ -2729,3 +2729,61 @@ hours spent, with the tools it works with; a short process that answers the doub
 - Removed with it: the simulated money-audit card (the simulated journey map shows the
   product instead), the "who it is for" section (now an FAQ answer), and the share
   card's "done-for-you" line, left over from the service removed on 10 Dec 2026.
+
+### 2026-12-11 · The landing page, shorter and quieter; the guides follow the map
+
+The founder's review of the page built earlier the same day: too much volume, too much
+explaining, and a design that looked dated (bold everywhere, cards, chips, a weak
+header). They gave the headline in their own words, "Too many dashboards and tools, yet
+you fail to know where your signups drop", and asked for two lines under it, the
+research without cards, the problem and answer as five lines that open with a "+", the
+tools as a small part with one or two names, the steps top to bottom, the doubts moved
+out of their own block, no money audit, "FAQ" as the heading, and the guides arranged
+for where the product is now rather than "revenue leaks".
+
+**What changed.**
+
+- **Hero.** The headline runs full width in two clauses, the first in a lighter grey,
+  weight 560 instead of 720: emphasis by position and grey, not bold. Under it, two lines
+  and the email form on the left; the simulated map on the right, with the one line the
+  daily message would send about it. Phones: headline, lines, form, map.
+- **Research.** Four figures on a hairline rule, each with its published basis and a
+  link: no cards, no colour. The label says "Industry research, not our data".
+- **Five lines.** Today on the left, with Dripmetric on the right, the detail of both
+  behind a "+" (native `<details>`, so the text is in the HTML and works without
+  JavaScript). The fifth line is likely buyers going quiet (the buying-intent score and
+  its alert), which were on the page before only inside a longer paragraph.
+- **Tools.** One line: "Works with Stripe and PostHog, beside the tools you already use."
+  The full list stays on `/docs` and `/security`.
+- **How it works.** Three steps on a vertical trace; only the first is filled, because
+  only the first needs the founder. Under them three doubts in a few words each (under
+  5 KB, read-only Stripe key, never contacts your users). The full answers moved into
+  the FAQ, which absorbed "Before you ask" and dropped two questions ("How soon",
+  "What happens after I join") to stay short.
+- **The ask.** "Join the waitlist" everywhere. The money audit is gone from every page,
+  the share card, the JSON-LD and the joined message (founder's call). The waitlist
+  section is a heading, one line and the form.
+- **Header.** Brand left, three links centred (How it works, Security, FAQ), the button
+  right and visible on phones too, so the sticky phone bar was removed.
+- **Design system.** The action is ink, not green; red and green now mean only what they
+  mean on the product's map (a drop, a fine step). Small labels are Geist Mono in
+  capitals. A faint dot grid sits behind the hero and the waitlist panel, the board the
+  map is drawn on. All text pairs re-checked: AA everywhere.
+- **Definition.** "Dripmetric shows founders of self-serve SaaS where their signups drop
+  before they pay", replacing "a revenue-leak map", in the FAQ, footer, JSON-LD,
+  llms.txt, `/about`, `/compare` and the PostHog comparison.
+
+**The guides (defaults, not product calls).**
+
+- **Kept published, moved to the footer.** The founder was unsure whether to show them
+  now. They stay live because they carry the site's search and AI-answer visibility (the
+  25 Nov call to allow every crawler), but they left the header, so the bar is about the
+  product. Hiding or removing them is a one-line change if the founder decides so.
+- **The 21 Nov review still holds.** Every public page stays general: no rule text,
+  thresholds, intent points or event catalog (`pnpm site:check` fails on an engine rule
+  sentence), no package registry, no person named.
+- **Arranged around where signups drop.** `/leaks` keeps its URL and its nine anchors
+  (other pages and the check rely on them) but is now "Where SaaS signups drop before they
+  pay", and leads the guides hub; the trial guide says "where trials stall". Stale lines
+  fixed: `/buying-intent` no longer says the Monday message lists likely buyers (it lists
+  the week's moments), and `/compare` no longer says Dripmetric "works on it with you".

@@ -44,13 +44,10 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-/* The page background in each theme: --bg in globals.css. Keep the two in step. */
+/* The page background, --bg in globals.css. Light only (11 Dec 2026). Keep the two in step. */
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfaf6' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b0e11' },
-  ],
+  colorScheme: 'light',
+  themeColor: '#fbfaf6',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

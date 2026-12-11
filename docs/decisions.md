@@ -2701,3 +2701,31 @@ have, so the old instruction (build command `pnpm build` in `apps/web`) ran a ba
 `pnpm --filter @dripmetric/web... run build`, the same shape as the landing page's, and
 the clean build was run from an empty `dist` to prove it. Found while auditing the
 setup guide.
+
+### 2026-12-11 · The landing page, in the founder's order, light only
+
+The founder set the home page's order: the pain founders feel most, backed by research
+listed under it; problem and solution side by side, each problem tied to money lost or
+hours spent, with the tools it works with; a short process that answers the doubts
+(speed first); the waitlist as its own column; the FAQ; the footer. And a light theme.
+
+- **The pain:** "Most signups never pay. Can you see where yours stop?" A general fact,
+  then a question about the reader's own product, so the headline claims nothing about
+  numbers we cannot know. Under it, four findings checked at source on 11 Dec 2026:
+  ChartMogul's 8% median free-to-paid (so 92% do not, within six months), Userpilot's
+  37.5% activation, Churnkey's 22% of SaaS churn from failed cards (Stripe's data), and
+  Intuit Mailchimp's 10 hours a week on manual data analysis (500 US businesses), the
+  effort half. Baremetrics' "9% of MRR" was left out: no dated method.
+- **Integrations are names, not logos:** Stripe and DataFast (read), Segment,
+  RudderStack and PostHog (events in), PostHog or any tool with a page per user (person
+  link, paid level), email, Slack and Discord, Lovable, Bolt and Cursor, and Paddle,
+  Lemon Squeezy and Razorpay as events. Each is built; none implies a partnership.
+- **The doubts are what the code enforces:** the browser core under 5 KB with a build
+  that fails past it, batched sending that never throws, read-only Stripe, masked
+  identity on the free level, nothing sent to a founder's users. The SDK sets a
+  first-party cookie, so the page does not say "cookieless".
+- **Light only.** The dark bands and the dark theme are gone from the whole site, so
+  every page matches; guide code blocks are light too.
+- Removed with it: the simulated money-audit card (the simulated journey map shows the
+  product instead), the "who it is for" section (now an FAQ answer), and the share
+  card's "done-for-you" line, left over from the service removed on 10 Dec 2026.

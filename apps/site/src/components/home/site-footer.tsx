@@ -80,7 +80,7 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
           <p>© 2026 Dripmetric</p>
           {full ? (
             <p>
-              Outside figures are named and linked to their source. The sample audit is simulated.
+              Outside figures are named and linked to their source. The sample map is simulated.
             </p>
           ) : (
             <p>

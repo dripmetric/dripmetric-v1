@@ -16,15 +16,15 @@ apps/site/
   src/app/              layout (fonts, shared metadata) · page.tsx (home) · privacy/ · not-found
                         leaks/ · buying-intent/ · docs/ · guides/… · compare/…
                         api/waitlist/route.server.ts (the one dynamic route; not in the export)
-    globals.css         the design system: tokens, light + dark themes, every component
+    globals.css         the design system: tokens, the light theme, every component
     fonts/              Geist and Geist Mono (SIL OFL 1.1, licences beside them)
   src/content/site.ts   the facts: leak rules, features, the waitlist endpoint — one
                         source for the home page AND the JSON-LD, each group naming the code it
                         is checked against
   src/content/pages.ts  the guide pages: search title, description, schema type, related pages
   src/content/waitlist-messages.ts  what a visitor reads after joining, one copy for both paths
-  src/components/home/  one server component per home section: hero, problem, leaks,
-                        features, how-it-works, faq, final-cta, header, footer
+  src/components/home/  one server component per home section: hero, what-changes,
+                        how-it-works, waitlist, faq, header, footer
   src/components/       article-page (the guide layout) and the two client parts:
                         the waitlist form and the sticky phone bar
   src/lib/              structured data (JSON-LD), Markdown rendering, shared Open Graph,
@@ -41,21 +41,22 @@ apps/site/
 
 ## One page, one job
 
-The home page says what Dripmetric is — a revenue-leak map for self-serve SaaS (M24) —
-and asks for one thing: a work email on the waitlist. It tells one story, in order: what
-it is; the most expensive leak a founder can name, sourced (failed payments, 22% of SaaS
-churn); how it works in three steps; what you get (the map, messages in time, one
-person, honest numbers, data health); why it is safe (masked by default, read-only
-Stripe); who it is for; the questions founders ask first; and the waitlist. Eight
-sections, and nothing else. Depth
+The home page says what Dripmetric is — a revenue-leak map for self-serve SaaS — and
+asks for one thing: a work email on the waitlist. It tells one story, in the founder's
+order (11 Dec 2026): the pain founders feel most (most signups never pay, and nobody can
+see where), backed by four sourced findings, three about money and one about hours; what
+each leak costs today against what changes, side by side, and the tools it works with;
+how it works in three steps, with the doubts answered (it will not slow your product,
+it cannot touch your money, your customers stay masked, we never contact your users);
+the waitlist; and the questions founders ask. Five sections, and nothing else. Depth
 lives on the pages below, each of which owns one topic and is linked from the section that
 raises it.
 
 These rules hold the site honest:
 
-- **Only what is true today.** The first screen is a sourced claim, one paragraph of what
-  Dripmetric does, and one button. The only sample data is the audit card, marked
-  simulated twice. The verbs are see, find, show, measure and work with you — never "we
+- **Only what is true today.** The first screen is the pain, one paragraph of what
+  Dripmetric does, and one button, with the sourced findings directly under it. The only
+  sample data is the journey map, marked simulated on the map and in its caption. The verbs are see, find, show, measure and work with you — never "we
   fix", "we recover", a percentage, "real-time", "AI-powered" or "proven" — and nothing
   messages anyone's users (the guide, "Claims we can and cannot make").
 - **One sentence about price, and no price list.** The home FAQ and `/about` say the money
@@ -236,16 +237,14 @@ otherwise opens a pre-filled email to `hello@dripmetric.com`.
 
 `src/app/globals.css` is the whole of it: tokens first, then components in page order.
 
-- **A ledger: paper, ink, red and green.** Warm paper and near-black ink carry the text.
-  Red is money lost — the drop in the mark, the turn of the headline, the problem's
-  figures, a lost line in the audit. Green is money kept, and the action: the buttons, the
-  first step, the closing ask. The problem and the closing ask sit on dark bands. Every
-  text pair passes WCAG 2.2 AA in both themes (ratios in
-  `docs/seo/2026-12-08/page-structure.md`).
+- **A ledger, light only: paper, ink, red and green.** Warm paper and near-black ink
+  carry the text. Red is money lost — the drop in the mark, "never pay" in the headline,
+  the research figures, the "Today" side of each row. Green is money kept, and the
+  action: the buttons, the "With Dripmetric" side, the waitlist panel. The founder asked
+  for a light theme (11 Dec 2026), so there are no dark bands and no dark mode. Every
+  text pair passes WCAG 2.2 AA.
 - **Two faces, 52 KB**: Geist for everything a person reads, Geist Mono for code. Both are self-hosted (the product promises the IP is
   never stored, so the site does not hand visitors' IPs to a font CDN).
-- **Dark mode is a real theme**, not an inversion: its own surfaces, a brighter green and
-  red that can carry text on near-black, and every pair re-checked.
 - No JavaScript is needed to read the page. The only two client components are the waitlist
   form and the sticky phone bar.
 
@@ -365,10 +364,11 @@ Google Search.
   claim cannot differ between them. Outside research lives there too (`RESEARCH`), each
   figure with who published it and a link.
 - **No made-up scenarios.** The home page and `/leaks` use outside research, not
-  hypothetical users. The one worked example left, in the trial-to-paid guide, says its
-  numbers are simulated.
-- **Every feature on the home page names its code.** `FEATURES` in `src/content/site.ts`
-  lists the module behind each one; nothing there is planned work.
+  hypothetical users. The home page's journey map and the worked example in the
+  trial-to-paid guide say their numbers are simulated.
+- **Every claim on the home page names its code.** `CONTRASTS`, `INTEGRATIONS` and
+  `DOUBTS` in `src/content/site.ts` name the milestone or file behind each one; nothing
+  there is planned work.
 - **Edit the page, then the Markdown copy.** `content/index.body.md` restates the home page
   for AI clients. When a fact changes, change it there too, then run `pnpm site:markdown`.
   The guide pages have no second copy: edit `content/pages/*.md` and run the same command.

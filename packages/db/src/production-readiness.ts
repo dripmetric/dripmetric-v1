@@ -166,7 +166,7 @@ export function checkProductionEnv(env: Env): ReadinessReport {
     }
     if (/^postgres(ql)?:\/\/dripmetric_app:dripmetric_app@/.test(databaseUrl)) {
       problems.push(
-        'DATABASE_URL uses the published development password for dripmetric_app. Set your own (docs/publishing.md Step 2).',
+        'DATABASE_URL uses the published development password for dripmetric_app. Set your own (docs/setup.md, step 3.4).',
       );
     }
     if (portOf(databaseUrl) === '6543' && !present(env['WORKER_DATABASE_URL'])) {
@@ -267,7 +267,7 @@ export function checkProductionEnv(env: Env): ReadinessReport {
   }
   if (!present(env['SENTRY_DSN'])) {
     warnings.push(
-      'SENTRY_DSN is not set: errors are still logged as JSON, but nobody is paged (docs/publishing.md Step 5).',
+      'SENTRY_DSN is not set: errors are still logged as JSON, but nobody is paged (docs/setup.md, step 15).',
     );
   }
 

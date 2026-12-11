@@ -1,10 +1,17 @@
 import { NextResponse } from 'next/server';
 import { consumeInstallState, saveIntegration, updateSettings } from '@dripmetric/db';
+import { webEnv } from '@/lib/env';
 import { withOwnedProject } from '@/lib/project-access';
-import { exchangeCode, type IntegrationKind } from '@/lib/oauth';
+import { exchangeCode, parseInstallState, type IntegrationKind } from '@/lib/oauth';
 
 /**
- * Finishes the install.
+ * Finishes the install, for every project, at one address per provider.
+ *
+ * One address because Discord only accepts a redirect it has been told about exactly,
+ * so a per-project address could never be registered in advance. The project travels
+ * in the `state` instead, beside the one-time nonce. It is only routing: the nonce must
+ * be one this project issued, and the signed-in founder must own the project, or
+ * nothing happens.
  *
  * The order matters. The state is spent FIRST, in an UPDATE whose own WHERE clause
  * requires it to be unused — so a replayed callback fails before a code is ever
@@ -16,17 +23,28 @@ import { exchangeCode, type IntegrationKind } from '@/lib/oauth';
  */
 export async function GET(
   request: Request,
-  context: { params: Promise<{ publicId: string; kind: string }> },
+  context: { params: Promise<{ kind: string }> },
 ): Promise<Response> {
-  const { publicId, kind } = await context.params;
+  const { kind } = await context.params;
   if (kind !== 'slack' && kind !== 'discord') {
     return new NextResponse('Unknown provider', { status: 404 });
   }
 
   const url = new URL(request.url);
+  const parsed = parseInstallState(url.searchParams.get('state'));
+  if (!parsed) {
+    // No project to send them back to: the link did not come from us.
+    return new NextResponse('That install link is not valid. Start again from settings.', {
+      status: 400,
+    });
+  }
+  const { publicId, nonce } = parsed;
   const code = url.searchParams.get('code');
-  const state = url.searchParams.get('state');
-  const settingsUrl = new URL(`/projects/${publicId}/settings`, url.origin);
+  /*
+   * Back to our own address, never the request's: its host comes from a header the
+   * client controls, and behind `next start` it reads `localhost` whatever was typed.
+   */
+  const settingsUrl = new URL(`/projects/${publicId}/settings`, webEnv().APP_URL);
 
   // The founder pressed Cancel on the provider's screen. Not an error.
   const denied = url.searchParams.get('error');
@@ -35,20 +53,20 @@ export async function GET(
     return NextResponse.redirect(settingsUrl.toString());
   }
 
-  if (!code || !state) {
+  if (!code) {
     settingsUrl.searchParams.set('integration', 'error:the provider sent no code');
     return NextResponse.redirect(settingsUrl.toString());
   }
 
   const outcome = await withOwnedProject(publicId, async (db, _project, user) => {
-    const spent = await consumeInstallState(db, kind as IntegrationKind, state, new Date());
+    const spent = await consumeInstallState(db, kind as IntegrationKind, nonce, new Date());
     if (!spent) {
       // Expired, already used, or not ours. All three mean: start again.
       return 'error:that install link was already used or has expired';
     }
 
     try {
-      const exchanged = await exchangeCode(kind as IntegrationKind, publicId, code);
+      const exchanged = await exchangeCode(kind as IntegrationKind, code);
       const saved = await saveIntegration(
         db,
         {

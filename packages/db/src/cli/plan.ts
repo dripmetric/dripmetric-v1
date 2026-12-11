@@ -4,7 +4,7 @@
  *
  *   pnpm project:plan 7f86f242-… starter
  *
- * Nothing in the product takes payment yet (docs/publishing.md, "What is not built"),
+ * Nothing in the product takes payment yet (docs/setup.md, step 14),
  * so a founder who has paid is moved onto `starter` by hand. Runs as the database OWNER (ADMIN_DATABASE_URL), changes the live
  * project and its test sibling together, and writes the change to the audit log.
  */

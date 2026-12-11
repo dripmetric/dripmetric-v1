@@ -250,7 +250,7 @@ describe('backups to two databases', () => {
     expect(() => backupIntervalHours('5')).toThrow(/must be one of/);
     expect(backupCron(6)).toBe('17 */6 * * *');
     expect(backupCron(1)).toBe('17 * * * *');
-    expect(backupCron(24)).toBe('17 3 * * *');
+    expect(backupCron(24)).toBe('29 4 * * *');
   });
 });
 

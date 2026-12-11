@@ -2664,3 +2664,40 @@ migrates the new database to the copy's version, copies every row in one transac
 with the foreign keys set aside and put back, moves the id counters on, checks every
 count, then runs newer migrations. Secrets stay encrypted in the copy, so the same
 ENCRYPTION_KEYS are needed: the setup guide says to keep them outside the backups.
+
+### 2026-12-11 · One chat callback address per provider
+
+Discord accepts an OAuth redirect only if it matches one registered with the app
+exactly, and the install sent a different address for every project
+(`/projects/<id>/integrations/discord/callback`), so a Discord install could never have
+worked in production. Now each provider has one address, `/integrations/<kind>/callback`,
+and the project travels in the `state` beside the one-time nonce. The project in the
+state is routing only: the nonce must be one that project issued and the signed-in
+founder must own it, exactly as before. Found while writing the setup guide.
+The callback sends the founder back to `APP_URL`, never to the request's own host,
+which comes from a header the client controls. `pnpm screens` now runs an install end
+to end on the mock, which is how both were caught.
+
+### 2026-12-11 · An empty line in `.env` means "not set"
+
+`.env.example` ships `SLACK_OAUTH_BASE=` empty, and an empty string skipped the
+default, so a fresh copy built the install link from "" and every chat install threw.
+The web app now drops blank values before validating, the same rule
+`pnpm check:prod-env` already used. A test pins it.
+
+### 2026-12-11 · One setup guide
+
+`docs/setup.md` replaces `docs/publishing.md` and `docs/founder-actions.md`, which had
+drifted: both described the shadow copy, and the second the operator service. The
+build plan for that service (`docs/build-plan.md`) is removed with it; its history is
+in this file and in `docs/progress.md`. Old migrations still name those files in their
+comments, and stay as they are: a migration is never edited after it has run.
+
+### 2026-12-11 · The founder app builds its packages first on Vercel
+
+The shared packages are consumed from their built `dist`, which a fresh clone does not
+have, so the old instruction (build command `pnpm build` in `apps/web`) ran a bare
+`next build` that could not resolve them. `apps/web/vercel.json` now sets
+`pnpm --filter @dripmetric/web... run build`, the same shape as the landing page's, and
+the clean build was run from an empty `dist` to prove it. Found while auditing the
+setup guide.

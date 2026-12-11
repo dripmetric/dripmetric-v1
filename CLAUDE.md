@@ -51,23 +51,30 @@ pnpm test                    # vitest (unit + integration; needs pnpm db:up)
 pnpm lint / pnpm typecheck / pnpm check:licenses
 pnpm verify                  # everything CI runs. NOT `pnpm ci`: that is a pnpm built-in
 pnpm waitlist:export         # landing-page waitlist → CSV (owner connection); :forward sends the backlog
+pnpm engine:build            # build the Rust journey engine (release)
+pnpm backup:status           # what each backup database holds; also backup:now, :restore, :local
 ```
+
+Setting the product up for real: `docs/setup.md`.
 
 ## Repo map
 
 ```
 apps/web          Next.js 16 founder app + public API route handlers (thin adapters only)
-apps/worker       Node process: pg-boss jobs (sweeps, summaries, alerts, reports, retention)
+apps/worker       Node process: pg-boss jobs (sweeps, journey engine runs, messages, Stripe
+                  and DataFast syncs, retention, backups)
 packages/catalog  event catalog, context fields, traits, canonical meanings — typed + Zod
 packages/ingest   framework-agnostic ingest pipeline (MUST NOT import next/*), plus the
                   dictionary and derived-state jobs (recompute, dictionary facts,
                   suggestion runs): the only package that may use db AND engine
 packages/engine   pure functions: funnel+timing, intent, leaks, stats (take `now`, no I/O)
 packages/db       plain-SQL migrations, scoped query helpers, can(project, feature)
-packages/sdk      npm package `dripmetric` v2 — dripmetric/browser, dripmetric/server
+packages/sdk      npm package `dripmetric` v3 — dripmetric/browser, dripmetric/server
 packages/sim      simulator: personas, fault injection, scoring against truth
+engine/           the journey engine, in Rust: reads raw events, writes journey_* only
+apps/site         the landing page, dripmetric.com
 examples/         sample Next.js app using the SDKs
-docs/             progress.md, decisions.md, openapi.yaml, runbook.md, screens/
+docs/             setup.md, progress.md, decisions.md, runbook.md, openapi.yaml, screens/
 ```
 
 ## Hard invariants

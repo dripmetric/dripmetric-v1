@@ -204,7 +204,11 @@ function startServer() {
     ['--filter', '@dripmetric/web', 'exec', 'next', 'start', '--port', String(PORT)],
     {
       cwd: root,
-      env: { ...process.env, PORT: String(PORT) },
+      /*
+       * APP_URL follows this server's own port: chat installs redirect to the mock
+       * OAuth pages and back to the callback through it, so it must point here.
+       */
+      env: { ...process.env, PORT: String(PORT), APP_URL: BASE },
       stdio: ['ignore', 'pipe', 'pipe'],
     },
   );
@@ -408,6 +412,19 @@ async function main() {
     await page.goto(`${BASE}/projects/${free.publicId}`, { waitUntil: 'networkidle' });
     if (!page.url().endsWith(`/projects/${free.publicId}/journey`)) {
       findings.push(`PROJECT HOME: expected the journey, landed on ${page.url()}`);
+    }
+
+    // A chat install through the in-app mock, end to end: out to the provider, back to
+    // the ONE callback address every project shares, and connected on settings.
+    await page.goto(`${BASE}/projects/${free.publicId}/integrations/slack/install`, {
+      waitUntil: 'networkidle',
+    });
+    const installed = new URL(page.url());
+    if (
+      installed.pathname !== `/projects/${free.publicId}/settings` ||
+      !installed.searchParams.get('integration')?.startsWith('connected:')
+    ) {
+      findings.push(`SLACK INSTALL: expected connected on settings, landed on ${page.url()}`);
     }
 
     // --- the paid project: the same person, with their name ------------------

@@ -42,7 +42,7 @@ import {
  * pipeline's own, not a second copy of them.
  */
 
-/** How far back the first run reads (docs/build-plan.md M15). */
+/** How far back the first run reads (M15, docs/progress.md). */
 export const STRIPE_BACKFILL_DAYS = 90;
 /**
  * How far back Stripe's Events API reaches. Stripe documents about 30 days; a day's

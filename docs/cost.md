@@ -109,20 +109,23 @@ Monthly, for a product with a few hundred founders and a million events a month.
 These are list prices looked at on 29 October 2026 and they move; the point is the
 shape, which is that **the database is the only line that scales with usage**.
 
-| Line                            | Plan                                     | Cost    |
-| ------------------------------- | ---------------------------------------- | ------- |
-| Vercel                          | Pro                                      | $20     |
-| Supabase                        | Pro (backups, 8 GB)                      | $25     |
-| Resend                          | 3,000 emails/month free, then paid       | $0–20   |
-| Anthropic (mapping suggestions) | per call, Haiku                          | pennies |
-| Shadow copy                     | a small VM, or a second Supabase project | $5–25   |
+| Line                            | Plan                                  | Cost    |
+| ------------------------------- | ------------------------------------- | ------- |
+| Vercel                          | Pro                                   | $20     |
+| Supabase, main database         | Free to start; Pro (8 GB) past 400 MB | $0–25   |
+| Supabase, two backup databases  | Free, one project per account         | $0      |
+| Worker host                     | the smallest always-on container      | $5–10   |
+| Resend                          | 3,000 emails/month free, then paid    | $0–20   |
+| Anthropic (mapping suggestions) | per call, Haiku                       | pennies |
 
 The AI line is small by design: a mapping suggestion runs once per unmapped event
 name per project, not per event, and the prompt is capped at 40 names.
 
-**Supabase Pro is the one that is not optional**, and not for the storage: Free has no
-backups, and settled decision 1 gates real founder data on backups existing. The
-shadow copy is the alternative to paying for it, which is why it was built.
+**Backups are not optional**: settled decision 1 gates real founder data on them, and
+Supabase Free has none of its own. Two more free projects, written in turn by the
+worker, are the backups (`docs/setup.md`, step 4). A copy has no indexes and must stay
+under 200 MB, so the backups need a paid plan at about the same size the main database
+does.
 
 ---
 

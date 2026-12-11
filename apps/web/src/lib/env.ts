@@ -41,7 +41,15 @@ let cached: z.infer<typeof WebEnvSchema> | undefined;
 
 export function webEnv() {
   if (cached) return cached;
-  const parsed = WebEnvSchema.safeParse(process.env);
+  /*
+   * An empty line in `.env` (`SLACK_OAUTH_BASE=`, as `.env.example` ships) means
+   * "not set". Without this the empty string skipped every default: the chat install
+   * built its link from "" and threw on `new URL('/authorize')`.
+   */
+  const set = Object.fromEntries(
+    Object.entries(process.env).filter(([, value]) => value !== undefined && value.trim() !== ''),
+  );
+  const parsed = WebEnvSchema.safeParse(set);
   if (!parsed.success) {
     throw new Error(
       'Environment is not usable:\n' +

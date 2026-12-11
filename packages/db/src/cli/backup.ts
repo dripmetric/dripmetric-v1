@@ -51,7 +51,12 @@ function when(date: Date | null | undefined): string {
 
 function client(url: string, caCert: string | undefined): pg.Client {
   const made = new pg.Client({
-    ...connectionOptions(url, { caCert, requireTls: true }),
+    // A database on this machine has no certificate to check, and the practice restore
+    // (docs/setup.md, step 9.3) runs with production's CA loaded for the other side.
+    ...connectionOptions(url, {
+      caCert: isLocalDatabase(url) ? undefined : caCert,
+      requireTls: true,
+    }),
     connectionTimeoutMillis: 15_000,
     application_name: 'dripmetric-backup-cli',
   });
@@ -185,7 +190,7 @@ async function restore(): Promise<number> {
     console.log(`
 Next:
   1. Point DATABASE_URL and WORKER_DATABASE_URL at this database (as dripmetric_app), and
-     give dripmetric_app and dripmetric_site their passwords (docs/setup.md, step 3).
+     give dripmetric_app and dripmetric_site their passwords (docs/setup.md, step 3.4).
   2. Keep the SAME ENCRYPTION_KEYS as before: connected Stripe and DataFast keys are
      stored encrypted with them.
   3. Start the worker. It carries on from the copy: the map, messages and syncs.

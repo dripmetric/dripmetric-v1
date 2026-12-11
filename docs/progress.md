@@ -355,6 +355,8 @@ same-person-same-second-two-sources check — which is why that check exists.
 
 ## M13 · Hardening, shadow copy and load test — `[x]`
 
+_The shadow copy was replaced by backups to two databases in M26 (decisions, 2026-12-11)._
+
 **Build:** dual writes to a shadow Postgres through the worker queue; shadow reads that log
 differences and latency; a daily reconciliation job; scripts for the monthly drills; a load
 test; Sentry; structured logs; queue-health metrics; security headers; the licence check in
@@ -395,7 +397,7 @@ app-to-database latency is the biggest deployment decision.
 
 **One deliberate scope call:** error reporting is a seam (`reportError` /
 `setErrorReporter`) writing structured JSON, not the Sentry SDK. Attaching Sentry is
-three lines at startup and `docs/publishing.md` has them; this way a deployment with no
+three lines at startup and `docs/setup.md` has them; this way a deployment with no
 error service still has an error record, and forty files do not import a vendor.
 
 ---
@@ -449,9 +451,9 @@ arriving.
 
 Started 6 December 2026. The founder asked for the milestones to run as one loop
 (build → test in containers → compare with real-world use → harden), not one stop per
-milestone; the eight product decisions run on the defaults listed in
-`docs/founder-actions.md`, which also holds every step only the founder can do. Each
-milestone's reasons and full exit checks are in `docs/build-plan.md`.
+milestone. The service itself (operator console, recommendations, monthly report) was
+removed on 2026-12-10, when the founder chose no person in the loop; what is left of it
+is Stripe and the money audit. Every step only the founder can do is in `docs/setup.md`.
 
 ### M14 · Go live, safely — `[~]` code done; founder steps open
 
@@ -468,7 +470,7 @@ milestone's reasons and full exit checks are in `docs/build-plan.md`.
       failure (below)
 - [x] `stripe-mock`, Stripe's official API mock, runs from `pnpm stripe:mock`
 - [ ] founder: database, backups, Vercel, worker host, Resend, npm publish, legal —
-      `docs/founder-actions.md` §2–3
+      `docs/setup.md`
 
 ### M15 · Stripe, read-only — `[x]`
 
@@ -775,16 +777,3 @@ accounts, written by the worker at a fixed interval. The M13 shadow copy is remo
       counters moved on, every count compared, then newer migrations (tested)
 - [x] `pnpm check:prod-env` refuses a backup on the primary itself, on this machine,
       unverified, or A and B being the same database
-
-## Planned · M14–M19 — see `docs/build-plan.md`
-
-Proposed 5 December 2026 and **not started**: it waits for the founder's eight decisions
-at the end of `docs/build-plan.md`, which holds each milestone's reasons, build list and
-exit checks.
-
-- M14 · Go live, safely: deploy, backups, SDK 3.0.0, legal
-- M15 · Stripe, read-only: restricted key, 90-day backfill, polling, real amounts
-- M16 · The audit: a printable money-at-stake report per project
-- M17 · The operator console: client owns, operator is a member, portfolio, hours cap
-- M18 · Recommendations and proof: cause → fix → shipped as a change → measured
-- M19 · The monthly client report: effects first, with an honest money ledger

@@ -58,7 +58,7 @@ try {
   } else {
     console.log(
       'Roles dripmetric_app and dripmetric_site exist without a password. Set each one yourself ' +
-        'before anything connects as it (docs/publishing.md).',
+        'before anything connects as it (docs/setup.md, step 3.4).',
     );
   }
 } finally {

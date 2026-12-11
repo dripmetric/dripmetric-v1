@@ -66,8 +66,8 @@ Answer it narrowly and almost everything else falls out. Here the answer is:
 - the events are stored durably and de-duplicated,
 - the per-user step state is advanced.
 
-That is all. Everything else — scores, leaks, aggregates, alerts, reports, the shadow
-copy — happens _after_ the reply, driven off a queue.
+That is all. Everything else — scores, leaks, aggregates, the journey map, messages,
+backups — happens _after_ the reply, driven off a queue.
 
 ```
                   ┌──────────────── the request path ────────────────┐
@@ -76,8 +76,8 @@ copy — happens _after_ the reply, driven off a queue.
                                          │ queue follow-ups (after commit)
                   ┌──────────────────────▼──────────────────────────┐
                   │              the thinking path                   │
-                  │  intent · leaks · aggregates · alerts · reports  │
-                  │  recompute · retention · shadow copy · health    │
+                  │  intent · leaks · aggregates · journey · messages│
+                  │  recompute · retention · backups · health        │
                   └─────────────────────────────────────────────────┘
 ```
 
@@ -307,16 +307,27 @@ afraid of.
    ┌───────────────┐        ┌────────────────────────────┐
    │ packages/db   │        │ pg-boss queue (same PG)    │
    │ withProject() │◀───────│ apps/worker                │
-   │ + RLS backstop│        │ 20 queues, 11 cron sweeps  │
+   │ + RLS backstop│        │ 30 queues, 15 cron sweeps  │
    └───────┬───────┘        └─────────────┬──────────────┘
            │                              │
            ▼                              ▼
    ┌───────────────┐        ┌────────────────────────────┐
    │   Postgres    │        │ packages/engine            │
-   │  48 tables    │        │ pure functions, take `now`,│
+   │  62 tables    │        │ pure functions, take `now`,│
    │  245 B/event  │        │ no I/O, no clock, no db    │
-   └───────────────┘        └────────────────────────────┘
+   └───────┬───────┘        └────────────────────────────┘
+           │  ▲ reads raw events, writes journey_* only
+           │  │ (as dripmetric_app, under RLS)
+           │  └──────── engine/  ·  the journey engine, in Rust
+           │                       run by the worker, one project at a time
+           ▼
+   two backup databases, A and B, written in turn every few hours
 ```
+
+**The journey engine is a separate program on purpose.** Its contract is the database
+and one line of JSON on stdout (`engine/README.md`), so it can be rewritten, moved to
+its own machine or replaced without touching the TypeScript. Like `packages/engine`, it
+takes `now` as an argument and never reads a clock.
 
 **The package boundaries are enforced, not aspirational.** `packages/ingest` may not
 import `next/*`, so the pipeline can run in a Lambda, a test, or the simulator without
@@ -444,21 +455,25 @@ sequential one: `LEAST(existing, incoming)` does not care what order it sees thi
 
 ## 7. Scheduling: one cron for every timezone
 
-The worker runs 20 queues on 11 cron schedules (`apps/worker/src/queue.ts`,
+The worker runs 30 queues on 15 cron schedules (`apps/worker/src/queue.ts`,
 `apps/worker/src/main.ts`):
 
 ```
 recompute-sweep            * * * * *        every minute
 leak-sweep-fan-out         */5 * * * *      every 5 minutes
+datafast-fan-out           1-59/15 * * * *  every 15 minutes, offset by 1
 alert-fan-out              2-59/5 * * * *   every 5 minutes, offset by 2
+stripe-sync-fan-out        3-58/5 * * * *   every 5 minutes, offset by 3
+journey-fan-out            4-59/5 * * * *   every 5 minutes, after Stripe
 funnel-sweep               7 * * * *        hourly
 report-fan-out             19 * * * *       hourly
 collapse-fan-out           23 * * * *       hourly
 tracking-health-fan-out    41 * * * *       hourly
+backup                     17 */6 * * *     every BACKUP_INTERVAL_HOURS (6)
 daily-summaries-sweep      11 2 * * *       nightly
+journey-rebuild-fan-out    37 2 * * *       nightly
 retention-fan-out          17 3 * * *       nightly
 unclaimed-sweep            43 3 * * *       nightly
-reconcile-shadow           23 4 * * *       nightly
 ```
 
 Three patterns in that table, all of which generalise.
@@ -852,6 +867,10 @@ sustained separately and will not call anything steady state unless the levels r
 least 3× the reservoir window.
 
 ### 10.2 A check that cannot fail is worse than no check
+
+_The shadow copy below was replaced in M26 by backups to two databases. The lesson is
+why the backup status reads each backup database's own record of its copy rather than
+trusting the worker's log._
 
 `reconcile()` compared the shadow copy against the primary and reported CLEAN against
 _any_ shadow, including an empty one. It counted the primary through the request pool

@@ -1,7 +1,7 @@
 import pg from 'pg';
 import { dbEnv } from './env.js';
 import { withoutProject, type UnscopedDb } from './scope.js';
-import { connectionOptions, DatabaseTlsError } from './tls.js';
+import { connectionOptions, DatabaseTlsError, isLocalDatabase } from './tls.js';
 
 /**
  * Backups to two databases, written in turn (settled decision 1, as changed on
@@ -141,9 +141,10 @@ export function backupIntervalHours(value: string | undefined = dbEnv().BACKUP_I
   return hours;
 }
 
-/** The worker's schedule: 17 minutes past the hour, away from the busy :00. */
+/** The worker's schedule: 17 minutes past the hour, away from the busy :00. Once a
+ *  day it runs at 04:29, clear of the nightly retention pass at 03:17. */
 export function backupCron(hours: number): string {
-  if (hours >= 24) return '17 3 * * *';
+  if (hours >= 24) return '29 4 * * *';
   if (hours === 1) return '17 * * * *';
   return `17 */${hours} * * *`;
 }
@@ -397,7 +398,10 @@ async function copyTo(
   // Verified TLS to anything that is not this machine (tls.ts). Throws before
   // connecting when a remote database has no CA certificate and no sslmode.
   const client = new pg.Client({
-    ...connectionOptions(config.url, { caCert: config.caCert, requireTls: true }),
+    ...connectionOptions(config.url, {
+      caCert: isLocalDatabase(config.url) ? undefined : config.caCert,
+      requireTls: true,
+    }),
     connectionTimeoutMillis: 15_000,
     application_name: 'dripmetric-backup',
   });

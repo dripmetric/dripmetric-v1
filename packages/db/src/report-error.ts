@@ -10,7 +10,7 @@
  * decision D6), which means errors are already searchable wherever the logs go, and a
  * deployment with no error service is not a deployment with no error record.
  *
- * `docs/publishing.md` has the three lines that attach Sentry.
+ * `docs/setup.md` (step 15) has the three lines that attach Sentry.
  */
 
 export interface ErrorContext {

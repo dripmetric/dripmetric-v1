@@ -1,7 +1,6 @@
 import { isValidElement, type ReactNode } from 'react';
 import { DEFINITION, DEFINITION_MORE, SITE } from '@/content/site';
 import type { FaqItem } from '@/lib/markdown';
-import { withBase } from '@/lib/paths';
 
 interface Qa {
   id: string;
@@ -66,14 +65,7 @@ const FAQ: Qa[] = [
   {
     id: 'faq-posthog',
     q: 'Can I use it alongside PostHog or Mixpanel?',
-    a: (
-      <>
-        Yes. Keep them for exploring your product. Dripmetric does one job beside them: it joins
-        your product events with your payments and shows where people stop. PostHog sends its events
-        to Dripmetric with no code; with any other tool, send the same events from the places you
-        already track them. <a href={withBase('/compare/posthog')}>Dripmetric with PostHog</a>.
-      </>
-    ),
+    a: 'Yes. Keep them for exploring your product. Dripmetric does one job beside them: it joins your product events with your payments and shows where people stop. PostHog sends its events to Dripmetric with no code; with any other tool, send the same events from the places you already track them.',
   },
   {
     id: 'faq-cost',

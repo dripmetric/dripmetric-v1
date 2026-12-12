@@ -13,18 +13,10 @@
 import inventory from '../../content/inventory.json';
 
 export type ArticleId =
-  | 'about'
-  | 'security'
-  | 'leaks'
-  | 'buying-intent'
-  | 'docs'
-  | 'guides'
-  | 'trial-to-paid'
-  | 'compare'
-  | 'posthog';
+  'about' | 'security' | 'leaks' | 'buying-intent' | 'docs' | 'guides' | 'trial-to-paid';
 
-/** The two hub pages. A page under a hub's path shows it in its breadcrumb trail. */
-export type HubId = 'guides' | 'compare';
+/** The hub page. A page under a hub's path shows it in its breadcrumb trail. */
+export type HubId = 'guides';
 
 export interface ArticleMeta {
   id: ArticleId;
@@ -60,7 +52,7 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     kicker: 'About',
     schemaType: 'AboutPage',
     published: '2026-11-25',
-    related: ['security', 'leaks', 'compare'],
+    related: ['security', 'leaks', 'docs'],
     cta: {
       title: 'See where your signups drop',
       body: 'Join the waitlist. Invites go out in small groups.',
@@ -150,36 +142,6 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
     cta: {
       title: 'Find where your trials stall',
       body: 'Your map shows the step where trials stop, and what they were worth.',
-    },
-  },
-  compare: {
-    id: 'compare',
-    metaTitle: 'Dripmetric with PostHog and the analytics tools you already use',
-    description:
-      'Keep your analytics. Dripmetric takes the events they collect, joins them with Stripe and shows where your signups drop. How it fits with each tool.',
-    kicker: 'Works with',
-    schemaType: 'CollectionPage',
-    published: '2026-11-25',
-    items: ['posthog'],
-    related: [],
-    cta: {
-      title: 'Keep your analytics. Add the one map.',
-      body: 'Dripmetric reads your product and payment data together, and shows where people stop.',
-    },
-  },
-  posthog: {
-    id: 'posthog',
-    hub: 'compare',
-    metaTitle: 'Dripmetric with PostHog: where your signups drop, beside your analytics',
-    description:
-      'Keep PostHog for analytics and replays. Dripmetric takes its events with no code, joins them with Stripe and shows where your signups drop before they pay.',
-    kicker: 'Works with',
-    schemaType: 'TechArticle',
-    published: '2026-11-08',
-    related: ['leaks', 'trial-to-paid', 'docs'],
-    cta: {
-      title: 'Keep your analytics. Add the one map.',
-      body: 'Dripmetric reads your product and payment data together, and shows where people stop.',
     },
   },
 };

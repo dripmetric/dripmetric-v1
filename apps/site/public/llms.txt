@@ -13,7 +13,6 @@ Use that document's cited sources and canonical page; if the requested informati
 
 ## Topics
 
-- [comparisons](https://dripmetric.com/llm/topics/comparisons.md): All public comparisons documents in this inventory.
 - [docs](https://dripmetric.com/llm/topics/docs.md): All public docs documents in this inventory.
 - [guides](https://dripmetric.com/llm/topics/guides.md): All public guides documents in this inventory.
 - [policies](https://dripmetric.com/llm/topics/policies.md): All public policies documents in this inventory.

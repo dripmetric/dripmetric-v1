@@ -1,5 +1,5 @@
 {
-  "note": "Old paths on dripmetric.com that have no page today. Each is a permanent (308) redirect in next.config.ts, and a meta-refresh stub in the static export. They go to the home page, where the waitlist is: there is no sign-in until the founder app is deployed (founder decision, 25 Nov 2026). /terms is not here: there are no terms until launch, so it is a 404. /docs and /privacy are not here: they are real pages.",
+  "note": "Old paths on dripmetric.com that have no page today. Each is a permanent (308) redirect in next.config.ts, and a meta-refresh stub in the static export. They go to the home page, where the waitlist is (the two comparison pages go to its FAQ): there is no sign-in until the founder app is deployed (founder decision, 25 Nov 2026). /terms is not here: there are no terms until launch, so it is a 404. /docs and /privacy are not here: they are real pages.",
   "redirects": [
     {
       "source": "/login",
@@ -20,6 +20,16 @@
       "source": "/pricing",
       "destination": "https://dripmetric.com/",
       "reason": "No price list is published before launch (founder decision, 18 Nov 2026); the home page says the private beta is free (25 Nov 2026). The URL was indexed before, so it keeps working and its history goes to the home page."
+    },
+    {
+      "source": "/compare",
+      "destination": "https://dripmetric.com/#faq",
+      "reason": "The comparison hub is withdrawn until after launch and product-market fit (founder decision, 12 Dec 2026). The home page FAQ says how Dripmetric works alongside PostHog and other analytics tools."
+    },
+    {
+      "source": "/compare/posthog",
+      "destination": "https://dripmetric.com/#faq",
+      "reason": "The PostHog page is withdrawn until after launch and product-market fit (founder decision, 12 Dec 2026); its last version is in commit fb4f857. The home page FAQ answers the same question."
     }
   ]
 }

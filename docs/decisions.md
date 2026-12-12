@@ -2834,3 +2834,13 @@ rewritten, and the same tone is fixed wherever it showed.
   "alternatives".
 - **The addresses stay** `/compare` and `/compare/posthog`, so links already shared keep
   working. Renaming them needs a redirect and is the founder's call.
+
+**Then withdrawn until after launch (same day).** The founder's point: the home page
+already says Dripmetric works alongside PostHog, so a separate page adds little before
+launch and product-market fit. `/compare` and `/compare/posthog` are removed with their
+Markdown copies, the "comparisons" topic map, the footer link, the home FAQ link and the
+About link. Both addresses are permanent redirects (`content/redirects.json`) to the home
+page FAQ (`/#faq`), whose "Can I use it alongside PostHog or Mixpanel?" answers the same
+question, so links already shared keep working. The shortened page is in commit `fb4f857`,
+ready to restore after launch. `/guides` is now the only hub. The launch checklist no
+longer asks for indexing of the two pages or pitches "PostHog alternatives" lists.

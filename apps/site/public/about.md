@@ -29,7 +29,7 @@ Maintenance owner: Dripmetric (hello@dripmetric.com)
 
 - **Not an email or drip-campaign tool.** It never emails, messages or contacts the people who use your product. Messages come to you.
 - **Not able to move your money.** It reads Stripe with a restricted, read-only key and refuses a full secret key, so it cannot charge, refund or change a setting. See [what Dripmetric reads from Stripe, and why](https://dripmetric.com/security).
-- **Not your analytics tool.** It has no session replay, feature flags, experiments or surveys, and works beside the tool that does. See [how it fits with your tools](https://dripmetric.com/compare).
+- **Not your analytics tool.** It has no session replay, feature flags, experiments or surveys, and works beside the tool that does.
 
 ## Who it is for {#who}
 

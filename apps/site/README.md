@@ -14,7 +14,7 @@ are no third-party requests, no cookies and no analytics; fonts are self-hosted.
 ```
 apps/site/
   src/app/              layout (fonts, shared metadata) · page.tsx (home) · privacy/ · not-found
-                        leaks/ · buying-intent/ · docs/ · guides/… · compare/…
+                        leaks/ · buying-intent/ · docs/ · guides/…
                         api/waitlist/route.server.ts (the one dynamic route; not in the export)
     globals.css         the design system: tokens, the light theme, every component
     fonts/              Geist and Geist Mono (SIL OFL 1.1, licences beside them)
@@ -95,16 +95,16 @@ said, say it on the page that owns the topic and link to it.
 | `/docs`                            | "dripmetric setup", "lemon squeezy analytics", "paddle analytics"         | `content/pages/docs.md`          |
 | `/guides`                          | hub: lists every guide                                                    | `content/pages/guides.md`        |
 | `/guides/trial-to-paid-conversion` | "trial to paid conversion rate benchmark"                                 | `content/pages/guides/…`         |
-| `/compare`                         | hub: "dripmetric posthog", how it works beside each analytics tool        | `content/pages/compare.md`       |
-| `/compare/posthog`                 | "posthog stripe revenue", "dripmetric posthog"                            | `content/pages/compare/…`        |
 | `/privacy`                         | —                                                                         | `src/app/privacy/page.tsx`       |
 
 The header holds the brand on the left and three links on the far right: How it works,
 Security and FAQ (Security gives way below 380px; the footer links it). It has no button.
-The guides and Compare are linked from the footer. A page under `/guides/` or
-`/compare/` has its hub as the middle breadcrumb, in the HTML and in BreadcrumbList; each
-hub is a CollectionPage whose ItemList is the list on the page (`items` in
+The guides are linked from the footer. A page under `/guides/` has its hub as the middle
+breadcrumb, in the HTML and in BreadcrumbList; the hub is a CollectionPage whose ItemList is the list on the page (`items` in
 `src/content/pages.ts`), and `pnpm site:check` fails if a hub misses a page under its path.
+There are no comparison pages before launch and product-market fit (founder, 12 Dec 2026):
+`/compare` and `/compare/posthog` redirect to the home page FAQ, which says how Dripmetric
+works alongside PostHog. The last PostHog page is in commit `fb4f857`.
 
 A guide page's Markdown file is both the HTML page (rendered at build time by
 `src/lib/markdown.ts`) and the Markdown copy served at the same path plus `.md`, so the

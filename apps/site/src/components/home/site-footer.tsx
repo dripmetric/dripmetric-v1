@@ -46,9 +46,6 @@ export function SiteFooter({ full = true }: { full?: boolean }) {
               <li>
                 <a href={withBase('/buying-intent')}>Buying-intent score</a>
               </li>
-              <li>
-                <a href={withBase('/compare/posthog')}>Dripmetric with PostHog</a>
-              </li>
             </ul>
           </nav>
           <nav aria-label="Company">

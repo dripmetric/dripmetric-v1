@@ -4,7 +4,7 @@
   "summary": "Dripmetric shows founders of self-serve SaaS where their signups drop before they pay. It joins a product's events and its Stripe account, read-only, into one map from first visit to renewal, marks the steps where people stop (onboarding stalls, abandoned checkouts, unpaid trials, failed payments) with the people stuck there and what they are worth, shows the working beside every figure, and sends the founder a short message when something new needs them and a summary every Monday. It never contacts a client's users and cannot move money. It is before launch, with a waitlist; joining and the free level cost nothing, and prices for the paid plans are published at launch.",
   "origin": "https://dripmetric.com",
   "inventory_scope": "complete",
-  "inventory_evidence": "Next.js app in apps/site: the routes / (src/app/page.tsx), /about, /security, /privacy, /leaks, /buying-intent, /docs, /guides, /guides/trial-to-paid-conversion, /compare and /compare/posthog (src/app/**/page.tsx) are the only canonical pages; every page except / and /privacy renders content/pages/*.md. /pricing, /login, /signup and /dashboard are permanent redirects to the home page, not pages; unknown paths, /terms included, render src/app/not-found.tsx with a 404 status.",
+  "inventory_evidence": "Next.js app in apps/site: the routes / (src/app/page.tsx), /about, /security, /privacy, /leaks, /buying-intent, /docs, /guides and /guides/trial-to-paid-conversion (src/app/**/page.tsx) are the only canonical pages; every page except / and /privacy renders content/pages/*.md. /pricing, /login, /signup and /dashboard are permanent redirects to the home page, and /compare and /compare/posthog to its FAQ, not pages; unknown paths, /terms included, render src/app/not-found.tsx with a 404 status.",
   "owner": "Dripmetric (hello@dripmetric.com)",
   "refresh_trigger": "Regenerate with `pnpm site:markdown` whenever src/content/site.ts, a section in src/components/home, the privacy page or a file in content/pages changes, and set updated_at on every page whose words changed: sitemap.xml takes its lastmod from it. The other pages are rendered from the same Markdown files, so their copies cannot drift; review content/index.body.md against the rendered home page first.",
   "index_policy": "canonical-to-html",
@@ -140,34 +140,6 @@
       "source_revision": "site-2026-12-11",
       "body_ref": "pages/guides/trial-to-paid-conversion.md",
       "md_path": "guides/trial-to-paid-conversion.md"
-    },
-    {
-      "id": "compare",
-      "url": "https://dripmetric.com/compare",
-      "disposition": "publish",
-      "reviewed_public": true,
-      "title": "Dripmetric with the tools you already use",
-      "purpose": "How Dripmetric works beside product analytics tools such as PostHog: it takes the events they collect, joins them with Stripe and maps where signups drop; one dated page per tool",
-      "locale": "en",
-      "topic": "comparisons",
-      "updated_at": "2026-12-12",
-      "source_revision": "site-2026-12-12",
-      "body_ref": "pages/compare.md",
-      "md_path": "compare.md"
-    },
-    {
-      "id": "posthog",
-      "url": "https://dripmetric.com/compare/posthog",
-      "disposition": "publish",
-      "reviewed_public": true,
-      "title": "Dripmetric with PostHog",
-      "purpose": "How Dripmetric and PostHog work together: what each one does, how PostHog forwards events with no code, how payments are joined in, and links from the map to session replays; dated and sourced",
-      "locale": "en",
-      "topic": "comparisons",
-      "updated_at": "2026-12-12",
-      "source_revision": "site-2026-12-12",
-      "body_ref": "pages/compare/posthog.md",
-      "md_path": "compare/posthog.md"
     },
     {
       "id": "not-found",

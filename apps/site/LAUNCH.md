@@ -21,8 +21,7 @@ mentioned on the pages those engines already trust.
   - Sitemaps → submit `https://dripmetric.com/sitemap.xml`.
   - URL Inspection → paste each URL → **Request indexing**, in this order (Google limits how
     many a day; carry the rest to tomorrow): `/`, `/about`, `/docs`, `/leaks`,
-    `/guides/trial-to-paid-conversion`, `/compare/posthog`, `/buying-intent`, `/guides`,
-    `/compare`.
+    `/guides/trial-to-paid-conversion`, `/buying-intent`, `/guides`.
   - Done when URL Inspection says "URL is on Google" for each.
 - [ ] **1.3 Bing Webmaster Tools.** At <https://www.bing.com/webmasters> choose **Import from
       Google Search Console**, then submit the same sitemap. Bing's index also feeds
@@ -101,9 +100,9 @@ your own accounts.
 - [ ] **3.4 Reddit (weeks 2–8).** In r/SaaS, r/startups and r/indiehackers, answer
       trial-conversion and onboarding questions with real help, say who you are, and link
       the guide only where it answers the question. Follow each subreddit's rules.
-- [ ] **3.5 "Best tools" lists (weeks 3–8).** Find current articles on PostHog
-      alternatives, trial-conversion tools and SaaS funnel tools; send each author two
-      accurate sentences and a link to `/compare/posthog` or `/leaks`. Never pay without a
+- [ ] **3.5 "Best tools" lists (weeks 3–8).** Find current articles on SaaS
+      analytics stacks, trial-conversion tools and SaaS funnel tools; send each author two
+      accurate sentences and a link to `/leaks`. Never pay without a
       "sponsored" label.
 - [ ] **3.6 YouTube (weeks 4–8).** Three short videos: "See your first revenue leak",
       "The nine revenue leaks", "Trial-to-paid benchmarks 2026". The page link goes first
@@ -144,18 +143,19 @@ cited and whether the answer is right. Answers vary between runs: read the trend
 
 ## 5. Checks after each deploy
 
-| URL                                                                                                                                           | Expect                                                           |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `/`, `/about`, `/leaks`, `/buying-intent`, `/docs`, `/guides`, `/guides/trial-to-paid-conversion`, `/compare`, `/compare/posthog`, `/privacy` | 200                                                              |
-| `https://www.dripmetric.com/`                                                                                                                 | 308 → `https://dripmetric.com/`                                  |
-| `/pricing`, `/login`, `/signup`, `/dashboard`                                                                                                 | 308 → `https://dripmetric.com/`                                  |
-| `/terms`, `/anything-else`                                                                                                                    | 404                                                              |
-| `/robots.txt`, `/sitemap.xml`, `/llms.txt`                                                                                                    | 200                                                              |
-| `/index.md`, `/about.md`, `/leaks.md`                                                                                                         | 200, `text/markdown`, with a `Link: <…>; rel="canonical"` header |
-| `/c320416c6f9ba15a005d6b38edad1807.txt`                                                                                                       | 200, the IndexNow key                                            |
+| URL                                                                                                           | Expect                                                           |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `/`, `/about`, `/leaks`, `/buying-intent`, `/docs`, `/guides`, `/guides/trial-to-paid-conversion`, `/privacy` | 200                                                              |
+| `https://www.dripmetric.com/`                                                                                 | 308 → `https://dripmetric.com/`                                  |
+| `/pricing`, `/login`, `/signup`, `/dashboard`                                                                 | 308 → `https://dripmetric.com/`                                  |
+| `/compare`, `/compare/posthog`                                                                                | 308 → `https://dripmetric.com/#faq`                              |
+| `/terms`, `/anything-else`                                                                                    | 404                                                              |
+| `/robots.txt`, `/sitemap.xml`, `/llms.txt`                                                                    | 200                                                              |
+| `/index.md`, `/about.md`, `/leaks.md`                                                                         | 200, `text/markdown`, with a `Link: <…>; rel="canonical"` header |
+| `/c320416c6f9ba15a005d6b38edad1807.txt`                                                                       | 200, the IndexNow key                                            |
 
 ```bash
-for u in / /about /guides /compare /docs /pricing /login /terms /llms.txt /about.md; do printf '%-12s ' "$u"; curl -s -o /dev/null -w '%{http_code} %{content_type} %{redirect_url}\n' "https://dripmetric.com$u"; done
+for u in / /about /guides /docs /pricing /compare /login /terms /llms.txt /about.md; do printf '%-12s ' "$u"; curl -s -o /dev/null -w '%{http_code} %{content_type} %{redirect_url}\n' "https://dripmetric.com$u"; done
 ```
 
 ## Keep it true

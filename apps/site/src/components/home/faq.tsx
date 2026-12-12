@@ -65,13 +65,13 @@ const FAQ: Qa[] = [
   },
   {
     id: 'faq-posthog',
-    q: 'How is this different from PostHog or Mixpanel?',
+    q: 'Can I use it alongside PostHog or Mixpanel?',
     a: (
       <>
-        Those are tools you build reports in yourself. Dripmetric joins your product and payment
-        data and draws the one map that shows where people stop. Keep your analytics tool; it can
-        send its events to Dripmetric.{' '}
-        <a href={withBase('/compare/posthog')}>Dripmetric vs PostHog</a>.
+        Yes. Keep them for exploring your product. Dripmetric does one job beside them: it joins
+        your product events with your payments and shows where people stop. PostHog sends its events
+        to Dripmetric with no code; with any other tool, send the same events from the places you
+        already track them. <a href={withBase('/compare/posthog')}>Dripmetric with PostHog</a>.
       </>
     ),
   },

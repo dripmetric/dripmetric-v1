@@ -69,9 +69,9 @@ Founders of self-serve SaaS, where customers pay at a checkout. If your deals cl
 
 Yes. Send payment events like any other event, from Paddle, Lemon Squeezy, Razorpay or your own billing. Stripe is the only billing system read directly today.
 
-### How is this different from PostHog or Mixpanel?
+### Can I use it alongside PostHog or Mixpanel?
 
-Those are tools you build reports in yourself. Dripmetric joins your product and payment data and draws the one map that shows where people stop. Keep your analytics tool; it can send its events to Dripmetric. [Dripmetric vs PostHog](https://dripmetric.com/compare/posthog).
+Yes. Keep them for exploring your product. Dripmetric does one job beside them: it joins your product events with your payments and shows where people stop. PostHog sends its events to Dripmetric with no code; with any other tool, send the same events from the places you already track them. [Dripmetric with PostHog](https://dripmetric.com/compare/posthog).
 
 ### How much does Dripmetric cost?
 
@@ -85,8 +85,8 @@ Joining the waitlist is free, and there is a free level. Prices for the paid pla
 - [Set up Dripmetric](https://dripmetric.com/docs) ([Markdown](https://dripmetric.com/docs.md))
 - [All guides](https://dripmetric.com/guides) ([Markdown](https://dripmetric.com/guides.md))
 - [Trial-to-paid conversion rate: 2026 benchmarks, formula and where trials stall](https://dripmetric.com/guides/trial-to-paid-conversion) ([Markdown](https://dripmetric.com/guides/trial-to-paid-conversion.md))
-- [All comparisons](https://dripmetric.com/compare) ([Markdown](https://dripmetric.com/compare.md))
-- [Dripmetric vs PostHog](https://dripmetric.com/compare/posthog) ([Markdown](https://dripmetric.com/compare/posthog.md))
+- [Dripmetric with the tools you already use](https://dripmetric.com/compare) ([Markdown](https://dripmetric.com/compare.md))
+- [Dripmetric with PostHog](https://dripmetric.com/compare/posthog) ([Markdown](https://dripmetric.com/compare/posthog.md))
 - [About Dripmetric](https://dripmetric.com/about) ([Markdown](https://dripmetric.com/about.md))
 
 ## Contact

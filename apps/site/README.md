@@ -95,8 +95,8 @@ said, say it on the page that owns the topic and link to it.
 | `/docs`                            | "dripmetric setup", "lemon squeezy analytics", "paddle analytics"         | `content/pages/docs.md`          |
 | `/guides`                          | hub: lists every guide                                                    | `content/pages/guides.md`        |
 | `/guides/trial-to-paid-conversion` | "trial to paid conversion rate benchmark"                                 | `content/pages/guides/…`         |
-| `/compare`                         | hub: "dripmetric alternatives", lists every comparison                    | `content/pages/compare.md`       |
-| `/compare/posthog`                 | "posthog alternatives", "dripmetric vs posthog"                           | `content/pages/compare/…`        |
+| `/compare`                         | hub: "dripmetric posthog", how it works beside each analytics tool        | `content/pages/compare.md`       |
+| `/compare/posthog`                 | "posthog stripe revenue", "dripmetric posthog"                            | `content/pages/compare/…`        |
 | `/privacy`                         | —                                                                         | `src/app/privacy/page.tsx`       |
 
 The header holds the brand on the left and three links on the far right: How it works,

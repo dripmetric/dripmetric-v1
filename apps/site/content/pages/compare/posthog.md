@@ -1,56 +1,38 @@
-**PostHog** is a broad, open-source product and data platform: product analytics, session replay, feature flags and experiments, surveys, error tracking, a data warehouse and more. **Dripmetric** shows founders of self-serve SaaS where their signups drop before they pay: it reads your product events and your Stripe, read-only, draws your journey as one map, marks the steps where people stop with ready-made checks, puts a number on each and tells you when something needs you. Use PostHog to explore any question about your product; use Dripmetric to be told where people stop between first visit and renewal, what it costs, and how many are stuck there. Many teams use both.
+**Keep PostHog for exploring your product.** It does analytics, session replay, feature flags, experiments and surveys. **Dripmetric does one job beside it:** it takes the events PostHog already collects, joins them with your Stripe payments, read-only, and shows on one map where your signups drop before they pay.
 
-Facts about PostHog on this page come from PostHog's own documentation, checked on 8 November 2026 (Dripmetric's column updated 11 December 2026); links are in [Sources](https://dripmetric.com/compare/posthog#sources). Products change — check them before you decide.
+Facts about PostHog come from its own documentation, checked on 8 November 2026. See [Sources](https://dripmetric.com/compare/posthog#sources).
 
-## At a glance {#at-a-glance}
+## What each one does {#roles}
 
-| Aspect | PostHog | Dripmetric |
-|---|---|---|
-| What it is | An all-in-one, open-source product and data platform you run yourself | A map of where your signups drop, for self-serve SaaS |
-| What you get | Autocapture, then the funnels, insights and dashboards you build | One map of your journey with stuck people and money marked on it, and a message when something needs you |
-| Funnels | Funnels, retention, paths, lifecycle and trends you configure | Your signup-to-payment funnel with step timing, cohorts and segment splits |
-| Alerts | On trends, funnels and SQL insights, with thresholds or anomaly detection | Ready-made checks; a message by the next evening when a card fails, a step gets worse or a likely buyer stalls |
-| Buying intent / lead score | Parts to build your own (its docs include a lead-scoring guide) | A ready-made 0–100 score; each person's score shows the behaviour behind it |
-| Revenue data | Revenue analytics in beta: Stripe through its data warehouse (Chargebee, Polar and RevenueCat "coming soon"), or revenue events you capture | Stripe read directly with a restricted, read-only key, 90 days of history on day one; other providers by a paid event you send |
-| Money figures | Revenue metrics from your billing data | Money lost and at risk by cause, at your real amounts, with the formula beside every figure |
-| Contacting your users | Can send emails to your users with workflows | Never messages your users |
-| Session replay, feature flags, experiments, surveys | Yes | No |
-| Self-hosting | Open source, self-hostable | Not offered (the SDK is MIT licensed) |
+|                 | PostHog                                                          | Dripmetric                                                        |
+| --------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Its job         | Explore your product: analytics, replay, flags, experiments      | Show where signups drop before they pay, and what it costs        |
+| How you use it  | Build the funnels, insights and dashboards you want              | Open one ready-made map, and get a message when something needs you |
+| Payments        | Revenue analytics (beta), through its data warehouse or events   | Stripe read directly with a read-only key, 90 days on day one     |
 
-## When PostHog is the better choice {#choose-posthog}
+## How they work together {#together}
 
-- You want one tool for analytics, session replay, feature flags, experiments and surveys.
-- You want to ask open-ended questions of your event data, write SQL and build your own dashboards.
-- You need to self-host, or you want an open-source platform.
-- You are already sending billing data from Stripe and want revenue charts next to product usage.
+1. **Your events, sent once.** PostHog forwards your events to Dripmetric with no code, so nothing changes in your app. You match your own event names once.
+2. **Payments joined in.** Dripmetric reads Stripe and joins each payment to the same person.
+3. **From the map to the replay.** On a paid plan, each person on the map links straight to the same person in PostHog, so you can watch what happened where they stopped.
 
-## When Dripmetric is the better choice {#choose-dripmetric}
+See [how setup works](https://dripmetric.com/docs).
 
-- You want to be told where people stop and what it costs, without designing funnels, alerts or a scoring model first.
-- You want the analysis done for you by the product, with nothing to configure, rather than a tool to learn.
-- You bill through Stripe and want your payments read directly and read-only, or through Paddle, Lemon Squeezy, Razorpay or your own table and can send a paid event.
-- You want a buying-intent score whose every point you can explain, and alerts that show a person as a masked tag by default.
+## FAQ {#faq}
 
-## Using both {#use-both}
+### Do I need to change my PostHog setup?
 
-The two don't compete for the same job. Keep PostHog for exploration, replay and flags; add Dripmetric for where people stop and what it costs. PostHog can forward events to Dripmetric with no code, or you can call both from the same `track()` points — Dripmetric maps your own event names once. On a paid plan, each person on Dripmetric's map can link straight to the same person in PostHog, so a stuck buyer's session replays are one click away. See [how setup works](https://dripmetric.com/docs).
+No. PostHog keeps working as it does today and forwards your events to Dripmetric with no code.
 
-## Frequently asked questions {#faq}
+### I already have funnels in PostHog. What does Dripmetric add?
 
-### Is Dripmetric a PostHog alternative?
+Your payments, read from Stripe and joined to the same people. Every step checked against its own history, without building anything. And the people stuck at each step, with what they are worth.
 
-For one job, yes: finding where signups drop between first visit and renewal, putting a number on it, and telling you how many are stuck there. It is not a replacement for PostHog's broader platform — session replay, feature flags, experiments, surveys and open-ended analytics.
+### Does Dripmetric do session replay or feature flags?
 
-### Can I use PostHog and Dripmetric together?
-
-Yes. PostHog can forward events to Dripmetric with no code, or you can send events to both from the same places in your code.
-
-### Does PostHog show where signups drop?
-
-PostHog gives you the parts — funnels, alerts on insights, and revenue analytics (in beta as of November 2026) — to build that view yourself. Dripmetric runs nine ready-made checks as soon as your events arrive, and draws them on one map of your journey with the money at stake beside each step.
+No. Those stay in PostHog. On a paid plan, each person on Dripmetric's map links to their replays there.
 
 ## Sources {#sources}
 
-- PostHog, [Getting started with revenue analytics](https://posthog.com/docs/revenue-analytics/start-here) — beta status, supported sources. Accessed 8 November 2026.
-- PostHog, [Alerts](https://posthog.com/docs/alerts) — insight types, thresholds, anomaly detection. Accessed 8 November 2026.
-- PostHog, [Self-host PostHog](https://posthog.com/docs/self-host) and [Which leads deserve the sales team's time? (lead-scoring guide)](https://posthog.com/learn/warehouse/pocket-guide/lead-scoring). Accessed 8 November 2026.
+- PostHog, [Documentation](https://posthog.com/docs): products. Accessed 8 November 2026.
+- PostHog, [Getting started with revenue analytics](https://posthog.com/docs/revenue-analytics/start-here): beta status and sources. Accessed 8 November 2026.

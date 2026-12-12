@@ -154,10 +154,10 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
   },
   compare: {
     id: 'compare',
-    metaTitle: 'Dripmetric compared: PostHog and other analytics tools',
+    metaTitle: 'Dripmetric with PostHog and the analytics tools you already use',
     description:
-      'How Dripmetric, a map of where SaaS signups drop, differs from product analytics tools. Dated, sourced comparisons, and when to use both.',
-    kicker: 'Compare',
+      'Keep your analytics. Dripmetric takes the events they collect, joins them with Stripe and shows where your signups drop. How it fits with each tool.',
+    kicker: 'Works with',
     schemaType: 'CollectionPage',
     published: '2026-11-25',
     items: ['posthog'],
@@ -170,10 +170,10 @@ export const ARTICLES: Record<ArticleId, ArticleMeta> = {
   posthog: {
     id: 'posthog',
     hub: 'compare',
-    metaTitle: 'Dripmetric vs PostHog: where signups drop, or all-in-one analytics?',
+    metaTitle: 'Dripmetric with PostHog: where your signups drop, beside your analytics',
     description:
-      'PostHog is a product platform you build reports in yourself; Dripmetric maps where your signups drop and what it costs. A fair, dated comparison.',
-    kicker: 'Compare',
+      'Keep PostHog for analytics and replays. Dripmetric takes its events with no code, joins them with Stripe and shows where your signups drop before they pay.',
+    kicker: 'Works with',
     schemaType: 'TechArticle',
     published: '2026-11-08',
     related: ['leaks', 'trial-to-paid', 'docs'],

@@ -1,12 +1,11 @@
 # Dripmetric content map
 
-Inventory scope: complete. Public documents: 11.
+Inventory scope: complete. Public documents: 9.
 
 Dripmetric shows founders of self-serve SaaS where their signups drop before they pay. It joins a product's events and its Stripe account, read-only, into one map from first visit to renewal, marks the steps where people stop (onboarding stalls, abandoned checkouts, unpaid trials, failed payments) with the people stuck there and what they are worth, shows the working beside every figure, and sends the founder a short message when something new needs them and a summary every Monday. It never contacts a client's users and cannot move money. It is before launch, with a waitlist; joining and the free level cost nothing, and prices for the paid plans are published at launch.
 
 ## Topics
 
-- [comparisons](https://dripmetric.com/llm/topics/comparisons.md): All public comparisons documents in this inventory.
 - [docs](https://dripmetric.com/llm/topics/docs.md): All public docs documents in this inventory.
 - [guides](https://dripmetric.com/llm/topics/guides.md): All public guides documents in this inventory.
 - [policies](https://dripmetric.com/llm/topics/policies.md): All public policies documents in this inventory.
@@ -23,5 +22,3 @@ Dripmetric shows founders of self-serve SaaS where their signups drop before the
 - [Set up Dripmetric](https://dripmetric.com/docs.md): How setup works: browser and server events, consent, payments read from Stripe with a read-only key or sent as events from Paddle, Lemon Squeezy and other providers, other stacks, what the library promises and event names. Install steps and keys come with an invite (en); [canonical page](https://dripmetric.com/docs).
 - [Guides to where signups drop and how SaaS trials convert](https://dripmetric.com/guides.md): Every Dripmetric guide in one list: where signups drop before they pay, trial-to-paid conversion benchmarks and buying-intent (PQL) scores (en); [canonical page](https://dripmetric.com/guides).
 - [Trial-to-paid conversion rate: 2026 benchmarks, formula and where trials stall](https://dripmetric.com/guides/trial-to-paid-conversion.md): How to calculate trial-to-paid conversion, the 2026 free-to-paid benchmarks with sources and limits, activation, where trials stall and how to measure it with events (en); [canonical page](https://dripmetric.com/guides/trial-to-paid-conversion).
-- [Dripmetric compared with other tools](https://dripmetric.com/compare.md): How Dripmetric differs from product analytics and other tools, with every dated, sourced comparison in one list (en); [canonical page](https://dripmetric.com/compare).
-- [Dripmetric vs PostHog](https://dripmetric.com/compare/posthog.md): A dated, sourced comparison of Dripmetric and PostHog: a ready-made map of where signups drop against a platform you run yourself, alerts, buying intent, revenue data, when to choose which and how to use both (en); [canonical page](https://dripmetric.com/compare/posthog).

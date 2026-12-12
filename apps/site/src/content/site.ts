@@ -42,7 +42,7 @@ export const SITE = {
       ? ''
       : `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/api/waitlist`),
   /** The date the home page was last reviewed against the guide and the code. */
-  updated: '2026-12-11',
+  updated: '2026-12-12',
 } as const;
 
 /**

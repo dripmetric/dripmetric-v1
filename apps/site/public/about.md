@@ -6,9 +6,9 @@ Locale: en
 
 Purpose: What Dripmetric is (a map of where signups drop before they pay) and is not, who it is for, where it stands before launch (waitlist; joining and the free level cost nothing) and how to reach it
 
-Content updated: 2026-12-11
+Content updated: 2026-12-12
 
-Source revision: site-2026-12-11
+Source revision: site-2026-12-12
 
 Maintenance owner: Dripmetric (hello@dripmetric.com)
 
@@ -29,7 +29,7 @@ Maintenance owner: Dripmetric (hello@dripmetric.com)
 
 - **Not an email or drip-campaign tool.** It never emails, messages or contacts the people who use your product. Messages come to you.
 - **Not able to move your money.** It reads Stripe with a restricted, read-only key and refuses a full secret key, so it cannot charge, refund or change a setting. See [what Dripmetric reads from Stripe, and why](https://dripmetric.com/security).
-- **Not a general product analytics platform.** It has no session replay, feature flags, experiments or surveys. See [how Dripmetric compares](https://dripmetric.com/compare).
+- **Not your analytics tool.** It has no session replay, feature flags, experiments or surveys, and works beside the tool that does.
 
 ## Who it is for {#who}
 

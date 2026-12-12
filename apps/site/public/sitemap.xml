@@ -6,11 +6,11 @@ Use https://dripmetric.com/sitemap.md to find the relevant topic and its linked 
 -->
   <url>
     <loc>https://dripmetric.com/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dripmetric.com/about</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://dripmetric.com/security</loc>
@@ -38,14 +38,6 @@ Use https://dripmetric.com/sitemap.md to find the relevant topic and its linked 
   </url>
   <url>
     <loc>https://dripmetric.com/guides/trial-to-paid-conversion</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://dripmetric.com/compare</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://dripmetric.com/compare/posthog</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
 </urlset>

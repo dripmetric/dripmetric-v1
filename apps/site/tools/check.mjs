@@ -22,7 +22,7 @@
  *    (packages/catalog/src/events.ts);
  *  - no install command or package path: the SDK is not on a public registry before launch
  *    (founder's call, docs/decisions.md 2026-11-25);
- *  - each hub (/guides, /compare) links every page under its path.
+ *  - each hub (/guides) links every page under its path.
  *
  * Rendered checks (on the prerendered HTML from `pnpm site:build`):
  *  - every page in content/inventory.json was built, with its language, title,
@@ -190,7 +190,7 @@ for (const file of await publicFiles()) {
 }
 
 // A hub lists every page under its path; it may list others too.
-for (const hub of published.filter((p) => ['guides', 'compare'].includes(p.id))) {
+for (const hub of published.filter((p) => ['guides'].includes(p.id))) {
   const body = await readFile(join(SITE, 'content', hub.body_ref), 'utf8');
   for (const page of published) {
     if (page.url.startsWith(`${hub.url}/`) && !body.includes(`](${page.url})`)) {

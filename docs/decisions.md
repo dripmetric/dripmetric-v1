@@ -2813,3 +2813,34 @@ Security, FAQ) to the far right and took "Join the waitlist" out of the bar. The
 form and the waitlist section carry the action. The links now show on phones too, smaller,
 so the bar is never just a logo; below 380px Security gives way, since the footer links it
 and all three no longer fit on one line. The last link's text ends on the page edge.
+
+### 2026-12-12 · The PostHog pages: beside it, not against it
+
+The founder asked for `/compare/posthog` and its hub to be shorter, and to read as a
+product that works beside PostHog rather than one competing with it. Both pages are
+rewritten, and the same tone is fixed wherever it showed.
+
+- **`/compare/posthog`** (886 words → about 300): "Dripmetric with PostHog". It now has
+  what each one does (three rows), how they work together (events forwarded with no code,
+  payments joined in, the map linking to replays) and a three-question FAQ. Gone: "vs",
+  "when X is the better choice", "is it an alternative", the long feature table, and the
+  sources for claims no longer made.
+- **`/compare`**: "Dripmetric with the tools you already use", kicker "Works with". It
+  names only the sources Dripmetric really takes events from (its snippet, PostHog,
+  Segment, RudderStack); Mixpanel and Amplitude appear only as tools you keep.
+- **Elsewhere**: the home FAQ asks "Can I use it alongside PostHog or Mixpanel?"; the footer
+  link and the home page's Markdown say "Dripmetric with PostHog"; About says "Not your
+  analytics tool … works beside the tool that does"; the README's target searches drop
+  "alternatives".
+- **The addresses stay** `/compare` and `/compare/posthog`, so links already shared keep
+  working. Renaming them needs a redirect and is the founder's call.
+
+**Then withdrawn until after launch (same day).** The founder's point: the home page
+already says Dripmetric works alongside PostHog, so a separate page adds little before
+launch and product-market fit. `/compare` and `/compare/posthog` are removed with their
+Markdown copies, the "comparisons" topic map, the footer link, the home FAQ link and the
+About link. Both addresses are permanent redirects (`content/redirects.json`) to the home
+page FAQ (`/#faq`), whose "Can I use it alongside PostHog or Mixpanel?" answers the same
+question, so links already shared keep working. The shortened page is in commit `fb4f857`,
+ready to restore after launch. `/guides` is now the only hub. The launch checklist no
+longer asks for indexing of the two pages or pitches "PostHog alternatives" lists.

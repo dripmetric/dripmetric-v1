@@ -11,7 +11,7 @@ import { articleStructuredData, jsonLd } from '@/lib/structured-data';
 
 /**
  * One layout for every page rendered from content/pages: breadcrumb (with the hub, for a
- * page under /guides or /compare), H1, review date, the page's own Markdown, a table of
+ * page under /guides), H1, review date, the page's own Markdown, a table of
  * contents, a call to action and where to read next. The byline names the product, never
  * a person (founder decision, 25 Nov 2026).
  *
